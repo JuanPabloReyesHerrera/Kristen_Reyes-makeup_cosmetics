@@ -1,108 +1,186 @@
-import { Product } from "./types";
+import { ProductFull, Category } from "./types"; // Ajusta la ruta de tus interfaces
 
-export const SAMPLE_PRODUCTS: Product[] = [
+export const MOCK_CATEGORIES: Category[] = [
   {
-    id: "1",
-    name: "Blazer Oversized",
-    description: "Blazer de corte relajado con solapa clásica",
-    price: 189000,
-    cover:
-      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&q=80",
+    id: "cat-rostro",
+    name: "Rostro",
+    slug: "rostro",
+    description:
+      "Productos para preparar, corregir y unificar el tono de la piel.",
+    cover: "assets/categories/rostro-banner.jpg",
+    createdAt: "2026-01-15T08:00:00.000Z",
+  },
+  {
+    id: "cat-bases",
+    name: "Bases de Maquillaje",
+    slug: "bases-de-maquillaje",
+    description: "Bases líquidas, en crema y polvo para todo tipo de piel.",
+    cover: null, // Subcategoría
+    createdAt: "2026-01-15T08:30:00.000Z",
+  },
+  {
+    id: "cat-labios",
+    name: "Labios",
+    slug: "labios",
+    description: "Color, hidratación y definición para tus labios.",
+    cover: "assets/categories/labios-banner.jpg",
+    createdAt: "2026-01-16T09:00:00.000Z",
+  },
+  {
+    id: "cat-labiales",
+    name: "Labiales Líquidos",
+    slug: "labiales-liquidos",
+    description: "Labiales de larga duración con acabados mate y gloss.",
+    cover: null, // Subcategoría
+    createdAt: "2026-01-16T09:15:00.000Z",
+  },
+  {
+    id: "cat-ojos",
+    name: "Ojos",
+    slug: "ojos",
+    description: "Sombras, delineadores y pestañinas para resaltar tu mirada.",
+    cover: "assets/categories/ojos-banner.jpg",
+    createdAt: "2026-01-17T10:00:00.000Z",
+  },
+  {
+    id: "cat-paletas",
+    name: "Paletas de Sombras",
+    slug: "paletas-de-sombras",
+    description: "Combinaciones de sombras compactas de alta pigmentación.",
+    cover: null, // Subcategoría
+    createdAt: "2026-01-17T10:45:00.000Z",
+  },
+];
+
+export const MOCK_PRODUCTS: ProductFull[] = [
+  {
+    id: "prod-01",
+    categoryId: "cat-bases",
+    name: "Base Mate Fluida Alta Cobertura",
+    slug: "base-mate-fluida-alta-cobertura",
+    description:
+      "Una base de maquillaje líquida de larga duración que controla el brillo durante 24 horas y ofrece un acabado mate natural impecable.",
+    price: 249, // Representado en número (ej: $24,900 o 24.90 con lógica interna)
+    cover: "assets/products/cover-01.jpeg",
+    images: [
+      "assets/products/cover-01-a",
+      "assets/products/cover-01-b",
+      "assets/products/cover-01-c",
+    ],
+    count: 45,
+    isActive: true,
+    saleCount: 120,
+    createdAt: "2026-02-01T14:22:00.000Z",
+    updatedAt: "2026-05-20T11:15:00.000Z",
+    category: MOCK_CATEGORIES.find((c) => c.id === "cat-bases") || null,
     characteristics: [
-      { label: "Material", value: "Lana mezcla" },
-      { label: "Fit", value: "Oversized" },
-      { label: "Origen", value: "Italia" },
+      { label: "Acabado", value: "Mate" },
+      { label: "Cobertura", value: "Alta" },
+      { label: "Tipo de Piel", value: "Grasa a Mixta" },
     ],
   },
   {
-    id: "2",
-    name: "Camisa de Lino",
-    description: "Camisa artesanal en lino francés",
-    price: 145000,
-    cover:
-      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&q=80",
+    id: "prod-02",
+    categoryId: "cat-labiales",
+    name: "Labial Líquido Indeleble Velvet",
+    slug: "labial-liquido-indeleble-velvet",
+    description:
+      "Labial líquido de transferencia cero con una textura aterciopelada que hidrata tus labios mientras proporciona un color intenso.",
+    price: 155,
+    cover: "assets/products/cover-02.jpeg",
+    images: [
+      "assets/products/cover-02-a",
+      "assets/products/cover-02-b",
+      "assets/products/cover-02-c",
+    ],
+    count: 80,
+    isActive: true,
+    saleCount: 340,
+    createdAt: "2026-02-05T10:05:00.000Z",
+    updatedAt: "2026-05-22T09:30:00.000Z",
+    category: MOCK_CATEGORIES.find((c) => c.id === "cat-labiales") || null,
     characteristics: [
-      { label: "Material", value: "100% Lino" },
-      { label: "Fit", value: "Regular" },
-      { label: "Cuidado", value: "Lavado suave" },
+      { label: "Acabado", value: "Mate Terciopelo" },
+      { label: "Duración", value: "16 Horas" },
+      { label: "Atributo", value: "Cruelty-Free" },
     ],
   },
   {
-    id: "3",
-    name: "Pantalón Palazzo",
-    description: "Pantalón de pierna ancha en seda",
-    price: 215000,
-    cover:
-      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=800&q=80",
+    id: "prod-03",
+    categoryId: "cat-paletas",
+    name: "Paleta de Sombras Nude Sensations",
+    slug: "paleta-de-sombras-nude-sensations",
+    description:
+      "Una paleta experta con 12 tonos neutros altamente pigmentados, que van desde mates suaves hasta metálicos deslumbrantes.",
+    price: 320,
+    cover: "assets/products/cover-03.jpeg",
+    images: [
+      "assets/products/cover-03-a",
+      "assets/products/cover-03-b",
+      "assets/products/cover-03-c",
+    ],
+    count: 15,
+    isActive: true,
+    saleCount: 95,
+    createdAt: "2026-02-10T16:40:00.000Z",
+    updatedAt: "2026-04-18T15:20:00.000Z",
+    category: MOCK_CATEGORIES.find((c) => c.id === "cat-paletas") || null,
     characteristics: [
-      { label: "Material", value: "Seda" },
-      { label: "Fit", value: "Wide leg" },
-      { label: "Estilo", value: "Alto" },
+      { label: "Tonos", value: "Neutros / Nudes" },
+      { label: "Pigmentación", value: "Ultra Alta" },
+      { label: "Contenido", value: "12 Sombras" },
     ],
   },
   {
-    id: "4",
-    name: "Vestido Midi",
-    description: "Vestido fluido con detalle fruncido",
-    price: 178000,
-    cover:
-      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80",
+    id: "prod-04",
+    categoryId: "cat-bases",
+    name: "Corrector Hidratante Efecto Filtro",
+    slug: "corrector-hidratante-efecto-filtro",
+    description:
+      "Corrector cremoso enriquecido con ácido hialurónico. Camufla ojeras e imperfecciones al instante sin cuartearse en las líneas de expresión.",
+    price: 129,
+    cover: "assets/products/cover-04",
+    images: [
+      "assets/products/cover-04-a",
+      "assets/products/cover-04-b",
+      "assets/products/cover-04-c",
+    ],
+    count: 60,
+    isActive: true,
+    saleCount: 210,
+    createdAt: "2026-02-12T11:10:00.000Z",
+    updatedAt: "2026-05-28T18:00:00.000Z",
+    category: MOCK_CATEGORIES.find((c) => c.id === "cat-bases") || null,
     characteristics: [
-      { label: "Material", value: "Viscosa" },
-      { label: "Largo", value: "Midi" },
-      { label: "Ocasión", value: "Versátil" },
+      { label: "Acabado", value: "Luminoso / Natural" },
+      { label: "Cobertura", value: "Media a Construible" },
+      { label: "Componente", value: "Ácido Hialurónico" },
     ],
   },
   {
-    id: "5",
-    name: "Abrigo de Lana",
-    description: "Abrigo largo de doble botonadura",
-    price: 425000,
-    cover:
-      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=800&q=80",
-    characteristics: [
-      { label: "Material", value: "Lana virgen" },
-      { label: "Largo", value: "Maxi" },
-      { label: "Estación", value: "Invierno" },
+    id: "prod-05",
+    categoryId: "cat-rostro", // Mapeado directamente a una categoría principal de prueba
+    name: "Iluminador Líquido Golden Glow",
+    slug: "iluminador-liquido-golden-glow",
+    description:
+      "Gotas iluminadoras multiusos que aportan una luz radiante instantánea a tus pómulos o mezclado con tu base favorita.",
+    price: 185,
+    cover: "assets/products/cover-05.jpeg",
+    images: [
+      "assets/products/cover-05-a",
+      "assets/products/cover-05-b",
+      "assets/products/cover-05-c",
     ],
-  },
-  {
-    id: "6",
-    name: "Jersey de Cashmere",
-    description: "Suéter ligero en cashmere puro",
-    price: 289000,
-    cover:
-      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800&q=80",
+    count: 0, // Stock en cero para que pruebes el filtro de "Disponibilidad"
+    isActive: false, // Desactivado para probar filtros de visibilidad en el CRUD
+    saleCount: 55,
+    createdAt: "2026-02-20T09:00:00.000Z",
+    updatedAt: "2026-05-01T10:00:00.000Z",
+    category: MOCK_CATEGORIES.find((c) => c.id === "cat-rostro") || null,
     characteristics: [
-      { label: "Material", value: "100% Cashmere" },
-      { label: "Peso", value: "Ligero" },
-      { label: "Origen", value: "Mongolia" },
-    ],
-  },
-  {
-    id: "7",
-    name: "Trench Clásico",
-    description: "Gabardina impermeabilizada",
-    price: 335000,
-    cover:
-      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&q=80",
-    characteristics: [
-      { label: "Material", value: "Gabardina" },
-      { label: "Cierre", value: "Doble botonadura" },
-      { label: "Estación", value: "Entre tiempo" },
-    ],
-  },
-  {
-    id: "8",
-    name: "Falda Plisada",
-    description: "Falda midi con pliegue permanente",
-    price: 156000,
-    cover:
-      "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=800&q=80",
-    characteristics: [
-      { label: "Material", value: "Poliéster" },
-      { label: "Largo", value: "Midi" },
-      { label: "Detalle", value: "Plisado" },
+      { label: "Acabado", value: "Brillante / Dewy" },
+      { label: "Tono", value: "Dorado / Champagne" },
+      { label: "Fórmula", value: "Vegana" },
     ],
   },
 ];

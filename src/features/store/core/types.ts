@@ -1,85 +1,119 @@
-interface Category {
+// Tipos de dominio — no dependen de Drizzle, Supabase, ni ningún ORM.
+// Si mañana cambia la DB, estos tipos no cambian.
+
+// ── Catálogo ──────────────────────────────────────────────────
+
+export interface Category {
   id: string;
   name: string;
   slug: string;
-  description?: string;
-  cover?: string;
-  created_at: string;
+  description: string | null;
+  cover: string | null; // Si es null es una subcategoria
+  createdAt: string; // ISO 8601
 }
 
-interface ProductCharacteristic {
-  id: string;
-  product_id: string;
+export interface ProductCharacteristic {
   label: string;
   value: string;
 }
 
 export interface Product {
   id: string;
-  category_id: string;
+  categoryId: string;
   name: string;
   slug: string;
   description: string;
-  price: number; // numeric(10,2) — nunca float
+  price: number; // convertido desde numeric string en el mapper
   cover: string;
   images: string[];
-  count: number; // stock quantity
-  is_active: boolean; // ocultar sin borrar
-  created_at: string;
-  updated_at: string;
-  // relaciones (cuando se hace join)
-  category?: Category;
-  characteristics?: ProductCharacteristic[];
+  count: number;
+  isActive: boolean;
+  saleCount: number;
+  createdAt: string; // ISO 8601
+  updatedAt: string; // ISO 8601
 }
 
-// ─── Órdenes ─────────────────────────────────────────────
+export type ProductWithCategory = Product & {
+  category: Category | null;
+};
 
-type OrderStatus =
+export type ProductFull = Product & {
+  category: Category | null;
+  characteristics: ProductCharacteristic[];
+};
+
+// ── Órdenes ───────────────────────────────────────────────────
+
+export type OrderStatus =
   | "pending"
   | "confirmed"
   | "shipped"
   | "delivered"
   | "cancelled";
 
-interface Customer {
-  id: string; // mismo que auth.users.id
+export interface Customer {
+  id: string;
   name: string;
   email: string;
-  phone?: string;
-  address?: string;
-  created_at: string;
+  phone: string | null;
+  address: string | null;
+  createdAt: string; // ISO 8601
 }
 
-interface OrderItem {
+export interface OrderItem {
   id: string;
-  order_id: string;
-  product_id: string;
+  orderId: string;
+  productId: string;
   quantity: number;
-  unit_price: number; // snapshot al momento de compra
-  product?: Product;
+  unitPrice: number; // snapshot, convertido desde numeric string
+  product?: ProductWithCategory | null;
 }
 
-interface Order {
+export interface Order {
   id: string;
-  customer_id: string;
+  customerId: string;
   status: OrderStatus;
-  total: number;
-  shipping_address: string;
-  notes?: string;
-  created_at: string;
-  updated_at: string;
-  customer?: Customer;
-  items?: OrderItem[];
+  total: number; // convertido desde numeric string
+  shippingAddress: string;
+  notes: string | null;
+  createdAt: string; // ISO 8601
+  updatedAt: string; // ISO 8601
 }
 
-// ─── Carrito (client-side, sin DB) ───────────────────────
+export type OrderSummary = Order & {
+  items: OrderItem[];
+};
 
-interface CartItem {
+export type OrderFull = Order & {
+  customer: Customer | null;
+  items: OrderItem[];
+};
+
+// ── Carrito (client-side, sin DB) ─────────────────────────────
+
+export interface CartItem {
   product: Product;
   quantity: number;
 }
 
-interface Cart {
+export interface Cart {
   items: CartItem[];
   total: number;
+}
+
+// ── Input types ───────────────────────────────────────────────
+
+export interface CreateOrderInput {
+  customerId: string;
+  items: CartItem[];
+  shippingAddress: string;
+  notes?: string;
+}
+
+export interface UpsertCustomerInput {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  address?: string | null;
 }

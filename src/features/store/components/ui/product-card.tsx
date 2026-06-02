@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Product } from "../../core/types";
+import { type ProductFull } from "../../core/types";
 import { formatPrice } from "../../core/format-price";
 
 interface ProductCardProps {
-  product: Product;
+  product: ProductFull;
   index: number;
 }
 
@@ -21,7 +21,7 @@ export const ProductCard = ({ product, index }: ProductCardProps) => {
         width: "calc((100% - 2rem) / 3)",
       }}
     >
-      <div className="relative overflow-hidden bg-neutral-100 aspect-[3/4] rounded-sm">
+      <div className="relative overflow-hidden bg-neutral-100 aspect-3/4 rounded-sm">
         {/* Image */}
         <img
           src={product.cover}
@@ -60,7 +60,8 @@ export const ProductCard = ({ product, index }: ProductCardProps) => {
           {product.description}
         </p>
         <div className="text-base md:text-xl font-light tracking-wide text-foreground pt-1 md:pt-2">
-          {formatPrice(product.price)}
+          {product.price}
+          {/* formatPrice(product.price) TENGO QUE ARREGLAR ESTO */}
         </div>
       </div>
     </div>

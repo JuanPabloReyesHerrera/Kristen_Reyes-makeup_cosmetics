@@ -1,7 +1,7 @@
 import { BackGroundImage } from "@/components/shared/background-image";
 import { Hero } from "@/features/home/components/hero";
 import { ProductCarousel } from "@/features/store/components/product-carousel";
-import { SAMPLE_PRODUCTS } from "@/features/store/core/sample-products";
+import { MOCK_PRODUCTS } from "@/features/store/core/sample-products";
 import { siteConfig } from "@/lib/site.config";
 
 export default function Home() {
@@ -18,7 +18,7 @@ export default function Home() {
           className="h-dvh"
         />
         <Hero />
-        <ProductCarousel products={SAMPLE_PRODUCTS} />
+        <ProductCarousel products={MOCK_PRODUCTS} />
       </section>
     </main>
   );

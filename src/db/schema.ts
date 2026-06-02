@@ -60,6 +60,7 @@ export const products = pgTable(
       .default(sql`'{}'`),
     count: integer("count").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
+    saleCount: integer("sale_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -71,6 +72,7 @@ export const products = pgTable(
   (t) => [
     index("products_category_id_idx").on(t.categoryId),
     index("products_is_active_idx").on(t.isActive),
+    index("products_sale_count_idx").on(t.saleCount),
   ],
 );
 
@@ -197,17 +199,17 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
 }));
 
 // ── Types inferidos ───────────────────────────────────────────
-export type Category = typeof categories.$inferSelect;
-export type NewCategory = typeof categories.$inferInsert;
-export type Product = typeof products.$inferSelect;
-export type NewProduct = typeof products.$inferInsert;
-export type ProductCharacteristic = typeof productCharacteristics.$inferSelect;
-export type NewProductCharacteristic =
-  typeof productCharacteristics.$inferInsert;
-export type Customer = typeof customers.$inferSelect;
-export type NewCustomer = typeof customers.$inferInsert;
-export type Order = typeof orders.$inferSelect;
-export type NewOrder = typeof orders.$inferInsert;
-export type OrderItem = typeof orderItems.$inferSelect;
-export type NewOrderItem = typeof orderItems.$inferInsert;
-export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];
+// export type Category = typeof categories.$inferSelect;
+// export type NewCategory = typeof categories.$inferInsert;
+// export type Product = typeof products.$inferSelect;
+// export type NewProduct = typeof products.$inferInsert;
+// export type ProductCharacteristic = typeof productCharacteristics.$inferSelect;
+// export type NewProductCharacteristic =
+//   typeof productCharacteristics.$inferInsert;
+// export type Customer = typeof customers.$inferSelect;
+// export type NewCustomer = typeof customers.$inferInsert;
+// export type Order = typeof orders.$inferSelect;
+// export type NewOrder = typeof orders.$inferInsert;
+// export type OrderItem = typeof orderItems.$inferSelect;
+// export type NewOrderItem = typeof orderItems.$inferInsert;
+// export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];

@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { type Product } from "../core/types";
+import { type ProductFull } from "../core/types";
 import { ProductCard } from "./ui/product-card";
 import { useCarousel } from "../hooks/use-carousel";
 
 interface ProductCarouselProps {
-  products: Product[];
+  products: ProductFull[];
   onViewMore?: () => void;
 }
 
