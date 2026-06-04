@@ -20,6 +20,7 @@ export interface ProductCharacteristic {
 export interface Product {
   id: string;
   categoryId: string;
+  marca: string;
   name: string;
   slug: string;
   description: string;

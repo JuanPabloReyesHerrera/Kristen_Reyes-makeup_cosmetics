@@ -60,8 +60,8 @@ export const ProductCard = ({ product, index }: ProductCardProps) => {
           {product.description}
         </p>
         <div className="text-base md:text-xl font-light tracking-wide text-foreground pt-1 md:pt-2">
-          {product.price}
-          {/* formatPrice(product.price) TENGO QUE ARREGLAR ESTO */}
+          {/* {product.price} bs */}
+          {formatPrice(product.price)}
         </div>
       </div>
     </div>

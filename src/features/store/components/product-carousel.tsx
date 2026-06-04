@@ -40,12 +40,12 @@ export const ProductCarousel = ({
   };
 
   return (
-    <div
-      className="relative w-full min-h-screen flex flex-col py-8 bg-background"
-      id="makeup-cosmetics"
-    >
+    <div className="relative w-full min-h-screen flex flex-col py-8 bg-background">
       {/* Header */}
-      <div className="flex items-center justify-center py-6 md:py-12 max-w-400 mx-auto w-full">
+      <div
+        className="flex items-center justify-center py-6 md:py-12 max-w-400 mx-auto w-full scroll-mb-16"
+        id="makeup-cosmetics"
+      >
         <div className="space-y-2">
           <h2 className="font-heading text-4xl md:text-6xl font-light tracking-wide text-foreground">
             Nueva Colección

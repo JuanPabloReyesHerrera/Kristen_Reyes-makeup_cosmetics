@@ -1,15 +1,18 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import AutoScroll from "./ui/auto-scroll";
 
 export function Hero() {
   const scrollToMakeup = () => {
     const section = document.getElementById("makeup-cosmetics");
     section?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
   const animate = "animate-in fade-in-10 slide-in-from-left";
   return (
     <>
+      <AutoScroll />
       <section className={cn("relative h-dvh w-full overflow-hidden")}>
         {/* Imagen de fondo */}
 

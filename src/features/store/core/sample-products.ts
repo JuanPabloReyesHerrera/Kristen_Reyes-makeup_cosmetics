@@ -57,6 +57,7 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     id: "prod-01",
     categoryId: "cat-bases",
     name: "Base Mate Fluida Alta Cobertura",
+    marca: "Kristen",
     slug: "base-mate-fluida-alta-cobertura",
     description:
       "Una base de maquillaje líquida de larga duración que controla el brillo durante 24 horas y ofrece un acabado mate natural impecable.",
@@ -83,6 +84,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     id: "prod-02",
     categoryId: "cat-labiales",
     name: "Labial Líquido Indeleble Velvet",
+    marca: "Kristen",
+
     slug: "labial-liquido-indeleble-velvet",
     description:
       "Labial líquido de transferencia cero con una textura aterciopelada que hidrata tus labios mientras proporciona un color intenso.",
@@ -110,6 +113,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     categoryId: "cat-paletas",
     name: "Paleta de Sombras Nude Sensations",
     slug: "paleta-de-sombras-nude-sensations",
+    marca: "Kristen",
+
     description:
       "Una paleta experta con 12 tonos neutros altamente pigmentados, que van desde mates suaves hasta metálicos deslumbrantes.",
     price: 320,
@@ -136,6 +141,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     categoryId: "cat-bases",
     name: "Corrector Hidratante Efecto Filtro",
     slug: "corrector-hidratante-efecto-filtro",
+    marca: "Kristen",
+
     description:
       "Corrector cremoso enriquecido con ácido hialurónico. Camufla ojeras e imperfecciones al instante sin cuartearse en las líneas de expresión.",
     price: 129,
@@ -161,6 +168,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     id: "prod-05",
     categoryId: "cat-rostro", // Mapeado directamente a una categoría principal de prueba
     name: "Iluminador Líquido Golden Glow",
+    marca: "Kristen",
+
     slug: "iluminador-liquido-golden-glow",
     description:
       "Gotas iluminadoras multiusos que aportan una luz radiante instantánea a tus pómulos o mezclado con tu base favorita.",
