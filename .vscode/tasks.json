@@ -1,0 +1,325 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ORQUESTADOR · Crear",
+      "type": "shell",
+      "command": "claude -n ORQUESTADOR",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "LANDING · Crear",
+      "type": "shell",
+      "command": "claude -n LANDING",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/landing"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CATALOG · Crear",
+      "type": "shell",
+      "command": "claude -n CATALOG",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/catalog"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CART · Crear",
+      "type": "shell",
+      "command": "claude -n CART",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/cart"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "ADMIN · Crear",
+      "type": "shell",
+      "command": "claude -n ADMIN",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/admin"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "DATA · Crear",
+      "type": "shell",
+      "command": "claude -n DATA",
+      "options": {
+        "cwd": "${workspaceFolder}/src/shared"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Chats: crear (primera vez)",
+      "dependsOn": [
+        "ORQUESTADOR · Crear",
+        "LANDING · Crear",
+        "CATALOG · Crear",
+        "CART · Crear",
+        "ADMIN · Crear",
+        "DATA · Crear"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "ORQUESTADOR · Retomar",
+      "type": "shell",
+      "command": "claude --resume ORQUESTADOR",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "LANDING · Retomar",
+      "type": "shell",
+      "command": "claude --resume LANDING",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/landing"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CATALOG · Retomar",
+      "type": "shell",
+      "command": "claude --resume CATALOG",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/catalog"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CART · Retomar",
+      "type": "shell",
+      "command": "claude --resume CART",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/cart"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "ADMIN · Retomar",
+      "type": "shell",
+      "command": "claude --resume ADMIN",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/admin"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "DATA · Retomar",
+      "type": "shell",
+      "command": "claude --resume DATA",
+      "options": {
+        "cwd": "${workspaceFolder}/src/shared"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Chats: retomar",
+      "dependsOn": [
+        "ORQUESTADOR · Retomar",
+        "LANDING · Retomar",
+        "CATALOG · Retomar",
+        "CART · Retomar",
+        "ADMIN · Retomar",
+        "DATA · Retomar"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "ORQUESTADOR · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat ORQUESTADOR: claude --resume ORQUESTADOR' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "LANDING · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat LANDING: claude --resume LANDING' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/landing"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CATALOG · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat CATALOG: claude --resume CATALOG' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/catalog"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "CART · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat CART: claude --resume CART' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/cart"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "ADMIN · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat ADMIN: claude --resume ADMIN' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/src/features/admin"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "DATA · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat DATA: claude --resume DATA' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/src/shared"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "Chats: terminal",
+      "dependsOn": [
+        "ORQUESTADOR · Terminal",
+        "LANDING · Terminal",
+        "CATALOG · Terminal",
+        "CART · Terminal",
+        "ADMIN · Terminal",
+        "DATA · Terminal"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "App: servidor",
+      "type": "shell",
+      "command": "R=\"${workspaceFolder}\"; mkdir -p \"$R/.cache/tmp\"; export TMPDIR=\"$R/.cache/tmp\" npm_config_store_dir=\"$R/.cache/pnpm-store\" npm_config_cache=\"$R/.cache/npm\" XDG_CACHE_HOME=\"$R/.cache/xdg\" XDG_STATE_HOME=\"$R/.cache/state\" COREPACK_HOME=\"$R/.cache/corepack\" NEXT_TELEMETRY_DISABLED=1; pnpm dev -p 3100",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "App: check",
+      "type": "shell",
+      "command": "R=\"${workspaceFolder}\"; mkdir -p \"$R/.cache/tmp\"; export TMPDIR=\"$R/.cache/tmp\" npm_config_store_dir=\"$R/.cache/pnpm-store\" npm_config_cache=\"$R/.cache/npm\" XDG_CACHE_HOME=\"$R/.cache/xdg\" XDG_STATE_HOME=\"$R/.cache/state\" COREPACK_HOME=\"$R/.cache/corepack\" NEXT_TELEMETRY_DISABLED=1; pnpm check",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+# Kristen Makeup & Cosmetics — ORQUESTADOR
+
+Tienda online de la marca personal de **Kristen Reyes** (maquilladora y vendedora de productos de belleza): landing, catálogo, carrito con pedido por WhatsApp (sin pagos en la plataforma) y panel de administración para Kristen.
+
+Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `claude -n ORQUESTADOR` la primera vez y `claude --resume ORQUESTADOR` después.
+
+## Quién trabaja aquí y cómo
+- Juan Pablo, desarrollador. Responde y documenta **en español**.
+- Da opciones con la información en bruto, no una sola recomendación. Di con honestidad qué se probó y qué no.
+- Ediciones quirúrgicas: cambia solo lo afectado, nunca reescribas archivos enteros sin que se pida.
+- Implementación más simple primero. Componentes pequeños, presentacionales primero y lógica después.
+- Pregunta antes de construir algo grande.
+
+## Chats principales
+
+| Chat | Carpeta (se abre desde aquí) | Doc | Estado |
+|---|---|---|---|
+| ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Tanda 2 (admin + Supabase) hecha por el ORQUESTADOR a pedido de Juan Pablo · 2026-12-05 |
+| LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Metadata y marca corregidas; sin footer · 2026-12-05 |
+| CATALOG | `src/features/catalog/` | `CATALOG.md` | Proveedor `supabase` escrito; filtro por categoría incluye subcategorías · 2026-12-05 |
+| CART | `src/features/cart/` | `CART.md` | Carrito Zustand, drawer y pedido por WhatsApp · 2026-12-05 |
+| ADMIN | `src/features/admin/` | `ADMIN.md` | Productos + categorías + login; proveedores `simulated` y `supabase` · 2026-12-05 |
+| DATA | `src/shared/` | `DATA.md` | Jerarquía de categorías, RLS, migraciones `0000`/`0001` generadas (sin aplicar) · 2026-12-05 |
+
+## Estado actual y siguiente paso
+**Tanda 2 — panel de admin y conexión a Supabase (2026-12-05, hecha por el ORQUESTADOR a pedido de Juan Pablo).** Probado en el Mac: `tsc` y `eslint src` 0/0, `next build` OK, y en `chrome-headless-shell` (modo simulado) crear categoría principal y subcategoría, crear producto con subcategoría, marca sugerida e imagen, filtro por categoría principal, catálogo con jerarquía, portada; sin errores de consola. En modo `supabase`, `/admin/*` redirige a `/admin/login`. **Sin probar contra una base real:** el proyecto de Supabase de `.env.local` no resuelve en DNS (pausado o borrado); Juan Pablo lo reactiva.
+
+**Resumen del panel (2026-12-06):** `/admin` muestra el resumen (`admin/dashboard/`): activos/inactivos, agotados, poco stock (≤ 3, `LOW_STOCK_THRESHOLD`), valor del inventario, para reponer, más vendidos, últimos agregados y categorías sin productos. Se calcula en el cliente con `productsRepository.list()` (función pura `buildSummary`), sin proveedor nuevo. Probado en chrome-headless-shell (simulado).
+
+**Base (2026-12-06):** Juan Pablo reactivó Supabase. La base tiene el **esquema viejo** (aplicado antes con push): faltan `products.marca`, `categories.parent_id`, `categories.is_active` y el bucket `product-images`. Por eso `db:migrate` (0000) fallaría; el camino es `db:push` + el SQL de `0001`, con autorización.
+
+**Panel y datos de la tienda (2026-12-06):**
+- **Layout propio del panel:** barra lateral en escritorio y pestañas en móvil, sin el menú de la tienda. La tienda pasó a `app/(store)/` con su `layout.tsx` (Navbar + `OrderPhoneProvider`); el `layout.tsx` raíz ya no pinta el Navbar.
+- **WhatsApp de pedidos:** sale de la tabla `store_settings` (feature nueva `src/features/settings/`) y Kristen lo edita en `/admin/settings`; ya no es variable de entorno (`NEXT_PUBLIC_ORDER_WHATSAPP` y `cart/core/config.ts` eliminados).
+- **Conexión a la base:** `adminDb` ahora es el mismo cliente que `db` (pooler). `DATABASE_URL_DIRECT` queda solo para drizzle-kit.
+- **Seguridad:** `requireAdmin` se movió a `src/shared/supabase/require-admin.ts`.
+- **Probado** en chrome-headless-shell (simulado): guardar número (rechaza uno corto), el enlace del carrito usa `wa.me/<número>`, panel en escritorio y móvil, login sin menú de la tienda, portada con menú; sin errores de consola.
+- **Base actualizada (2026-12-06, autorizado por Juan Pablo):** se aplicó `drizzle/manual/2026-12-06_panel-admin.sql` (solo añade: `products.marca`, `categories.parent_id`/`is_active` + FK + índice, `store_settings` con RLS, bucket `product-images`) en vez de `drizzle-kit push`, porque la base tiene 10 políticas RLS, triggers (`products_set_updated_at`, `orders_set_updated_at`, `orders_sync_sale_count`) y FKs con otros nombres que no están en `schema.ts` y push los habría borrado. Base vacía (0 filas).
+- **Probado contra la base real:** consultas del código (crear categorías y producto con marca y características, leer con relaciones, marcas, ajustes) en una transacción revertida; firma de subida al bucket con la secret key; `next build` + `next start` en modo `supabase`: portada y catálogo vacío OK, `/admin/*` → login, login rechaza un correo que no es admin y una contraseña incorrecta. **Falta:** que Juan Pablo inicie sesión y pruebe crear/editar con fotos (no tengo su contraseña).
+
+**Parte del cliente (2026-12-06):**
+- **Rutas nuevas** en `app/(store)/`:
+  - `/producto/[slug]` (galería, precio con oferta, stock, descripción, detalles, relacionados);
+  - `/categoria/[slug]` (`CatalogPage` con la categoría fija + subcategorías);
+  - `/productos` (categorías principales con sus subcategorías), `/productos/novedades` (24 más nuevos), `/productos/ofertas` (`onSale`);
+  - `/nosotros` («Sobre mí» que Kristen edita en Datos de la tienda) y `/contacto` (WhatsApp + Instagram).
+- **Menú:** desplegable «Categorías» con las principales de la base (`buildNavLinks`); «Blog» quitado; footer nuevo (`navigation/components/footer.tsx`). Las tarjetas enlazan al producto y muestran −% si hay oferta.
+- **Ofertas:** «Precio anterior (opcional)» en el formulario de producto; si es mayor que el precio, el producto sale en Ofertas con precio tachado y −%.
+- **Base:** aplicado `drizzle/manual/2026-12-06_ofertas-nosotros.sql` (autorizado) y antes `2026-12-06_ajustes-tienda.sql`.
+- **Probado:**
+  - simulado, en chrome-headless-shell: todas las rutas, menú, footer, carrito desde el producto, 404, «Sobre mí» editado y su página, validación del precio anterior;
+  - modo `supabase` (lectura): todas las rutas responden 200 con los datos reales y `/producto/no-existe` da 404.
+- **Aviso conocido:** `next-themes` registra «Encountered a script tag…» en consola al navegar (es de la librería, no de estas páginas).
+- **Pendiente:** foto de portada por categoría (`categories.cover` existe pero no se edita en el panel), páginas legales y SEO (sitemap).
+
+**Moneda, portada y categorías desde el producto (2026-12-06):**
+- **Moneda:** «Datos de la tienda» tiene moneda (BOB por defecto; también USD, COP, PEN, ARS, CLP, MXN, EUR). Los precios se formatean con `useFormatPrice()` de `@/shared/lib/currency-context` (`formatMoney` en `shared/lib/money.ts`); los layouts de la tienda y del panel ponen el `CurrencyProvider`. Se borraron las dos copias de `formatPrice` (es-CO).
+- **Fotos de portada:** también en «Datos de la tienda». Se suben a `product-images/hero/`, con orden (flechas) y hasta 8 fotos. Si no hay ninguna, la portada usa las 3 de `public/assets`.
+- **Subida compartida:** `shared/supabase/storage-actions.ts` + `upload-image.ts`.
+- **Categoría desde el producto:** el formulario de producto permite crear la categoría («+ Nueva categoría»), principal o dentro de otra, y la deja elegida.
+- **Probado** en chrome-headless-shell (simulado, segundo `next dev` con `NEXT_DIST_DIR=.cache/next-test` en el puerto 3101); sin errores de consola.
+- **Pendiente:** aplicar `drizzle/manual/2026-12-06_ajustes-tienda.sql` (columnas `currency` y `hero_images` en `store_settings`), que requiere autorización. Hasta entonces, en modo `supabase` los ajustes fallan.
+- **Nota para pruebas en paralelo:** `next dev` con `NEXT_DIST_DIR` reescribe `tsconfig.json`; se revierte con `git checkout -- tsconfig.json`.
+
+**Para encender Supabase (Juan Pablo):**
+1. Reactivar el proyecto y completar `.env.local` (y Vercel): `DATABASE_URL`, `DATABASE_URL_DIRECT`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAILS`, `NEXT_PUBLIC_DATA_PROVIDER=supabase`. (El WhatsApp se pone en `/admin/settings`.)
+2. Crear el usuario de Kristen en Authentication → Users (email + contraseña) y desactivar los registros públicos («Allow new users to sign up»).
+3. Aplicar el esquema (requiere su autorización): base vacía → `pnpm db:migrate` (crea tablas, RLS y el bucket `product-images`). Si ya hay tablas de antes, decidir con el ORQUESTADOR (push + SQL de `0001`).
+
+**Respuestas de Juan Pablo (Tanda 2, 2026-12-05):** Supabase: lo reactiva él. Login: email + contraseña con lista `ADMIN_EMAILS`. Categorías: con jerarquía, gestionadas desde el panel. Marca: texto libre que recuerda las ya usadas para reutilizarlas.
+
+**Tanda 1 (histórico):**
+**Tanda 1 — cerrada y revisada por el ORQUESTADOR (2026-12-05).** `tsc --noEmit` 0 errores y `eslint src` 0 errores / 0 avisos en todo el proyecto (VM). **Sin probar en el Mac:** `pnpm dev`, `next build`, el render de todo (drawer, catálogo, admin, componentes shadcn hechos a mano) y la persistencia del carrito. Sin commit: los cambios están en el árbol de trabajo (los renombres ya están en el índice por `git mv`).
+
+**Siguiente paso:** Juan Pablo prueba en su Mac (`App: check` y `App: servidor` → `/`, `/productos/catalogo`, `/admin/products`) y responde las preguntas. Con eso se arma la Tanda 2.
+
+**Tareas de Juan Pablo:**
+- En `.env.local` y Vercel: agregar `DATABASE_URL`, `DATABASE_URL_DIRECT`, `NEXT_PUBLIC_ORDER_WHATSAPP`; quitar `NEXT_PUBLIC_KRISTEN_WHATSAPP`. Ver `.env.example`.
+- Node ≥ 20.12 en el Mac (lo pide `drizzle.config.ts`, que usa `process.loadEnvFile`).
+
+**Preguntas abiertas para Juan Pablo (Tanda 1):**
+- **Base de datos (DATA):** ¿el esquema ya está aplicado en Supabase? ¿`marca` es texto obligatorio por producto o una tabla de marcas? Aplicar la columna requiere `db:generate` + `db:push` con autorización.
+- **Categorías (CATALOG/DATA):** `Category` no tiene `parentId` y los productos cuelgan de subcategorías, así que filtrar por «Rostro», «Labios» u «Ojos» no devuelve nada. ¿Añadimos jerarquía o mostramos solo las categorías que tienen productos?
+- **Precios de ejemplo:** en COP se ven como `$ 249`. ¿Los paso a valores realistas en pesos?
+- **Navegación (LANDING):** los enlaces `/productos`, `/productos/novedades`, `/productos/ofertas`, `/nosotros`, `/blog` y `/contacto` llevan a páginas que no existen: ¿se crea la página, se quita el enlace o se redirige? Además, «Catálogo» y «VER CATÁLOGO COMPLETO» todavía no apuntan a `/productos/catalogo`.
+- **Botón del carrito en móvil (LANDING/CART):** hoy está oculto en móvil (`hidden md:flex`) y además aparece dos veces en el menú. ¿Dónde va en móvil?
+- **Textos:** las descripciones del layout y de `siteConfig` son de relleno. ¿Cuál es el texto real? ¿`kristenreyes.com` es el dominio real (para `metadataBase`)?
+- **Carrito:** el carrito guarda una copia del producto, así que muestra el precio viejo si cambia. ¿Se refresca al abrir el carrito?
+- **Catálogo:** ¿sirven los textos, el orden «más nuevos primero» y 12 productos por tanda? ¿Va el selector de cantidad también en el carrusel de la portada?
+- **Admin:** ¿el slug cambia al renombrar (hoy no)? ¿Se descartan las características vacías (hoy sí)? ¿Qué muestra `/admin` (hoy es texto de prueba)? Falta la autenticación del admin.
+
+**Decisiones técnicas del ORQUESTADOR en esta tanda (2026-12-05):** `.env.example` sale del `.gitignore` (`!.env.example`). ADMIN mantiene su copia de `formatPrice` (es-CO); unificarla en `@/shared/lib` queda para DATA si se quiere. Cuando las imágenes vengan de Supabase, hará falta `images.remotePatterns` en `next.config.ts` (lo hace el ORQUESTADOR).
+
+**Tanda 1 (histórico):** fase A en paralelo con subagentes (DATA, LANDING, CART) y fase B (ADMIN, CATALOG). Todos los informes revisados con `tsc` y `eslint`.
+
+**Respuestas de Juan Pablo (2026-12-05):** Next se queda en la raíz. CATALOG y CART son chats separados. Sin commit previo. El catálogo, el carrito y el footer no existían en otro lado. La marca es «Kristen Reyes». P1: las características se mantienen. P2: la variable pasa a `NEXT_PUBLIC_ORDER_WHATSAPP`. P3: subagentes autorizados. P4: commits a `main`.
+
+## Cómo trabaja el ORQUESTADOR
+- **Coordina y no escribe código de módulos** sin que Juan Pablo lo pida. Pide trabajo escribiendo la sección «Instrucciones del orquestador (pendientes)» del `.md` de cada chat, con casillas.
+- **Tandas numeradas** con una tabla aquí (paso, chat, qué hace, a quién espera). En paralelo solo van los chats de carpetas distintas que no dependen uno del otro. Orden típico: DATA → features → prueba de Juan Pablo.
+- **Modo subagentes** (solo si Juan Pablo lo autoriza): un `Agent` por chat con este encargo: «Eres el chat `<NOMBRE>`. Lee el `CLAUDE.md` de la raíz, el de tu carpeta y tu `<NOMBRE>.md`. Tu alcance es tu carpeta. Al terminar marca las casillas, añade filas al registro de cambios y escribe el Informe para el orquestador. No hagas commits ni edites otras carpetas. Si una decisión es de Juan Pablo, detente y escríbela como pregunta.» `Workflow` solo si Juan Pablo lo pide.
+- **Revisión:** lee cada informe y lo verifica él mismo (`pnpm check`, `pnpm dev` y la ruta en el navegador headless del repo). Lo marca como revisado y escribe la tanda siguiente.
+- **Decisiones:** las técnicas (rutas, estructura, librerías, formatos internos) las toma el orquestador, con fecha, y se las cuenta a Juan Pablo. Las de producto (qué hace, cómo se ve, qué se publica, costos, datos de Kristen) se preguntan juntas. Los subagentes no deciden: escriben la pregunta.
+- **«Revisa» o «ya está»:** `git status`, `git log`, `pnpm check`, las casillas de cada `.md`. Luego cuenta qué se comprobó y qué no.
+- **Commits:** solo cuando Juan Pablo los pide. Si pide solo el mensaje, se da y se recomienda `git add -A` desde la raíz.
+- **Notificaciones:** `PushNotification` corto cuando necesita una respuesta o termina una tanda larga.
+- **Cierre de tanda:** actualiza las tablas de chats, estado y decisiones de este archivo y `docs/`.
+
+## Reglas para todas las sesiones
+- Si la sesión arrancó en la carpeta de un módulo, **tu alcance es ese módulo**. LANDING incluye también `src/features/navigation/`.
+- Solo el ORQUESTADOR edita `docs/`, este `CLAUDE.md`, `README.md` y los archivos de configuración de la raíz. `package.json` lo editan DATA (dependencias y scripts de base de datos) y el ORQUESTADOR.
+- El ORQUESTADOR no edita código de módulos sin que Juan Pablo lo pida.
+- Nada se despliega ni se escribe en la base de producción sin autorización explícita.
+- Ningún borrado real de datos: los productos se **desactivan** (`isActive`), nunca se borran.
+
+## Límite de carpeta
+- Fuera de esta carpeta no se crea, cambia ni borra nada. Leer fuera sí se puede.
+- **Nada de instalaciones globales:** `brew`, `npm -g`, `pnpm add -g`, `corepack enable` global, `/Applications`. Lo que haga falta va dentro del repo, en carpetas que no van a Git (`.cache/`).
+- **Cachés y temporales dentro del repo.** Todo comando que instale, compile, pruebe o renderice empieza con este bloque (funciona desde cualquier carpeta del repo):
+
+```bash
+R="$(git rev-parse --show-toplevel)"; mkdir -p "$R/.cache/tmp"
+export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_config_cache="$R/.cache/npm" \
+  XDG_CACHE_HOME="$R/.cache/xdg" XDG_STATE_HOME="$R/.cache/state" COREPACK_HOME="$R/.cache/corepack" \
+  NEXT_TELEMETRY_DISABLED=1 PATH="$R/node_modules/.bin:$PATH"
+```
+- **Nunca usar las apps del usuario para probar** (Chrome, Safari, Finder) ni su Papelera. Para pruebas en navegador se usa un `chrome-headless-shell` dentro de `.cache/`, con `--user-data-dir` en `.cache/`.
+- **Permisos de Claude Code:** `.claude/settings.local.json` (no va a Git) permite solo los comandos concretos que hacen falta.
+- Si una herramienta escribe fuera a pesar de esto, se anota en el informe. Si es más que un archivo de configuración pequeño, se detiene y se pregunta.
+
+## Decisiones tomadas (no cambiar sin preguntar)
+| Fecha | Quién | Decisión |
+|---|---|---|
+| 2026-12-05 | Juan Pablo | Next.js se queda en la raíz del repo (sin `web/`). Solo Next + Supabase, sin backend Python. |
+| 2026-12-05 | Juan Pablo | Chats: LANDING, CATALOG, CART, ADMIN, DATA (CATALOG y CART separados). |
+| 2026-12-05 | Juan Pablo | Marca visible: «Kristen Reyes». |
+| 2026-12-05 | Juan Pablo | Los productos tienen características (`product_characteristics`, `ProductFull.characteristics`). |
+| 2026-12-05 | Juan Pablo | ~~Número de pedidos en `NEXT_PUBLIC_ORDER_WHATSAPP`~~ → reemplazado el 2026-12-06: lo edita Kristen en el panel (`store_settings`). |
+| 2026-12-05 | Juan Pablo | Commits a `main`, solo cuando él los pide. Modo subagentes autorizado. |
+| anterior | Juan Pablo | Sin pagos en la plataforma: el pedido se envía a Kristen por WhatsApp. |
+| anterior | Juan Pablo | Sin borrados reales: los productos solo se desactivan. Carrito solo en el cliente (Zustand + localStorage), sin tabla. |
+| anterior | Juan Pablo | Precios: `numeric(10,2)` en la base, `number` en el dominio. ~~Formato `es-CO`~~ → 2026-12-06: la moneda la elige Kristen en el panel (tienda para Bolivia, BOB por defecto). |
+| 2026-12-05 | ORQUESTADOR | Base técnica en `src/shared/` (`db/`, `domain/`, `supabase/`, `ui/`, `lib/`, `config/`). Alias de shadcn en `components.json` apuntan a `@/shared/...`. |
+| 2026-12-05 | ORQUESTADOR | Cada feature expone su API en `index.ts`. `app/` y otras features importan solo de ahí. |
+| 2026-12-05 | ORQUESTADOR | `store/` se dividió: lo de mostrar productos pasó a `catalog/` y el botón de compra a `cart/` (el nombre «store» chocaba con el store de Zustand). |
+| 2026-12-05 | ORQUESTADOR | Datos detrás de contratos: cada feature define `<X>Repository` con un proveedor `simulated` (datos de ejemplo) y uno `supabase` en `<feature>/providers/<proveedor>/`. Solo `providers/supabase/` y `src/shared/db/` conocen Drizzle/Supabase. |
+| 2026-12-05 | ORQUESTADOR | Servidor de desarrollo en el puerto **3100**. Script `pnpm check` = `tsc --noEmit` + `eslint`. |
+| 2026-12-05 | Juan Pablo | Admin entra con email + contraseña (Supabase Auth); solo los emails de `ADMIN_EMAILS`. Categorías con jerarquía. Marca = texto libre con sugerencias de las ya usadas. |
+| 2026-12-05 | ORQUESTADOR | Proveedor de datos por `NEXT_PUBLIC_DATA_PROVIDER` (`simulated` por defecto, `supabase`). Con `simulated` fuera de producción, `/admin` queda abierto para maquetar. |
+| 2026-12-05 | ORQUESTADOR | Jerarquía de **dos niveles** (`categories.parent_id`); las categorías se desactivan (`is_active`), no se borran. Filtrar por una principal incluye sus subcategorías. |
+| 2026-12-05 | ORQUESTADOR | Lecturas y escrituras van por Server Actions con Drizzle; el panel usa `adminDb` y `requireAdmin()` en cada acción. RLS activado sin políticas en todas las tablas (la API REST pública queda cerrada). |
+| 2026-12-05 | ORQUESTADOR | Imágenes en el bucket público `product-images` (5 MB, solo imágenes): el servidor firma la subida con `SUPABASE_SECRET_KEY` y el navegador sube directo. Las imágenes quitadas de un producto no se borran de Storage. |
+| 2026-12-06 | ORQUESTADOR | **No usar `drizzle-kit push` contra la base actual**: borraría las políticas RLS y triggers que no están en `schema.ts`. Los cambios de esquema van como SQL que solo añade, en `drizzle/manual/`, hasta declarar las políticas en el esquema (`pgPolicy`). `drizzle/migrations/` sirve solo para una base nueva. |
+| 2026-12-05 | ORQUESTADOR | `middleware` → `src/proxy.ts` (Next 16), solo para `/admin/:path*`. Rutas: `/admin` → `/admin/products`; panel en `app/admin/(panel)/`; login en `/admin/login`. Portada y catálogo con `revalidate = 60` y `revalidatePath` al guardar en el panel. |
+
+## Screaming architecture
+| Módulo | Carpeta | Qué dice el nombre | Antes |
+|---|---|---|---|
+| landing | `src/features/landing/` | Portada de la marca (hero, slideshow) | `features/home/`, `components/shared/` |
+| navigation | `src/features/navigation/` | Navbar y footer de todas las páginas | `features/layout/` |
+| catalog | `src/features/catalog/` | Mostrar y filtrar productos | `features/store/` |
+| cart | `src/features/cart/` | Carrito y pedido por WhatsApp | `features/store/components/ui/buy-botton` |
+| admin | `src/features/admin/` | Panel de Kristen | (igual) |
+| shared | `src/shared/` | Base técnica: base de datos, tipos de dominio, UI, config | `db/`, `lib/`, `components/ui/`, `features/store/core/types.ts` |
+
+**Reglas de dependencia:** `app → features → shared`. Una feature usa a otra solo por su `index.ts`. `shared/` no importa de `features/`. Solo `src/shared/db/`, `src/shared/supabase/` y `providers/supabase/` conocen Drizzle/Supabase. Los componentes trabajan con los tipos de `@/shared/domain/types`.
+
+**Orden de construcción:** DATA (tipos, UI, esquema) → CATALOG y CART → ADMIN → LANDING (portada con datos reales) → conexión a Supabase feature por feature.
+
+## Stack y comandos
+Next.js 16 (App Router), React 19, TypeScript, Tailwind v4 (`@theme inline`, OKLCH), shadcn/ui, Zustand, Supabase + Drizzle ORM, pnpm. Tema Velvet Mauve / Midnight Plum; Playfair Display + DM Sans.
+
+```bash
+# (bloque de cachés de arriba)
+pnpm install
+pnpm dev -p 3100     # http://localhost:3100
+pnpm check           # tipos + lint, obligatorio antes de dar algo por terminado
+```
+
+**En la VM de Claude** (subagentes con `device_bash`: no hay `pnpm`, y `node_modules` tiene binarios de macOS): `pnpm check` se corre como `node node_modules/typescript/bin/tsc --noEmit --incremental false -p . && node node_modules/eslint/bin/eslint.js src`. **Nunca** se corre `pnpm/npm install` ni nada que escriba en `node_modules` desde la VM: si falta una dependencia, se anota para que Juan Pablo la instale en su Mac. `pnpm dev` y `next build` solo se prueban en el Mac.

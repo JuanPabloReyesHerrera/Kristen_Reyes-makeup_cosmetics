@@ -1,0 +1,83 @@
+# CATALOG
+
+## 1. Resumen para el proyecto
+- Muestra y filtra los productos de la tienda.
+- **Estado (2026-12-05, Tanda 1 hecha):** `ProductCarousel` (con `useCarousel`, auto-scroll) y `ProductCard` (con `AddToCartButton`). Página `/productos/catalogo` con filtros (categoría, búsqueda, rango de precio, con debounce) y scroll infinito, sobre `CatalogRepository` con proveedor `simulated` (datos de `core/sample-products.ts`). Compila sin errores ni avisos; el render no se ha probado en navegador.
+- **Cambió:** antes estaba en `features/store/`. Los tipos de dominio pasaron a `@/shared/domain/types` y el botón de compra a `cart/`.
+- **Deben saber los demás:** `formatPrice` (`es-CO` / `COP`, sin decimales) sale de aquí; el admin tiene una copia propia idéntica (`admin/products/lib/format-price.ts`).
+
+## 2. Contrato
+`index.ts` exporta:
+- `ProductCarousel({ products: ProductFull[]; onViewMore?: () => void })`.
+- `CatalogPage({ categories: Category[] })` (cliente): filtros + cuadrícula + scroll infinito.
+- `useCatalog({ filters, limit = 12, repository? })` → `{ items, error, isLoading, isLoadingMore, hasMore, loadMore }`. `filters` debe ser estable (`useMemo`).
+- `catalogRepository: CatalogRepository` (proveedor activo, hoy `simulated` con 250 ms de latencia) y `createSimulatedCatalogRepository({ products?, categories?, delayMs? })`.
+- Tipos: `CatalogRepository { listCategories(): Promise<Category[]>; listProducts(filters: CatalogFilters, pagination: CatalogPagination): Promise<CatalogProductsPage> }`, `CatalogFilters { categoryId?, search?, minPrice?, maxPrice? }`, `CatalogPagination { cursor?: string | null; limit: number }`, `CatalogProductsPage { items: ProductFull[]; nextCursor: string | null }`.
+  - Solo productos `isActive`. Orden: `createdAt` descendente. Búsqueda en nombre, marca, descripción y categoría, sin tildes ni mayúsculas. Cursor opaco (hoy es el offset).
+- `MOCK_PRODUCTS`, `MOCK_CATEGORIES`, `formatPrice(price: number): string` (`es-CO` / `COP`).
+- Ruta: `src/app/productos/catalogo/page.tsx` (Server Component: `catalogRepository.listCategories()` → `<CatalogPage />`).
+
+## 3. Independencia
+Presentacional, más un repositorio detrás de un contrato. Solo `providers/supabase/` conocerá Drizzle.
+
+## 4. Lo que necesita de otros chats y decisiones respondidas
+- Necesita de DATA: `ProductFull` con `characteristics` (P1 respondida 2026-12-05: se mantienen).
+- Solo se muestran productos con `isActive = true`.
+
+## 5. Estado y pendientes
+- Compila (`tsc` 0 errores, `eslint src` limpio, 2026-12-05).
+- No probado: render en navegador del carrusel ni de `/productos/catalogo`, ni el scroll infinito (solo en el Mac).
+- Pendiente: proveedor `providers/supabase/` (necesita un Server Action o Route Handler, porque `useCatalog` corre en el cliente).
+
+## 6. Instrucciones del orquestador (pendientes)
+### Tanda 1 (2026-12-05) — espera a DATA (fase B)
+- [x] Verifica que la tarjeta y los datos de ejemplo compilan con `characteristics` ya restaurado por DATA.
+- [x] Define `CatalogRepository` en `core/` y su proveedor `providers/simulated/` con los datos de ejemplo.
+- [x] Página fina `src/app/productos/catalogo/page.tsx` + `CatalogPage` en la feature: filtro por categoría, búsqueda y rango de precio (con debounce), y scroll infinito con `IntersectionObserver`, protegido contra resultados viejos. Primero presentacional, luego el hook.
+- [x] **Corrige `core/format-price.ts`:** hoy usa `es-BO`/`BOB` (bolivianos). La decisión del proyecto es `es-CO` / `COP`, sin decimales, igual que `admin/products/lib/format-price.ts`. Aviso de CART y del ORQUESTADOR, 2026-12-05.
+- [x] Pon `<AddToCartButton product={product} />` (de `@/features/cart`, acepta `ProductFull`) en `ui/product-card.tsx` y en la página del catálogo. Aviso de CART, 2026-12-05.
+- [x] `pnpm check` sin errores en tu carpeta. Escribe el Informe.
+
+## 7. Informe para el orquestador
+**Fecha:** 2026-12-05 · **Tanda 1** · chat CATALOG (subagente).
+
+**Qué hice**
+1. **`characteristics`:** la tarjeta y los datos de ejemplo ya compilan con el tipo restaurado por DATA (sin cambios necesarios).
+2. **`core/format-price.ts`:** `es-CO` / `COP`, sin decimales (igual que el admin). `formatPrice(24900)` → `$ 24.900`.
+3. **`CatalogRepository`** en `core/catalog-repository.ts` y proveedor en memoria `providers/simulated/catalog-repository.ts` (`createSimulatedCatalogRepository` + instancia `simulatedCatalogRepository` con 250 ms de latencia simulada). `providers/index.ts` elige el proveedor activo (`catalogRepository`).
+4. **Página `/productos/catalogo`:** ruta fina (Server Component) que pide las categorías y renderiza `CatalogPage`. En `components/catalog-page/`: `CatalogFiltersBar` (búsqueda, select de categoría con «Todas», precio mín./máx.), `ProductGrid` + `ProductGridSkeleton`, `LoadMoreSentinel` (`IntersectionObserver`, `rootMargin` 400 px, se recrea al cambiar `onVisible` para volver a disparar si sigue visible) y `CatalogPage`. Debounce de 350 ms en búsqueda y precios (`hooks/use-debounced-value.ts`); la categoría se aplica al momento.
+5. **`hooks/use-catalog.ts`:** primera página al cambiar los filtros y `loadMore` con cursor. Contra resultados viejos: contador de versión (`versionRef`); las respuestas de una versión anterior se descartan. El estado guarda con qué objeto `filters` se cargó, así `isLoading` se deriva sin `setState` síncrono en el efecto. Si falla `loadMore`, el sentinel se desactiva y aparece «Reintentar».
+6. **`ProductCard`:** `<AddToCartButton product={product} />` bajo el precio; nueva prop `layout?: "carousel" | "grid"` (por defecto `carousel`, sin cambios para la portada; `grid` ocupa su celda y no tiene animación escalonada). `<img>` → `next/image` con `fill` y `sizes`. Las rutas de ejemplo son relativas (`assets/...`) y fallaban fuera de `/`: `core/image-src.ts` les antepone `/`. Si la imagen no existe (`cover-04` sin extensión, `cover-05` no está en `public/`) se ve «Sin imagen» en vez del pulso infinito.
+7. **`hooks/use-carousel.ts`:** aviso `exhaustive-deps` arreglado moviendo `startAutoScroll`/`stopAutoScroll` dentro del efecto; además ahora se limpia el temporizador de reanudación de 5 s (antes podía quedar vivo al desmontar).
+8. **`index.ts`:** se mantienen las exportaciones y se añaden `CatalogPage`, `useCatalog`, `catalogRepository`, `createSimulatedCatalogRepository` y los tipos del contrato.
+
+**Cómo lo probé:** `tsc --noEmit --incremental false -p .` → 0 errores en todo el proyecto. `eslint src` → 0 errores y 0 avisos en todo el proyecto (también desaparecieron los de ADMIN, que trabajaba en paralelo). Lógica del proveedor simulado con Node (transpilado con `typescript` en `.cache/tmp/cattest/`): paginación de 2 en 2 (`prod-04, prod-03` → cursor `2` → `prod-02, prod-01` → `null`), `prod-05` (inactivo) excluido, búsqueda «LABIAL» sin distinguir mayúsculas, rango 130–250, filtro por `cat-bases`, `imageSrc` y `formatPrice`.
+
+**Qué no probé:** el render, los estilos, el select de Radix, el debounce y el scroll infinito en el navegador (solo en el Mac: `pnpm dev -p 3100` → `/productos/catalogo` y `/`). Con 4 productos activos y `limit` 12 todo cabe en una página: para ver el scroll infinito hay que bajar `limit` (p. ej. `useCatalog({ filters, limit: 2 })`) o añadir productos de ejemplo. No probé que `next/image` acepte las rutas de `/public` en runtime ni el ancho del `AddToCartButton` en el carrusel móvil (tarjeta de 1/3 de pantalla; el contenedor hace `flex-wrap`).
+
+**Avisos para el ORQUESTADOR y otros chats**
+- **Imágenes remotas:** cuando las portadas vengan de Supabase Storage, `next/image` necesitará `images.remotePatterns` en `next.config.ts` (archivo de la raíz, ORQUESTADOR). Si no, fallará; la alternativa es volver a `<img>`.
+- **Proveedor Supabase:** `useCatalog` llama al repositorio desde el cliente. Para `providers/supabase/` (Drizzle, solo servidor) hará falta envolver `listProducts` en un Server Action o Route Handler y pasarlo al hook como `repository`.
+- **LANDING / navigation:** el botón «VER CATÁLOGO COMPLETO» del carrusel solo hace `console.log` si no recibe `onViewMore`; la portada podría enlazar a `/productos/catalogo` (decide el ORQUESTADOR: `onViewMore` con `router.push` o cambiar el botón a `Link`). El navbar tampoco enlaza aún a la ruta.
+- **`fadeInUp`** está definido en el `<style jsx>` del carrusel (styled-jsx puede renombrar los keyframes); no se tocó.
+- Quedaron archivos de prueba en `.cache/tmp/cattest/` (la VM no puede borrar; `.cache/` no va a Git).
+
+**Preguntas de producto para Juan Pablo**
+- **Q1 Precios de ejemplo:** con COP, los precios de los datos de ejemplo se ven como `$ 249`, `$ 155`… (venían de bolivianos). ¿Los paso a valores realistas en pesos (p. ej. 24.900)?
+- **Q2 Categorías padre/hijo:** el tipo `Category` no tiene `parentId`; los productos cuelgan de subcategorías (Bases, Labiales, Paletas) y elegir «Rostro», «Labios» u «Ojos» devuelve vacío. ¿Quieres jerarquía (añadir `parentId` es cosa de DATA) o mostrar solo las categorías que tienen productos?
+- **Q3 Textos y orden:** título «Catálogo», subtítulo «Todos los productos», orden «más nuevos primero», 12 productos por tanda. ¿Te sirven, o prefieres otro orden (más vendidos, precio) y un selector de orden?
+- **Q4 Botón en el carrusel:** el carrusel de la portada ahora también tiene el selector de cantidad + «Agregar». ¿Lo quieres ahí o solo en el catálogo?
+
+
+
+## 8. Registro de cambios
+| Fecha | Cambio | Archivos | Cómo se probó |
+|---|---|---|---|
+| 2026-12-05 | CATALOG: `formatPrice` a `es-CO`/`COP` sin decimales | `core/format-price.ts` | `tsc`/`eslint` limpios; Node: `24900` → `$ 24.900` |
+| 2026-12-05 | CATALOG: contrato `CatalogRepository` + proveedor `simulated` | `core/catalog-repository.ts`, `providers/index.ts`, `providers/simulated/catalog-repository.ts` | Node: paginación, `isActive`, búsqueda, precio, categoría |
+| 2026-12-05 | CATALOG: página `/productos/catalogo` (filtros con debounce, cuadrícula, scroll infinito con versión contra resultados viejos) | `components/catalog-page/*`, `hooks/use-catalog.ts`, `hooks/use-debounced-value.ts`, `src/app/productos/catalogo/page.tsx` | `tsc`/`eslint` limpios; render no probado |
+| 2026-12-05 | CATALOG: `ProductCard` con `AddToCartButton`, prop `layout`, `next/image`, rutas normalizadas y estado «Sin imagen» | `components/ui/product-card.tsx`, `core/image-src.ts` | `tsc`/`eslint` limpios; render no probado |
+| 2026-12-05 | CATALOG: `use-carousel` sin aviso `exhaustive-deps`; limpia el temporizador de reanudación | `hooks/use-carousel.ts` | `eslint` limpio |
+| 2026-12-05 | CATALOG: nuevas exportaciones en `index.ts` (se mantienen las anteriores) | `index.ts` | `tsc` limpio |
+| 2026-12-05 | ORQUESTADOR: movido desde `store/`; importa tipos de `@/shared/domain/types`; creado `index.ts` | `catalog/**` | `tsc --noEmit`: sin errores de rutas; quedan los de `characteristics` |
+| 2026-12-05 | ORQUESTADOR (Tanda 2): proveedor `supabase` (`providers/supabase/`, Server Actions con `db`; solo productos activos de categorías visibles), filtro por principal incluye subcategorías (también en el simulado), selector con jerarquía; `providers/index.ts` elige por `NEXT_PUBLIC_DATA_PROVIDER`. La portada lee `catalogRepository` en vez de `MOCK_PRODUCTS` | `catalog/providers/**`, `catalog-filters.tsx`, `app/page.tsx`, `app/productos/catalogo/page.tsx` | `next build`, chrome-headless-shell (simulado) |

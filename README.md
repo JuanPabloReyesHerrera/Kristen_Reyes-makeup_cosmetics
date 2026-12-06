@@ -6,7 +6,7 @@ Luxury editorial e-commerce platform built for Kristen. Includes a public storef
 
 ## Stack
 
-- **Next.js 15+** (App Router, TypeScript)
+- **Next.js 16** (App Router, TypeScript, React 19)
 - **Tailwind v4** (OKLCH colors, `@theme inline`)
 - **shadcn/ui**, Lucide icons
 - **Supabase** + **Drizzle ORM**
@@ -23,17 +23,14 @@ Luxury editorial e-commerce platform built for Kristen. Includes a public storef
 # Install dependencies
 pnpm install
 
-# Set up env vars (.env.local)
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
-NEXT_PUBLIC_KRISTEN_WHATSAPP=+57xxxxxxxxx
+# Variables: copy .env.example to .env.local and fill it in
+cp .env.example .env.local
 
 # Push schema to Supabase
 pnpm db:push
 
 # Dev server
-pnpm dev
+pnpm dev -p 3100
 ```
 
 ---
@@ -58,34 +55,27 @@ Database Layer (Drizzle ORM + Supabase RLS)
 
 ## Project Structure
 
+Modular workflow (one Claude Code chat per module): see `CLAUDE.md` and `docs/`.
+
 ```
-├── app/                          # Routing Layer (Next.js App Router entrypoints)
-│   ├── page.tsx, products/, admin/, api/
-├── src/
-│   ├── features/                 # Core Business Domains (The architecture screams!)
-│   │   ├── catalog/              # Infinite scroll, product display, filters
-│   │   │   ├── components/
-│   │   │   ├── hooks/
-│   │   │   ├── catalog.store.ts
-│   │   │   └── catalog.types.ts
-│   │   ├── cart/                 # Shopping cart state and persistent storage
-│   │   │   ├── components/
-│   │   │   └── cart.store.ts
-│   │   ├── checkout/             # WhatsApp order formatting and dispatch
-│   │   │   └── checkout.service.ts
-│   │   └── admin/                # Dashboard management & product/order CRUDs
-│   │       ├── components/
-│   │       └── admin.hooks.ts
-│   │
-│   ├── shared/                   # Cross-cutting, non-domain infrastructure
-│   │   ├── components/ui/        # Reusable primitives (shadcn)
-│   │   ├── db/                   # Database clients & master schema definitions
-│   │   │   ├── schema.ts         # Drizzle schema (6 tables)
-│   │   │   └── client.ts         # Supabase client setup
-│   │   └── utils/                # Pure helper functions
-│   └── globals.css               # Tailwind + color tokens
-├── public/icons/sprite.svg       # SVG icon sprite
+src/
+├── app/                    # Thin routes: /, /productos/catalogo, /admin, /admin/products
+├── features/               # Business domains — each exposes its public API via index.ts
+│   ├── landing/            # Hero, background slideshow
+│   ├── navigation/         # Navbar (desktop + mobile), footer
+│   ├── catalog/            # Product carousel/card, catalog page (filters + infinite scroll)
+│   ├── cart/               # Zustand cart, drawer, WhatsApp order message
+│   └── admin/              # Admin panel: products CRUD (deactivate, never delete)
+└── shared/                 # Technical base (no business logic)
+    ├── db/                 # Drizzle schema, db/adminDb clients, row → domain mappers
+    ├── domain/types.ts     # Pure domain types
+    ├── supabase/           # Supabase clients (browser, server, middleware)
+    ├── ui/                 # shadcn components
+    ├── lib/                # cn()
+    └── config/             # site.config (brand data)
 ```
+
+Data access goes through repository contracts (`<X>Repository`) with a `simulated` provider (sample data) and, later, a `supabase` provider.
 
 ---
 
@@ -96,7 +86,7 @@ Database Layer (Drizzle ORM + Supabase RLS)
 Schema changes:
 
 ```bash
-# Edit src/shared/db/schema.ts
+# Edit src/shared/db/schema.ts (6 tables)
 pnpm db:generate  # Create migration
 pnpm db:push      # Apply migration to database
 ```
@@ -115,11 +105,12 @@ git commit -m "feat: add infinite scroll"
 **Commands:**
 
 ```bash
-pnpm dev          # Run development server
+pnpm dev -p 3100  # Run development server
 pnpm db:push      # Push migrations directly
 pnpm build        # Build production bundle
-pnpm type-check   # Run TypeScript validations
-pnpm lint         # Run linter
+pnpm check        # TypeScript + ESLint (required before finishing a change)
+pnpm db:generate  # Create migration
+pnpm db:studio    # Drizzle Studio
 ```
 
 ---
@@ -132,7 +123,7 @@ pnpm lint         # Run linter
 2. Add environment variables (matching `.env.local`).
 3. Push to `main` → automatic deployment.
 
-**Supabase:** Remote migrations execute automatically upon Vercel deployment hooks.
+**Supabase:** migrations are applied manually with `pnpm db:push` (requires explicit authorization).
 
 ---
 
@@ -150,9 +141,9 @@ pnpm lint         # Run linter
 
 **Storefront:** Infinite scroll catalog, multi-category filters, persisted sliding cart, seamless WhatsApp checkout integration, OKLCH-powered dark mode.
 
-**Admin Panel:** Analytical metrics dashboard, robust product CRUD, interactive order manager, category updater, and customer interaction logs.
+**Admin Panel:** Analytical metrics dashboard, robust product CRUD, interactive order manager, category updater, and customer interaction logs. _(Planned — today: products CRUD with sample data.)_
 
-**Backend & Security:** Supabase authentication, strict Row Level Security (RLS) policies, compile-safe Drizzle bindings, and localized REST API routes.
+**Backend & Security:** Supabase authentication, strict Row Level Security (RLS) policies, compile-safe Drizzle bindings, and localized REST API routes. _(Planned — not wired yet.)_
 
 ---
 
@@ -174,4 +165,4 @@ Theme specifications live inside `globals.css` using the modern OKLCH palette. S
 
 ---
 
-**Last Updated:** June 2026
+**Last Updated:** December 2026

@@ -1,0 +1,52 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+import { db } from "@/shared/db/client";
+import { storeSettings } from "@/shared/db/schema";
+import { dataProvider } from "@/shared/config/data-provider";
+import { requireAdmin } from "@/shared/supabase/require-admin";
+import type { StoreSettings } from "@/shared/domain/types";
+import { isCurrencyCode, DEFAULT_CURRENCY } from "@/shared/lib/money";
+import { cleanSettings, EMPTY_SETTINGS, validateSettings } from "../core/settings";
+
+// Datos de la tienda. Los dos proveedores viven en el servidor:
+// simulated = en memoria del proceso (se pierde al reiniciar `pnpm dev`),
+// supabase = tabla store_settings (fila 'main').
+// La lectura es pública (el carrito necesita el número); guardar exige admin.
+
+let simulated: StoreSettings = { ...EMPTY_SETTINGS };
+
+const SETTINGS_ID = "main";
+
+export async function getStoreSettingsAction(): Promise<StoreSettings> {
+  if (dataProvider === "simulated") return { ...simulated, heroImages: [...simulated.heroImages] };
+  const [row] = await db.select().from(storeSettings).where(eq(storeSettings.id, SETTINGS_ID));
+  if (!row) return { ...EMPTY_SETTINGS };
+  return {
+    orderWhatsapp: row.orderWhatsapp,
+    currency: isCurrencyCode(row.currency) ? row.currency : DEFAULT_CURRENCY,
+    heroImages: row.heroImages ?? [],
+    aboutText: row.aboutText,
+    aboutImage: row.aboutImage,
+  };
+}
+
+export async function saveStoreSettingsAction(input: StoreSettings): Promise<StoreSettings> {
+  await requireAdmin();
+  const error = validateSettings(input);
+  if (error) throw new Error(error);
+  const clean = cleanSettings(input);
+
+  if (dataProvider === "simulated") {
+    simulated = clean;
+  } else {
+    await db
+      .insert(storeSettings)
+      .values({ id: SETTINGS_ID, ...clean })
+      .onConflictDoUpdate({ target: storeSettings.id, set: clean });
+  }
+  // El número se muestra en el carrito de todas las páginas de la tienda.
+  revalidatePath("/", "layout");
+  return clean;
+}

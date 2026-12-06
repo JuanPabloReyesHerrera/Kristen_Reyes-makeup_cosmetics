@@ -41,4 +41,11 @@ yarn-error.log*
 next-env.d.ts
 
 # vscode
-.vscode/%
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# orquestador: cachés y permisos locales
+.cache/
+.claude/settings.local.json
+!.env.example
