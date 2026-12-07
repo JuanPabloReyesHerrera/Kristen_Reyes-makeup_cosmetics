@@ -15,14 +15,19 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 
 | Chat | Carpeta (se abre desde aquí) | Doc | Estado |
 |---|---|---|---|
-| ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Tanda 2 (admin + Supabase) hecha por el ORQUESTADOR a pedido de Juan Pablo · 2026-12-05 |
-| LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Metadata y marca corregidas; sin footer · 2026-12-05 |
-| CATALOG | `src/features/catalog/` | `CATALOG.md` | Proveedor `supabase` escrito; filtro por categoría incluye subcategorías · 2026-12-05 |
-| CART | `src/features/cart/` | `CART.md` | Carrito Zustand, drawer y pedido por WhatsApp · 2026-12-05 |
-| ADMIN | `src/features/admin/` | `ADMIN.md` | Productos + categorías + login; proveedores `simulated` y `supabase` · 2026-12-05 |
-| DATA | `src/shared/` | `DATA.md` | Jerarquía de categorías, RLS, migraciones `0000`/`0001` generadas (sin aplicar) · 2026-12-05 |
+| ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Pedidos, marca, portada y base alineada con Drizzle; también mantiene `orders/` y `settings/` · 2026-12-07 |
+| LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Portada nueva, footer, nosotros, contacto, logo y nombre desde el panel · 2026-12-07 |
+| CATALOG | `src/features/catalog/` | `CATALOG.md` | Producto, categorías, novedades, ofertas; `simulated` y `supabase` · 2026-12-07 |
+| CART | `src/features/cart/` | `CART.md` | Carrito → `/pedido` → pedido con número → WhatsApp · 2026-12-07 |
+| ADMIN | `src/features/admin/` | `ADMIN.md` | Resumen, pedidos, productos, categorías con foto, datos de la tienda (marca) · 2026-12-07 |
+| DATA | `src/shared/` | `DATA.md` | Drizzle fuente de verdad; producción en `0007`, 0 diferencias; RLS sin políticas · 2026-12-07 |
 
 ## Estado actual y siguiente paso
+**Dónde estamos (2026-12-07):** todo commiteado en `main` (`10033fe`; el mensaje solo describe la parte de marca, pero el commit incluye pedidos, portada y base). Lo único sin commit es la documentación de este cierre. Producción: migraciones `0000`–`0007` aplicadas, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas (comprobado en la base). `DATABASE_URL_DIRECT` ya apunta a la Session pooler (5432) y funciona.
+- **Pendiente de Juan Pablo** (lo hace él, no empezar): probar en producción con su cuenta (pedido de prueba → confirmar → ver stock → cancelar; subir logo e ícono), variables en Vercel (las de `.env.example`, opcional `ORDER_HASH_SALT`) y desplegar.
+- **Pendientes de producto** (preguntar antes de empezar): páginas legales, SEO (sitemap, `robots.txt`, imagen al compartir; confirmar el dominio real), selector de temas, si el título del hero («Kristen / Beauty & Model») debe ser editable.
+- Lo que sigue en esta sección es el historial por tandas, del más nuevo al más viejo.
+
 **Tanda 2 — panel de admin y conexión a Supabase (2026-12-05, hecha por el ORQUESTADOR a pedido de Juan Pablo).** Probado en el Mac: `tsc` y `eslint src` 0/0, `next build` OK, y en `chrome-headless-shell` (modo simulado) crear categoría principal y subcategoría, crear producto con subcategoría, marca sugerida e imagen, filtro por categoría principal, catálogo con jerarquía, portada; sin errores de consola. En modo `supabase`, `/admin/*` redirige a `/admin/login`. **Sin probar contra una base real:** el proyecto de Supabase de `.env.local` no resuelve en DNS (pausado o borrado); Juan Pablo lo reactiva.
 
 **Resumen del panel (2026-12-06):** `/admin` muestra el resumen (`admin/dashboard/`): activos/inactivos, agotados, poco stock (≤ 3, `LOW_STOCK_THRESHOLD`), valor del inventario, para reponer, más vendidos, últimos agregados y categorías sin productos. Se calcula en el cliente con `productsRepository.list()` (función pura `buildSummary`), sin proveedor nuevo. Probado en chrome-headless-shell (simulado).
@@ -87,7 +92,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - **Sin probar:**
   - crear un pedido real en la base de producción (no se escribió ninguno);
   - que se abra la app de WhatsApp: el navegador de pruebas no sale a internet. El mecanismo de la pestaña se probó con una URL local.
-- **Pendientes de decisión:** ver «Lo que queda» y las opciones A/B/C en `docs/AUDITORIA-BASE.md`; protección contra pedidos falsos.
+- **Decisiones tomadas después:** opción B y protección contra pedidos falsos (ver el bloque de arriba y la tabla de decisiones).
 
 **Parte del cliente (2026-12-06):**
 - **Rutas nuevas** en `app/(store)/`:
@@ -102,7 +107,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
   - simulado, en chrome-headless-shell: todas las rutas, menú, footer, carrito desde el producto, 404, «Sobre mí» editado y su página, validación del precio anterior;
   - modo `supabase` (lectura): todas las rutas responden 200 con los datos reales y `/producto/no-existe` da 404.
 - **Aviso conocido:** `next-themes` registra «Encountered a script tag…» en consola al navegar (es de la librería, no de estas páginas).
-- **Pendiente:** foto de portada por categoría (`categories.cover` existe pero no se edita en el panel), páginas legales y SEO (sitemap).
+- **Pendiente:** páginas legales y SEO (sitemap). (La foto por categoría se hizo el mismo día.)
 
 **Moneda, portada y categorías desde el producto (2026-12-06):**
 - **Moneda:** «Datos de la tienda» tiene moneda (BOB por defecto; también USD, COP, PEN, ARS, CLP, MXN, EUR). Los precios se formatean con `useFormatPrice()` de `@/shared/lib/currency-context` (`formatMoney` en `shared/lib/money.ts`); los layouts de la tienda y del panel ponen el `CurrencyProvider`. Se borraron las dos copias de `formatPrice` (es-CO).

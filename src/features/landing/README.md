@@ -1,7 +1,7 @@
 # landing
-Portada de la marca: hero y slideshow de fondo.
-- **Recibe:** imágenes (`imageSrcs`) y textos por props.
-- **Entrega:** `Hero`, `BackGroundImage` por `index.ts`.
-- **Cómo se prueba:** `pnpm dev -p 3100` → `/`.
-- **Cuándo:** cada vez que cambia la portada.
+Portada de la marca y páginas de la marca.
+- **Recibe:** fotos de portada, nombre de la marca y textos por props (los da la página desde `@/features/settings`).
+- **Entrega:** `Hero` (portada compacta con «Ver productos» y «Catálogo completo»), `BackGroundImage` (slideshow), `SectionHeading`, `AboutTeaser`, `AboutPage` (`/nosotros`), `ContactPage` (`/contacto`).
+- **Cómo se prueba:** `pnpm dev -p 3100` → `/`, `/nosotros`, `/contacto`.
+- **Estilos:** solo tokens del tema (`globals.css`); nada de colores fijos.
 - **Dependencias:** `@/shared/ui`, `@/shared/lib/utils`. Sin paquetes propios.

@@ -16,5 +16,7 @@
 | ADMIN | `src/features/admin/` | 2026-12-05 | — |
 | DATA | `src/shared/` | 2026-12-05 | Base técnica: base de datos, tipos, UI, config |
 
+Módulos sin chat propio (los mantiene el ORQUESTADOR): `src/features/orders/` (pedidos, 2026-12-06) y `src/features/settings/` (datos de la tienda, 2026-12-06). Cada uno tiene su `README.md`.
+
 ## Equivalencia de nombres (2026-12-05)
 `features/home` → `features/landing` · `features/layout` → `features/navigation` · `features/store` → `features/catalog` (+ `buy-botton` → `features/cart`) · `features/store/core/types.ts` → `shared/domain/types.ts` · `features/store/core/store.maper.ts` → `shared/db/mappers.ts` · `db/db.index.ts` → `shared/db/client.ts` · `db/schema.ts` → `shared/db/schema.ts` · `lib/supabase/` → `shared/supabase/` · `components/ui/` → `shared/ui/` · `components/shared/background-image` → `features/landing/components/` · `lib/utils` → `shared/lib/utils` · `lib/site.config` → `shared/config/site.config`.

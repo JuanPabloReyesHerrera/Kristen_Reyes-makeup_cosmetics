@@ -1,6 +1,6 @@
 # navigation
-Navbar (escritorio y móvil) y, más adelante, el footer de todas las páginas. Lo mantiene el chat **LANDING** (ver `../landing/LANDING.md`).
-- **Recibe:** `navConfig` (`core/types.ts`) y `siteConfig`.
-- **Entrega:** `Navbar` por `index.ts`.
-- **Cómo se prueba:** `pnpm dev -p 3100`, en escritorio y en ancho móvil.
+Navbar (escritorio y móvil) y footer de todas las páginas de la tienda. Lo mantiene el chat **LANDING** (ver `../landing/LANDING.md`).
+- **Recibe:** `categories` (principales, para el desplegable «Categorías»), `brand` (nombre y logos claro/oscuro de `getStoreBrand()`), y en el footer `whatsapp` y `name`. Redes sociales de `siteConfig`.
+- **Entrega:** `Navbar`, `Footer`, tipo `NavSubLink` por `index.ts`. Los usa `app/(store)/layout.tsx`.
+- **Cómo se prueba:** `pnpm dev -p 3100`, en escritorio y en ancho móvil, en modo claro y oscuro.
 - **Dependencias:** `@/shared/ui` (navigation-menu, sheet, collapsible, button), `@/features/cart` (botón), `lucide-react`, `next-themes`.

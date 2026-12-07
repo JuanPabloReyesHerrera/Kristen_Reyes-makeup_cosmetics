@@ -2,6 +2,7 @@
 
 ## 1. Resumen para el proyecto
 - Portada de la marca Kristen Reyes y navegación global (`landing/` + `navigation/`).
+- **Estado actual (2026-12-07, commit `10033fe`):** portada compacta (`Hero` con «Ver productos» y «Catálogo completo») → Novedades → Categorías → Ofertas → «Sobre mí» (`AboutTeaser`); `/nosotros` y `/contacto`. `AutoScroll` eliminado. Footer hecho (`navigation/components/footer.tsx`). Navbar con desplegable «Categorías» desde la base y logo/nombre de `getStoreBrand()` (Datos de la tienda). Solo tokens del tema. Ver `README.md` de `landing/` y `navigation/`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05):** hero con `AutoScroll`, slideshow de fondo `BackGroundImage`, navbar de escritorio (`NavigationMenu`) y móvil (`Sheet`). El footer **no existe en el repo** (no se encontró en otro lado; hay que hacerlo de nuevo).
 - **Cambió:** antes estaba en `features/home/`, `features/layout/` y `components/shared/background-image.tsx`.
 - **Deben saber los demás:** la navbar usa `BuyBotton` de `@/features/cart`. La portada muestra `ProductCarousel` de `@/features/catalog`.
@@ -69,3 +70,6 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 | 2026-12-05 | Quitado enlace «Docs» (docs.acme.com) | `navigation/core/types.ts` | `tsc` + `eslint` |
 | 2026-12-05 | Lint de navigation: quitados `DesktopNavbarProps`, `Button`, `X`, `cta`, `navConfig` sin usar | `navigation/components/*.tsx` | `eslint` 0 errores, 0 avisos |
 | 2026-12-05 | Dependencias de `useEffect` en el slideshow y quitado `console.log` de depuración | `landing/components/background-image.tsx` | `eslint` + `tsc` |
+| 2026-12-06 | ORQUESTADOR: footer, menú con categorías de la base, `/nosotros` y `/contacto` | `navigation/**`, `landing/components/about-page.tsx`, `contact-page.tsx` | chrome-headless-shell (simulado) |
+| 2026-12-06 | ORQUESTADOR: portada nueva (hero compacto, `SectionHeading`, `AboutTeaser`), `AutoScroll` eliminado, colores fijos → tokens | `landing/components/**` | chrome-headless-shell (escritorio y móvil), `next build` |
+| 2026-12-06 | ORQUESTADOR: `Navbar` recibe `brand` (nombre y logos) y `Footer` recibe `name`, desde Datos de la tienda | `navigation/components/nav-bar.tsx`, `footer.tsx` | chrome-headless-shell (claro y oscuro) |

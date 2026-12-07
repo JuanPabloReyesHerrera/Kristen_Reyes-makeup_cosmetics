@@ -2,6 +2,7 @@
 
 ## 1. Resumen para el proyecto
 - Carrito del cliente y pedido por WhatsApp. Sin pagos en la plataforma y sin tabla de carrito.
+- **Estado actual (2026-12-07, commit `10033fe`):** carrito → `/pedido` (`CheckoutPage`: datos de entrega + resumen) → pedido *Pendiente* con número vía `@/features/orders` (con protección anti-spam) → WhatsApp con el mensaje. Número de pedidos desde `OrderPhoneProvider`. Ver `README.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05, Tanda 1):** store `useCart` (Zustand + `persist`, clave `"cart"`), `CartDrawer` (Sheet), `AddToCartButton` con selector de cantidad, mensaje y enlace de WhatsApp como funciones puras. `BuyBotton` abre el drawer y muestra el contador. Compila y pasa lint; el render solo se ha probado en tipos (falta probar en el Mac).
 - **Cambió:** el botón venía de `features/store/components/ui/buy-botton.tsx`.
 

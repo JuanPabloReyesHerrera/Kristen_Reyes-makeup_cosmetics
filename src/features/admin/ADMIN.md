@@ -2,6 +2,7 @@
 
 ## 1. Resumen para el proyecto
 - Panel donde Kristen administra la tienda.
+- **Estado actual (2026-12-07, commit `10033fe`):** panel con layout propio y login (Supabase Auth). Secciones: Resumen (con aviso de pedidos pendientes), Pedidos (`/admin/orders`: búsqueda, filtro por estado, confirmar/enviar/entregar/cancelar, WhatsApp a la clienta), Productos (descripción corta y detallada, precio anterior = oferta, marca sugerida, categoría nueva desde el formulario), Categorías (jerarquía de dos niveles y foto), Datos de la tienda (marca: nombre, logo claro/oscuro, ícono; WhatsApp; moneda; fotos de portada; «Sobre mí»). Proveedores `simulated` y `supabase` funcionando contra la base real. Ver `README.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05):** `products/` tiene el CRUD completo en la interfaz (lista con filtros, crear, editar, desactivar y reactivar, editor de características e imágenes) detrás de `ProductsRepository` con el proveedor `simulated` (datos de ejemplo en `products/providers/simulated/sample-products.ts`), en `/admin/products`. `/admin` es un marcador de posición («hola…»). Este código **nunca se commiteó**.
 - **Compila (2026-12-05, Tanda 1):** `tsc` 0 errores y `eslint` sin errores ni avisos en `admin/` y `app/admin/`.
 
