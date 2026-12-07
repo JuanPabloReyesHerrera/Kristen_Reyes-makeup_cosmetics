@@ -2,17 +2,17 @@
 
 ## 1. Resumen para el proyecto
 - Base técnica común: base de datos, tipos de dominio, clientes Supabase, componentes shadcn y config de la marca.
-- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0007` y 0 diferencias con `drizzle/migrations`. 7 tablas (+ `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
+- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0007` y 0 diferencias con `drizzle/migrations`. 7 tablas (incluida `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05, Tanda 1 cerrada por DATA):** esquema Drizzle con 6 tablas (`categories`, `products` con columna nueva `marca`, `product_characteristics`, `customers`, `orders`, `order_items`), enum `order_status`, relaciones. `db` (pooler) y `adminDb` (directo, salta RLS) en `db/client.ts`. `db/mappers.ts` activo y alineado con `domain/types.ts`. UI shadcn: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch`, `select`, `badge`, `table`, `alert-dialog`. Scripts `db:*` y `.env.example` en la raíz. Clientes Supabase de navegador, servidor y middleware (el middleware no está conectado: no existe `src/proxy.ts`).
 - **Cambió:** venía de `db/`, `lib/`, `components/ui/` y `features/store/core/`.
 - **Deben saber los demás:** importen tipos de `@/shared/domain/types` y UI de `@/shared/ui/*`. Solo `db/`, `supabase/` y los `providers/supabase/` de cada feature conocen Drizzle/Supabase.
 
 ## 2. Contrato
-- `domain/types.ts`: `Category`, `Product` (incluye `marca`), `ProductCharacteristic { label, value }`, `ProductFull` (= `Product` + `category` + `characteristics: ProductCharacteristic[]`), `Customer`, `Order`, `OrderItem`, `OrderSummary`, `OrderFull`, `OrderStatus`, `CartItem`, `Cart`, `CreateOrderInput`, `UpsertCustomerInput`. Precios `number` y fechas en ISO 8601.
-- `db/client.ts`: `db`, `adminDb` (solo en el servidor). `db/mappers.ts`: `toCategory`, `toCharacteristic`, `toProduct`, `toProductFull`, `toCustomer`, `toOrder`, `toOrderItem` (filas → dominio) y los tipos de fila `CategoryRow`, `ProductRow`, `ProductCharacteristicRow`, `ProductFullRow`, `CustomerRow`, `OrderRow`, `OrderItemRow`. Solo para `db/` y `providers/supabase/`. `toProductFull` espera la fila con `with: { category: true, characteristics: true }`; `toOrderItem` acepta `product` opcional con esa misma forma.
+- `domain/types.ts`: `Category`, `Product` (incluye `marca`), `ProductCharacteristic { label, value }`, `ProductFull` (= `Product` + `category` + `characteristics: ProductCharacteristic[]`), `Customer`, `Order` (con `items`), `OrderItem`, `OrderStatus`, `StoreSettings`, `StoreBrand`, `CurrencyCode`, `CartItem`, `Cart`, `CreateOrderInput`, `UpsertCustomerInput`. Precios `number` y fechas en ISO 8601.
+- `db/client.ts`: `db`, `adminDb` (solo en el servidor). `db/mappers.ts`: `toCategory`, `toCharacteristic`, `toProduct`, `toProductFull`, `toCustomer`, `toOrder`, `toOrderItem` (filas → dominio) y los tipos de fila `CategoryRow`, `ProductRow`, `ProductCharacteristicRow`, `ProductFullRow`, `CustomerRow`, `OrderRow`, `OrderItemRow`. Solo para `db/` y `providers/supabase/`. `toProductFull` espera la fila con `with: { category: true, characteristics: true }`; `toOrder` espera la fila con `items`.
 - `ui/*`: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch` (`size: "sm" | "default"`), `select` (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`, …), `badge` (`variant`: default, secondary, destructive, outline, ghost, link), `table` (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), `alert-dialog` (`AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`, …).
-- Variables de entorno (ver `.env.example` en la raíz): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DATABASE_URL_DIRECT`, `NEXT_PUBLIC_ORDER_WHATSAPP`.
-- Scripts: `db:generate`, `db:push` (requiere autorización), `db:studio`. `drizzle.config.ts` carga `.env.local` con `process.loadEnvFile` y usa `DATABASE_URL_DIRECT` (o `DATABASE_URL` si falta).
+- Variables de entorno (ver `.env.example` en la raíz): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_DATA_PROVIDER`, `ADMIN_EMAILS`, `DATABASE_URL`, `DATABASE_URL_DIRECT` (solo drizzle-kit), `ORDER_HASH_SALT` (opcional).
+- Scripts: `db:generate`, `db:migrate` (requiere autorización), `db:studio`. `db:push` existe pero **no se usa**. `drizzle.config.ts` carga `.env.local` con `process.loadEnvFile` y usa `DATABASE_URL_DIRECT` (o `DATABASE_URL` si falta).
 - `config/site.config.ts`: `siteConfig` (nombre, logos, url, redes).
 
 ## 3. Independencia
@@ -21,13 +21,11 @@
 ## 4. Lo que necesita de otros chats y decisiones respondidas
 - Decidido: `numeric(10,2)` → `parseFloat` en mappers → `number`; sin borrados reales; carrito sin tabla.
 - **P1 respondida (Juan Pablo, 2026-12-05):** las características se mantienen. `ProductCharacteristic { label, value }` y `ProductFull.characteristics: ProductCharacteristic[]`.
-- **P2 respondida:** la variable del número de pedidos es `NEXT_PUBLIC_ORDER_WHATSAPP`.
+- ~~P2: `NEXT_PUBLIC_ORDER_WHATSAPP`~~ → el número está en `store_settings` (2026-12-06).
 
 ## 5. Estado y pendientes
-- Faltan en `.env.local`: `DATABASE_URL` y `DATABASE_URL_DIRECT` (las usan `db/client.ts` y `drizzle.config.ts`). El README menciona `SUPABASE_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, pero el código usa `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-- ~~Faltan los scripts `db:*`~~ (hechos 2026-12-05).
-- Columna nueva `products.marca` en `schema.ts`: **no está en Supabase** hasta que Juan Pablo corra `pnpm db:generate` y autorice `db:push`/migración.
-- No hay migraciones en `drizzle/migrations/`. No se sabe si el esquema ya está aplicado en Supabase.
+- Sin migraciones pendientes: producción en `0007`.
+- Anotado para luego (sin construir): `products.cost_price` y `order_items.unit_cost` (aceptan vacío) para ganancia y descuento máximo; rol de admin en Supabase.
 
 ## 6. Instrucciones del orquestador (pendientes)
 ### Tanda 1 (2026-12-05) — sin esperas (fase A)

@@ -14,7 +14,7 @@ kristen-makeupandcosmetics/
   src/
     proxy.ts                   protege /admin/* (Next 16)
     app/                       rutas finas: (store)/ (tienda: portada, productos, categoria, producto, pedido, nosotros, contacto)
-                               y admin/ ((panel)/: resumen, orders, products, categories, settings; login/)
+                               y admin/ ((panel)/: resumen, orders, sales, products, categories, settings; login/)
     features/
       landing/                 chat LANDING · hero, secciones de portada, nosotros, contacto
       navigation/              (chat LANDING) · navbar, footer
@@ -22,7 +22,7 @@ kristen-makeupandcosmetics/
       cart/                    chat CART · carrito, drawer, /pedido (checkout)
       orders/                  (ORQUESTADOR) · crear y gestionar pedidos, anti-spam
       settings/                (ORQUESTADOR) · datos de la tienda y marca
-      admin/                   chat ADMIN · dashboard/, orders/, products/, categories/, settings/, auth/
+      admin/                   chat ADMIN · dashboard/, orders/, sales/, products/, categories/, settings/, auth/
     shared/                    chat DATA
       db/                      schema.ts, client.ts (db y adminDb), mappers.ts
       domain/types.ts          tipos puros de dominio

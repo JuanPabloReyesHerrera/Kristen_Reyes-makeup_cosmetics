@@ -59,13 +59,13 @@ Modular workflow (one Claude Code chat per module): see `CLAUDE.md` and `docs/`.
 
 ```
 src/
-├── app/                    # Thin routes: /, /productos/catalogo, /admin, /admin/products
+├── app/                    # Thin routes: (store)/ for the shop, admin/ for the panel
 ├── features/               # Business domains — each exposes its public API via index.ts
 │   ├── landing/            # Hero, background slideshow
 │   ├── navigation/         # Navbar (desktop + mobile), footer
 │   ├── catalog/            # Product carousel/card, catalog page (filters + infinite scroll)
 │   ├── cart/               # Zustand cart, drawer, WhatsApp order message
-│   └── admin/              # Admin panel: products CRUD (deactivate, never delete)
+│   └── admin/              # Admin panel: orders, sales, products, categories, store settings
 └── shared/                 # Technical base (no business logic)
     ├── db/                 # Drizzle schema, db/adminDb clients, row → domain mappers
     ├── domain/types.ts     # Pure domain types
@@ -75,7 +75,7 @@ src/
     └── config/             # site.config (brand data)
 ```
 
-Data access goes through repository contracts (`<X>Repository`) with a `simulated` provider (sample data) and, later, a `supabase` provider.
+Data access goes through repository contracts (`<X>Repository`) with a `simulated` provider (sample data) and a `supabase` provider, chosen with `NEXT_PUBLIC_DATA_PROVIDER`.
 
 ---
 

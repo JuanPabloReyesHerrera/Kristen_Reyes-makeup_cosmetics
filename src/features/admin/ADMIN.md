@@ -2,30 +2,29 @@
 
 ## 1. Resumen para el proyecto
 - Panel donde Kristen administra la tienda.
-- **Estado actual (2026-12-07, commit `10033fe`):** panel con layout propio y login (Supabase Auth). Secciones: Resumen (con aviso de pedidos pendientes), Pedidos (`/admin/orders`: búsqueda, filtro por estado, confirmar/enviar/entregar/cancelar, WhatsApp a la clienta), Productos (descripción corta y detallada, precio anterior = oferta, marca sugerida, categoría nueva desde el formulario), Categorías (jerarquía de dos niveles y foto), Datos de la tienda (marca: nombre, logo claro/oscuro, ícono; WhatsApp; moneda; fotos de portada; «Sobre mí»). Proveedores `simulated` y `supabase` funcionando contra la base real. Ver `README.md`. Lo que sigue en esta sección es histórico (Tanda 1).
+- **Estado actual (2026-12-07, commit `743a499`):** panel con layout propio y login (Supabase Auth). Secciones: Resumen (con aviso de pedidos pendientes), Ventas (`/admin/sales`: vendido por periodo y productos más vendidos), Pedidos (`/admin/orders`: búsqueda, filtro por estado, confirmar/enviar/entregar/cancelar, WhatsApp a la clienta), Productos (descripción corta y detallada, precio anterior = oferta, marca sugerida, categoría nueva desde el formulario), Categorías (jerarquía de dos niveles y foto), Datos de la tienda (marca: nombre, logo claro/oscuro, ícono; WhatsApp; moneda; fotos de portada; «Sobre mí»). Proveedores `simulated` y `supabase` funcionando contra la base real. Ver `README.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05):** `products/` tiene el CRUD completo en la interfaz (lista con filtros, crear, editar, desactivar y reactivar, editor de características e imágenes) detrás de `ProductsRepository` con el proveedor `simulated` (datos de ejemplo en `products/providers/simulated/sample-products.ts`), en `/admin/products`. `/admin` es un marcador de posición («hola…»). Este código **nunca se commiteó**.
 - **Compila (2026-12-05, Tanda 1):** `tsc` 0 errores y `eslint` sin errores ni avisos en `admin/` y `app/admin/`.
 
 ## 2. Contrato
-- `index.ts` → `ProductsPage()` (sin props; usa el proveedor activo de `products/providers/index.ts`).
+- `index.ts` → `DashboardPage`, `ProductsPage`, `OrdersPage({ storeWhatsapp })`, `SalesPage`, `CategoriesPage`, `SettingsPage`, `AdminShell({ showSignOut, storeName })`, `LoginForm`, `isAdminAuthRequired`.
 - Interno (no sale por `index.ts`): `products/core/products-repository.ts`
-  - `ProductsRepository { list(filters?): Promise<ProductFull[]>; listCategories(): Promise<Category[]>; create(input): Promise<ProductFull>; update(id, input): Promise<ProductFull>; setActive(id, isActive): Promise<ProductFull> }`. **Sin `delete`**: los productos se desactivan.
+  - `ProductsRepository { list(filters?): Promise<ProductFull[]>; listCategories(): Promise<Category[]>; create(input): Promise<ProductFull>; update(id, input): Promise<ProductFull>; setActive(id, isActive): Promise<ProductFull>; listBrands(): Promise<string[]>; uploadImage(file): Promise<string> }`. **Sin `delete`**: los productos se desactivan.
   - `ProductsListFilters { search?, categoryId?: string | "all", status?: "all" | "active" | "inactive" }`.
-  - `ProductInput { name, marca, categoryId, price: number, count: number, description, isActive, images: string[], characteristics: ProductCharacteristic[] }`.
-  - Proveedores: `providers/simulated/` (en memoria, se pierde al recargar). `providers/supabase/`: pendiente.
+  - `ProductInput { name, marca, categoryId, price: number, compareAtPrice: number | null, count: number, description, details, isActive, images: string[], characteristics: ProductCharacteristic[] }`.
+  - Proveedores: `providers/simulated/` (en memoria, se pierde al recargar) y `providers/supabase/` (Server Actions con `requireAdmin()`).
 
 ## 3. Independencia
-Interfaz con datos de ejemplo detrás de un contrato. Las escrituras reales irán por Server Actions con `adminDb` en `providers/supabase/`, nunca desde el cliente.
+Interfaz detrás de contratos. Las escrituras reales van por Server Actions en `providers/supabase/`, nunca directas desde el cliente.
 
 ## 4. Lo que necesita de otros chats y decisiones respondidas
 - Necesita de DATA: los 7 componentes shadcn; `ProductFull` con `characteristics` (P1: se mantienen).
 - Decidido: sin borrados reales; precio como texto mientras se edita y `number` al enviar.
 
 ## 5. Estado y pendientes
-- Lint y tipos: limpios en la carpeta (Tanda 1).
-- `formatPrice`: se mantiene la copia local `products/lib/format-price.ts` (es-CO, COP, sin decimales). Ver Registro.
-- `/admin` sigue siendo el marcador de posición («hola…»).
-- Pendiente: proveedor `supabase`, autenticación, subida real de imágenes (hoy las nuevas quedan como blob URL en memoria).
+- Publicado en Vercel (2026-12-07). Juan Pablo probó los pedidos en producción.
+- Ventas (`/admin/sales`): sin probar contra la base real.
+- Anotado para luego: rol de admin en Supabase en vez de `ADMIN_EMAILS`; costo de adquisición y ganancia. Ver el `CLAUDE.md` de la raíz.
 
 ## 5b. Tanda 2 (2026-12-05, ORQUESTADOR a pedido de Juan Pablo)
 - **Categorías** (`categories/`): `CategoriesRepository { list, create, update, setActive }`, `validateCategoryInput` (dos niveles, sin ciclos), `sortAsTree`/`categoryLabel`. Pantalla `/admin/categories`. Proveedores `simulated` (en memoria, compartido con productos) y `supabase`.

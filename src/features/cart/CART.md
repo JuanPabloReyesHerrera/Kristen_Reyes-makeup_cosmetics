@@ -9,26 +9,25 @@
 ## 2. Contrato
 `index.ts` exporta:
 - `BuyBotton()` — botón de la navbar (mismo nombre de siempre). Abre el drawer y muestra el número de unidades (solo después de montar).
-- `CartDrawer({ trigger })` — `Sheet` lateral con los items, total, «Pedir por WhatsApp» y «Vaciar carrito». `trigger` se usa con `asChild`.
+- `CartDrawer({ trigger })` — `Sheet` lateral con los items, total, «Continuar con el pedido» (→ `/pedido`) y «Vaciar carrito». `trigger` se usa con `asChild`.
 - `AddToCartButton({ product: Product })` — selector de cantidad + «Agregar». Deshabilitado si `!product.isActive`.
 - `useCart` — store Zustand: `items: CartItem[]`, `add(product, qty = 1)` (suma si ya existe), `remove(productId)`, `setQuantity(productId, qty)` (qty < 1 quita el item), `clear()`. Persistido en localStorage con la clave `"cart"` (versión 1, solo `items`).
 - `selectTotal`, `selectCount` — selectores para `useCart(...)`. El total no se guarda.
 - `cartTotal(items)`, `cartCount(items)` — funciones puras.
-- `buildOrderMessage(items, { customerName?, notes? }: OrderDetails) → string` — texto en español: una línea por producto (cantidad, nombre, marca, precio unitario y subtotal con `formatPrice`), total, y nombre/notas si vienen.
+- `buildOrderMessage(order: Order, currency?) → string` — texto del pedido ya registrado: saludo con nombre y número, líneas, total, entrega y nota.
 - `orderLink(phone, message) → string` — `https://wa.me/<solo dígitos>?text=<encodeURIComponent(message)>`.
-- `ORDER_WHATSAPP` — `process.env.NEXT_PUBLIC_ORDER_WHATSAPP ?? ""`. Si está vacía, el botón de pedido se deshabilita y se muestra un aviso.
+- `CheckoutPage` — página `/pedido`. `OrderPhoneProvider({ phone })` — número de pedidos (viene de `store_settings`); sin número no se puede pedir.
 
 ## 3. Independencia
 Solo en el cliente. Tipos `CartItem` y `Cart` de `@/shared/domain/types`. El número de WhatsApp entra como configuración (regla 2b), nunca escrito a mano.
 
 ## 4. Lo que necesita de otros chats y decisiones respondidas
 - Decidido: carrito en Zustand + localStorage, pedido por WhatsApp a Kristen.
-- **P2 respondida (Juan Pablo, 2026-12-05):** el número se lee de `NEXT_PUBLIC_ORDER_WHATSAPP`, en una sola constante. Juan Pablo renombra la variable en `.env.local` y en Vercel.
+- ~~P2: el número se lee de `NEXT_PUBLIC_ORDER_WHATSAPP`~~ → desde 2026-12-06 lo edita Kristen en Datos de la tienda.
 
 ## 5. Estado y pendientes
-- Probado: `tsc` y `eslint` sin errores en `cart/`; `buildOrderMessage`, `orderLink`, `cartTotal`, `cartCount` ejecutados con Node sobre datos de ejemplo.
-- **No probado:** render del drawer, contador, persistencia en localStorage, hidratación y el enlace de WhatsApp en el navegador (solo en el Mac).
-- Pendiente: el formulario de nombre/notas en el drawer (la función ya los acepta); tope de cantidad por stock (`count`), si se quiere.
+- Probado en chrome-headless-shell (simulado): carrito, `/pedido`, errores, registro y protección contra pedidos falsos. Juan Pablo probó los pedidos en producción (2026-12-07).
+- Sin decidir: refrescar el precio guardado en el carrito si cambia (el pedido siempre usa el precio de la base).
 
 ## 6. Instrucciones del orquestador (pendientes)
 ### Tanda 1 (2026-12-05) — sin esperas

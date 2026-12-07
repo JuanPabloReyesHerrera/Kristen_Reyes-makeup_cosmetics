@@ -5,18 +5,18 @@
 ## Qué es
 Tienda online de la marca personal de **Kristen Reyes**, maquilladora y vendedora de productos de belleza. Tiene una landing, un catálogo y un carrito. El pedido se envía a Kristen por WhatsApp y ella coordina pago y entrega; la plataforma no cobra. Kristen administra sus productos desde un panel propio.
 
-## Estado por módulo (2026-12-07, commit `10033fe`)
+## Estado por módulo (2026-12-07, commit `743a499`)
 | Módulo | Chat | Hecho | Falta |
 |---|---|---|---|
 | landing + navigation | LANDING | Portada compacta (Novedades, Categorías, Ofertas, «Sobre mí»), `/nosotros`, `/contacto`, menú con categorías de la base, footer, nombre y logos desde el panel | Textos reales, páginas legales |
 | catalog | CATALOG | Catálogo con filtros, `/productos`, novedades, ofertas, `/categoria/[slug]`, `/producto/[slug]` con «Sobre este producto»; proveedores `simulated` y `supabase` | SEO (sitemap, `robots.txt`, imagen al compartir) |
-| cart | CART | Carrito persistente → `/pedido` (datos de entrega + resumen) → pedido *Pendiente* con número → WhatsApp | Probar un pedido real en producción |
-| orders | (ORQUESTADOR) | `createOrder` (precios desde la base, anti-spam), `listOrders`, `updateOrderStatus`; stock al confirmar (trigger) | — |
-| admin | ADMIN | Login, resumen, pedidos, productos, categorías con foto, datos de la tienda (marca, WhatsApp, moneda, portada, «Sobre mí») | Que Juan Pablo pruebe con su cuenta contra la base real |
-| settings | (ORQUESTADOR) | `store_settings`: marca, WhatsApp, moneda, portada, «Sobre mí»; `getStoreSettings`/`getStoreBrand` | — |
+| cart | CART | Carrito persistente → `/pedido` (datos de entrega + resumen) → pedido *Pendiente* con número → WhatsApp | — (pedidos probados en producción por Juan Pablo) |
+| orders | (ORQUESTADOR) | `createOrder` (precios desde la base, anti-spam), `listOrders`, `updateOrderStatus`, `getSalesSummary`; stock al confirmar (trigger) | — |
+| admin | ADMIN | Login, resumen, pedidos, ventas por periodo, productos, categorías con foto, datos de la tienda (marca, WhatsApp, moneda, portada, «Sobre mí») | Probar Ventas contra la base real; costo y ganancia (si se pide) |
+| settings | (ORQUESTADOR) | `store_settings`: marca, WhatsApp, moneda, portada, «Sobre mí»; `getStoreSettings`/`getStoreBrand`; reglas para logos e ícono | — |
 | shared | DATA | Drizzle como fuente de verdad: producción en `0007` con 0 diferencias; RLS activado sin políticas; tokens de tema | Selector de temas (si se pide) |
 
-**Siguiente:** Juan Pablo prueba en producción (pedido de prueba, confirmar, stock, cancelar; subir logo), configura las variables en Vercel y despliega. Pendientes de producto: páginas legales, SEO, selector de temas.
+**Siguiente:** publicar `743a499` (Ventas y reglas de logos) y revisar Ventas con datos reales; poner nombre, WhatsApp y logos definitivos. Pendientes de producto: costo y ganancia, páginas legales, SEO, selector de temas.
 
 ## Estado por módulo (cierre de la Tanda 1, 2026-12-05, histórico)
 | Módulo | Chat | Hecho | Falta |

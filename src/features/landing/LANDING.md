@@ -8,8 +8,8 @@
 - **Deben saber los demás:** la navbar usa `BuyBotton` de `@/features/cart`. La portada muestra `ProductCarousel` de `@/features/catalog`.
 
 ## 2. Contrato
-- `landing/index.ts` → `Hero()`, `BackGroundImage({ imageSrcs: string[], alt: string, className?: string })`.
-- `navigation/index.ts` → `Navbar()`. Lee `navConfig` (`navigation/core/types.ts`) y `siteConfig` (`@/shared/config/site.config`).
+- `landing/index.ts` → `Hero({ images, name, productsAnchor })`, `BackGroundImage({ imageSrcs, alt, className? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
+- `navigation/index.ts` → `Navbar({ categories?, brand })`, `Footer({ whatsapp, name })`, tipo `NavSubLink`. El logo del menú se limita a 40 px de alto y 160 px de ancho.
 
 ## 3. Independencia
 Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/config` y, por su `index.ts`, de `cart` (botón) y `catalog` (carrusel, desde `app/page.tsx`).
@@ -19,9 +19,8 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 - Necesita de CART: el botón abre el drawer cuando exista.
 
 ## 5. Estado y pendientes
-- Probado (2026-12-05, Tanda 1): `tsc --noEmit` sin errores y `eslint` sin errores ni avisos en `landing/`, `navigation/`, `src/app/layout.tsx` y `src/shared/config/`.
-- No probado: render en navegador después de la reorganización (`pnpm dev` solo en el Mac).
-- Lint: limpio.
+- Probado en chrome-headless-shell (escritorio, móvil, claro y oscuro) y publicado en Vercel (2026-12-07).
+- Pendiente (preguntar antes): textos reales, páginas legales, si el título del hero debe ser editable.
 
 ## 6. Instrucciones del orquestador (pendientes)
 ### Tanda 1 (2026-12-05) — sin esperas
@@ -73,3 +72,4 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 | 2026-12-06 | ORQUESTADOR: footer, menú con categorías de la base, `/nosotros` y `/contacto` | `navigation/**`, `landing/components/about-page.tsx`, `contact-page.tsx` | chrome-headless-shell (simulado) |
 | 2026-12-06 | ORQUESTADOR: portada nueva (hero compacto, `SectionHeading`, `AboutTeaser`), `AutoScroll` eliminado, colores fijos → tokens | `landing/components/**` | chrome-headless-shell (escritorio y móvil), `next build` |
 | 2026-12-06 | ORQUESTADOR: `Navbar` recibe `brand` (nombre y logos) y `Footer` recibe `name`, desde Datos de la tienda | `navigation/components/nav-bar.tsx`, `footer.tsx` | chrome-headless-shell (claro y oscuro) |
+| 2026-12-07 | ORQUESTADOR: tamaño máximo del logo en el menú (40 × 160 px) | `navigation/components/nav-bar.tsx` | chrome-headless-shell (120×40) |

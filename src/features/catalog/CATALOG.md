@@ -9,14 +9,12 @@
 
 ## 2. Contrato
 `index.ts` exporta:
-- `ProductCarousel({ products: ProductFull[]; onViewMore?: () => void })`.
-- `CatalogPage({ categories: Category[] })` (cliente): filtros + cuadrícula + scroll infinito.
-- `useCatalog({ filters, limit = 12, repository? })` → `{ items, error, isLoading, isLoadingMore, hasMore, loadMore }`. `filters` debe ser estable (`useMemo`).
-- `catalogRepository: CatalogRepository` (proveedor activo, hoy `simulated` con 250 ms de latencia) y `createSimulatedCatalogRepository({ products?, categories?, delayMs? })`.
-- Tipos: `CatalogRepository { listCategories(): Promise<Category[]>; listProducts(filters: CatalogFilters, pagination: CatalogPagination): Promise<CatalogProductsPage> }`, `CatalogFilters { categoryId?, search?, minPrice?, maxPrice? }`, `CatalogPagination { cursor?: string | null; limit: number }`, `CatalogProductsPage { items: ProductFull[]; nextCursor: string | null }`.
-  - Solo productos `isActive`. Orden: `createdAt` descendente. Búsqueda en nombre, marca, descripción y categoría, sin tildes ni mayúsculas. Cursor opaco (hoy es el offset).
-- `MOCK_PRODUCTS`, `MOCK_CATEGORIES`, `formatPrice(price: number): string` (`es-CO` / `COP`).
-- Ruta: `src/app/productos/catalogo/page.tsx` (Server Component: `catalogRepository.listCategories()` → `<CatalogPage />`).
+- `ProductCarousel({ products, title?, subtitle?, viewAllHref?, viewAllLabel? })`, `ProductGrid`, `ProductDetail`, `CategoryTiles`, `CategoriesOverview`, `SubcategoryLinks`.
+- `CatalogPage({ categories, title?, subtitle?, fixedCategoryId?, onSale?, children?, emptyText?, image? })` (cliente): filtros + cuadrícula + scroll infinito.
+- `useCatalog`: `filters` debe ser estable (`useMemo`).
+- `catalogRepository` (proveedor según `NEXT_PUBLIC_DATA_PROVIDER`) y `createSimulatedCatalogRepository`.
+- `CatalogRepository { listCategories, listProducts(filters, pagination), getProductBySlug(slug), listRelated(product, limit), getCategoryBySlug(slug) }`; `CatalogFilters { categoryId?, search?, minPrice?, maxPrice?, onSale? }`; `CatalogPagination { cursor?, limit }`; `CatalogProductsPage { items, nextCursor }`. Solo productos activos de categorías visibles; cursor opaco.
+- `productHref`, `categoryHref`, `isOnSale`, `MOCK_PRODUCTS`, `MOCK_CATEGORIES`.
 
 ## 3. Independencia
 Presentacional, más un repositorio detrás de un contrato. Solo `providers/supabase/` conocerá Drizzle.
@@ -26,9 +24,8 @@ Presentacional, más un repositorio detrás de un contrato. Solo `providers/supa
 - Solo se muestran productos con `isActive = true`.
 
 ## 5. Estado y pendientes
-- Compila (`tsc` 0 errores, `eslint src` limpio, 2026-12-05).
-- No probado: render en navegador del carrusel ni de `/productos/catalogo`, ni el scroll infinito (solo en el Mac).
-- Pendiente: proveedor `providers/supabase/` (necesita un Server Action o Route Handler, porque `useCatalog` corre en el cliente).
+- Probado en chrome-headless-shell (simulado) y en modo `supabase` (lectura); publicado en Vercel (2026-12-07).
+- Pendiente (preguntar antes): SEO (sitemap, `robots.txt`, imagen al compartir).
 
 ## 6. Instrucciones del orquestador (pendientes)
 ### Tanda 1 (2026-12-05) — espera a DATA (fase B)

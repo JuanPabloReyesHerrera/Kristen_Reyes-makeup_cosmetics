@@ -19,16 +19,17 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 | LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Portada nueva, footer, nosotros, contacto, logo y nombre desde el panel · 2026-12-07 |
 | CATALOG | `src/features/catalog/` | `CATALOG.md` | Producto, categorías, novedades, ofertas; `simulated` y `supabase` · 2026-12-07 |
 | CART | `src/features/cart/` | `CART.md` | Carrito → `/pedido` → pedido con número → WhatsApp · 2026-12-07 |
-| ADMIN | `src/features/admin/` | `ADMIN.md` | Resumen, pedidos, productos, categorías con foto, datos de la tienda (marca) · 2026-12-07 |
+| ADMIN | `src/features/admin/` | `ADMIN.md` | Resumen, pedidos, ventas, productos, categorías con foto, datos de la tienda (marca) · 2026-12-07 |
 | DATA | `src/shared/` | `DATA.md` | Drizzle fuente de verdad; producción en `0007`, 0 diferencias; RLS sin políticas · 2026-12-07 |
 
 ## Estado actual y siguiente paso
-**Dónde estamos (2026-12-07):** todo commiteado en `main` (`10033fe`; el mensaje solo describe la parte de marca, pero el commit incluye pedidos, portada y base). Lo único sin commit es la documentación de este cierre. Producción: migraciones `0000`–`0007` aplicadas, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas (comprobado en la base). `DATABASE_URL_DIRECT` ya apunta a la Session pooler (5432) y funciona.
-- **Pendiente de Juan Pablo** (lo hace él, no empezar): probar en producción con su cuenta (pedido de prueba → confirmar → ver stock → cancelar; subir logo e ícono), variables en Vercel (las de `.env.example`, opcional `ORDER_HASH_SALT`) y desplegar.
+**Dónde estamos (2026-12-07):** la tienda está publicada en Vercel (`https://kristen-reyes-makeup-cosmetics.vercel.app`) con datos reales, y Juan Pablo ya probó los pedidos en producción. El último código es `743a499` (Ventas y reglas de logos), commiteado en `main`; al cerrar, el repo local iba un commit por delante de `origin/main`, así que **faltaba subirlo y desplegarlo**. No lleva migración. Producción: migraciones `0000`–`0007`, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas.
+- **Pendiente de Juan Pablo** (lo hace él, no empezar): subir y desplegar `743a499`; revisar `/admin/sales` con datos reales; cambiar los datos de prueba en Datos de la tienda (nombre «Juanito», WhatsApp con indicativo 57 en vez de 591, logos en JPG).
 - **Pendientes de producto** (preguntar antes de empezar): páginas legales, SEO (sitemap, `robots.txt`, imagen al compartir; confirmar el dominio real), selector de temas, si el título del hero («Kristen / Beauty & Model») debe ser editable.
+- **Costo de adquisición y ganancia** (Juan Pablo: «por ahora no hace falta»; solo explicado). Diseño propuesto: `products.cost_price` y `order_items.unit_cost` (copia del costo al vender), ambas `numeric(10,2)` que aceptan vacío, así que no afectan los datos actuales. Ganancia bruta = vendido − costo; descuento máximo = (precio − costo) / precio. El costo nunca debe llegar a la tienda pública. Por decidir: pedidos viejos sin costo (excluir o usar el actual), oferta por debajo del costo (avisar o impedir) y margen mínimo.
 - **Anotado para luego (2026-12-07):** cambiar `ADMIN_EMAILS` por un rol en Supabase (`app_metadata.role = "admin"`, se marca con SQL en `auth.users`; el usuario no puede editarlo). Opciones que se le dieron a Juan Pablo: A) seguir con `ADMIN_EMAILS`, B) rol en Supabase (recomendada), C) cualquier usuario con sesión (descartada por riesgo si se activan los registros). Cambio: `shared/supabase/admin-access.ts` + `require-admin.ts` + `proxy`. Marcar admins en producción requiere su autorización.
 - **Despliegue (2026-12-07):** el primer deploy en Vercel salió con datos de prueba y `/admin` roto porque faltaban las variables. Vercel: `NEXT_PUBLIC_DATA_PROVIDER`, `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` como **Config** (públicas por diseño); `SUPABASE_SECRET_KEY`, `DATABASE_URL` (6543), `ADMIN_EMAILS` y `ORDER_HASH_SALT` como secretas, sin prefijo. `DATABASE_URL_DIRECT` no va en Vercel. Tras cambiar variables `NEXT_PUBLIC_*` hay que redesplegar. Tras el redespliegue (revisado por el ORQUESTADOR, solo lectura, en `https://kristen-reyes-makeup-cosmetics.vercel.app`): todas las rutas 200, `/producto/no-existe` 404, `/admin/*` → login, datos e imágenes reales de Supabase, marca del panel aplicada (nombre de prueba «Juanito»).
-- Lo que sigue en esta sección es el historial por tandas, del más nuevo al más viejo.
+- Lo que sigue en esta sección es el historial por tandas (sin orden estricto). Si algo contradice este bloque, vale este bloque.
 
 **Tanda 2 — panel de admin y conexión a Supabase (2026-12-05, hecha por el ORQUESTADOR a pedido de Juan Pablo).** Probado en el Mac: `tsc` y `eslint src` 0/0, `next build` OK, y en `chrome-headless-shell` (modo simulado) crear categoría principal y subcategoría, crear producto con subcategoría, marca sugerida e imagen, filtro por categoría principal, catálogo con jerarquía, portada; sin errores de consola. En modo `supabase`, `/admin/*` redirige a `/admin/login`. **Sin probar contra una base real:** el proyecto de Supabase de `.env.local` no resuelve en DNS (pausado o borrado); Juan Pablo lo reactiva.
 
@@ -123,7 +124,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - **Subida compartida:** `shared/supabase/storage-actions.ts` + `upload-image.ts`.
 - **Categoría desde el producto:** el formulario de producto permite crear la categoría («+ Nueva categoría»), principal o dentro de otra, y la deja elegida.
 - **Probado** en chrome-headless-shell (simulado, segundo `next dev` con `NEXT_DIST_DIR=.cache/next-test` en el puerto 3101); sin errores de consola.
-- **Pendiente:** aplicar `drizzle/manual/2026-12-06_ajustes-tienda.sql` (columnas `currency` y `hero_images` en `store_settings`), que requiere autorización. Hasta entonces, en modo `supabase` los ajustes fallan.
+- `drizzle/manual/2026-12-06_ajustes-tienda.sql` (columnas `currency` y `hero_images`): aplicado el mismo día.
 - **Nota para pruebas en paralelo:** `next dev` con `NEXT_DIST_DIR` reescribe `tsconfig.json`; se revierte con `git checkout -- tsconfig.json`.
 
 **Para encender Supabase (Juan Pablo):**
@@ -219,7 +220,7 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | 2026-12-06 | Juan Pablo | Contra pedidos falsos, la mejor opción sin servicios externos: campo trampa, tiempo mínimo de 2 s, máximo 5 pedidos por hora desde la misma conexión (hash de la IP con sal, `orders.client_hash`; nunca la IP) y 3 pendientes por teléfono en 24 h. Los pedidos pendientes no reservan stock (aceptado). |
 | 2026-12-06 | Juan Pablo | Pedidos sin cuenta: confirmación en `/pedido` (nombre, teléfono, dirección), número de pedido, queda *Pendiente* y Kristen lo confirma a mano. El stock se descuenta al confirmar. |
 | 2026-12-06 | ORQUESTADOR | Precios y nombres del pedido los pone el servidor desde la base. Un pedido «cuenta» (stock y vendidos) en confirmado, enviado y entregado (trigger `sync_sale_count`). Estilos: solo tokens del tema (`globals.css`), nunca colores fijos. |
-| 2026-12-05 | ORQUESTADOR | `middleware` → `src/proxy.ts` (Next 16), solo para `/admin/:path*`. Rutas: `/admin` → `/admin/products`; panel en `app/admin/(panel)/`; login en `/admin/login`. Portada y catálogo con `revalidate = 60` y `revalidatePath` al guardar en el panel. |
+| 2026-12-05 | ORQUESTADOR | `middleware` → `src/proxy.ts` (Next 16), solo para `/admin/:path*`. Rutas: `/admin` es el resumen (desde 2026-12-06); panel en `app/admin/(panel)/`; login en `/admin/login`. Portada y catálogo con `revalidate = 60` y `revalidatePath` al guardar en el panel. |
 
 ## Screaming architecture
 | Módulo | Carpeta | Qué dice el nombre | Antes |
@@ -229,7 +230,8 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | catalog | `src/features/catalog/` | Mostrar y filtrar productos | `features/store/` |
 | cart | `src/features/cart/` | Carrito y pedido por WhatsApp | `features/store/components/ui/buy-botton` |
 | admin | `src/features/admin/` | Panel de Kristen | (igual) |
-| orders | `src/features/orders/` | Pedidos: crear (tienda) y gestionar (panel) | — |
+| orders | `src/features/orders/` | Pedidos: crear (tienda), gestionar y resumir ventas (panel) | — |
+| settings | `src/features/settings/` | Datos de la tienda y marca que edita Kristen | — |
 | shared | `src/shared/` | Base técnica: base de datos, tipos de dominio, UI, config | `db/`, `lib/`, `components/ui/`, `features/store/core/types.ts` |
 
 **Reglas de dependencia:** `app → features → shared`. Una feature usa a otra solo por su `index.ts`. `shared/` no importa de `features/`. Solo `src/shared/db/`, `src/shared/supabase/` y `providers/supabase/` conocen Drizzle/Supabase. Los componentes trabajan con los tipos de `@/shared/domain/types`.
