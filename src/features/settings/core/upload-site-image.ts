@@ -15,6 +15,6 @@ const toDataUrl = (file: File) =>
  * Con datos simulados no hay Storage: se guarda como data URL (solo para
  * maquetar; usa fotos livianas).
  */
-export function uploadSiteImage(file: File, folder: Extract<ImageFolder, "hero" | "about">): Promise<string> {
+export function uploadSiteImage(file: File, folder: Extract<ImageFolder, "hero" | "about" | "brand">): Promise<string> {
   return dataProvider === "supabase" ? uploadPublicImage(file, folder) : toDataUrl(file);
 }

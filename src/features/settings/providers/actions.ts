@@ -29,6 +29,10 @@ export async function getStoreSettingsAction(): Promise<StoreSettings> {
     heroImages: row.heroImages ?? [],
     aboutText: row.aboutText,
     aboutImage: row.aboutImage,
+    storeName: row.storeName,
+    logoLight: row.logoLight,
+    logoDark: row.logoDark,
+    favicon: row.favicon,
   };
 }
 

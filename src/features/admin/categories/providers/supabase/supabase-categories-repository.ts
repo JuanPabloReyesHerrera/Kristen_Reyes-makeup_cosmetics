@@ -1,3 +1,4 @@
+import { uploadPublicImage } from "@/shared/supabase/upload-image";
 import type { CategoriesRepository } from "../../core/categories-repository";
 import {
   createCategoryAction,
@@ -11,4 +12,5 @@ export const supabaseCategoriesRepository: CategoriesRepository = {
   create: (input) => createCategoryAction(input),
   update: (id, input) => updateCategoryAction(id, input),
   setActive: (id, isActive) => setCategoryActiveAction(id, isActive),
+  uploadImage: (file) => uploadPublicImage(file, "categories"),
 };

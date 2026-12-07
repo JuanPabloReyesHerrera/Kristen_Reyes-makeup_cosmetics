@@ -37,6 +37,7 @@ export default async function CategoryRoute({ params }: { params: Promise<{ slug
       subtitle={parent ? parent.name : category.description ?? "Categoría"}
       fixedCategoryId={category.id}
       emptyText="Aún no hay productos en esta categoría."
+      image={category.cover}
     >
       <SubcategoryLinks category={category} categories={categories} />
     </CatalogPage>

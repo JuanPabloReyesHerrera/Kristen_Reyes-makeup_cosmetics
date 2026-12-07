@@ -35,6 +35,7 @@ function toInput(values: ProductFormValues, images: string[]): ProductInput {
     compareAtPrice: values.compareAtPrice.trim() ? Number(values.compareAtPrice) : null,
     count: Number(values.count) || 0,
     description: values.description,
+    details: values.details,
     isActive: values.isActive,
     images: images.filter(Boolean),
     characteristics: values.characteristics

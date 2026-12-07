@@ -7,7 +7,7 @@ export const MOCK_CATEGORIES: Category[] = [
     slug: "rostro",
     description:
       "Productos para preparar, corregir y unificar el tono de la piel.",
-    cover: "assets/categories/rostro-banner.jpg",
+    cover: "assets/products/cover-02.jpeg",
     parentId: null,
     isActive: true,
     createdAt: "2026-01-15T08:00:00.000Z",
@@ -27,7 +27,7 @@ export const MOCK_CATEGORIES: Category[] = [
     name: "Labios",
     slug: "labios",
     description: "Color, hidratación y definición para tus labios.",
-    cover: "assets/categories/labios-banner.jpg",
+    cover: "assets/products/cover-01.jpeg",
     parentId: null,
     isActive: true,
     createdAt: "2026-01-16T09:00:00.000Z",
@@ -47,7 +47,7 @@ export const MOCK_CATEGORIES: Category[] = [
     name: "Ojos",
     slug: "ojos",
     description: "Sombras, delineadores y pestañinas para resaltar tu mirada.",
-    cover: "assets/categories/ojos-banner.jpg",
+    cover: "assets/products/cover-03.jpeg",
     parentId: null,
     isActive: true,
     createdAt: "2026-01-17T10:00:00.000Z",
@@ -73,6 +73,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     slug: "base-mate-fluida-alta-cobertura",
     description:
       "Una base de maquillaje líquida de larga duración que controla el brillo durante 24 horas y ofrece un acabado mate natural impecable.",
+    details:
+      "Aplica una pequeña cantidad en el centro del rostro y difumina hacia afuera con brocha, esponja húmeda o los dedos. Construye la cobertura por capas.\n\nFórmula libre de aceites, apta para piel mixta y grasa. Controla el brillo hasta 24 horas y no transfiere a la ropa.\n\nConsejo: sella con polvo traslúcido en la zona T para una duración aún mayor.",
     price: 249, // Representado en número (ej: $24,900 o 24.90 con lógica interna)
     compareAtPrice: 324,
     cover: "assets/products/cover-01.jpeg",
@@ -98,6 +100,7 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     slug: "labial-liquido-indeleble-velvet",
     description:
       "Labial líquido de transferencia cero con una textura aterciopelada que hidrata tus labios mientras proporciona un color intenso.",
+    details: "",
     price: 155,
     compareAtPrice: null,
     cover: "assets/products/cover-02.jpeg",
@@ -123,6 +126,8 @@ export const MOCK_PRODUCTS: ProductFull[] = [
 
     description:
       "Una paleta experta con 12 tonos neutros altamente pigmentados, que van desde mates suaves hasta metálicos deslumbrantes.",
+
+    details: "",
     price: 320,
     compareAtPrice: 400,
     cover: "assets/products/cover-03.jpeg",
@@ -148,10 +153,12 @@ export const MOCK_PRODUCTS: ProductFull[] = [
 
     description:
       "Corrector cremoso enriquecido con ácido hialurónico. Camufla ojeras e imperfecciones al instante sin cuartearse en las líneas de expresión.",
+
+    details: "",
     price: 129,
     compareAtPrice: null,
-    cover: "assets/products/cover-04",
-    images: ["assets/products/cover-04"],
+    cover: "assets/products/cover-02.jpeg",
+    images: ["assets/products/cover-02.jpeg"],
     count: 60,
     isActive: true,
     saleCount: 210,
@@ -173,6 +180,7 @@ export const MOCK_PRODUCTS: ProductFull[] = [
     slug: "iluminador-liquido-golden-glow",
     description:
       "Gotas iluminadoras multiusos que aportan una luz radiante instantánea a tus pómulos o mezclado con tu base favorita.",
+    details: "",
     price: 185,
     compareAtPrice: null,
     cover: "assets/products/cover-05.jpeg",

@@ -15,7 +15,7 @@ export function StatCard({ label, value, hint, tone = "default" }: StatCardProps
       <p
         className={cn(
           "mt-2 font-heading text-2xl font-semibold sm:text-3xl",
-          tone === "warning" && "text-amber-600",
+          tone === "warning" && "text-warning",
           tone === "danger" && "text-destructive",
         )}
       >

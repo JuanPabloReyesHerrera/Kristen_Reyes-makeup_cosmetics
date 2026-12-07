@@ -16,9 +16,10 @@ import {
 import { getStoreSettingsAction, saveStoreSettingsAction } from "../providers/actions";
 import { validateSettings } from "../core/settings";
 import { uploadSiteImage } from "../core/upload-site-image";
-import { MAX_ABOUT_LENGTH } from "../core/settings";
+import { MAX_ABOUT_LENGTH, MAX_STORE_NAME_LENGTH } from "../core/settings";
+import { DEFAULT_BRAND } from "../core/brand";
 import { Textarea } from "@/shared/ui/textarea";
-import { AboutImagePicker, type AboutImageDraft } from "./about-image-picker";
+import { ImagePicker, type ImageDraft } from "@/shared/ui/image-picker";
 import { HeroImagesEditor, type HeroImageDraft } from "./hero-images-editor";
 
 const Section = ({ title, description, children }: { title: string; description: string; children: ReactNode }) => (
@@ -36,7 +37,11 @@ export function StoreSettingsForm() {
   const [currency, setCurrency] = useState<CurrencyCode>(DEFAULT_CURRENCY);
   const [heroImages, setHeroImages] = useState<HeroImageDraft[]>([]);
   const [aboutText, setAboutText] = useState("");
-  const [aboutImage, setAboutImage] = useState<AboutImageDraft>({ url: "" });
+  const [aboutImage, setAboutImage] = useState<ImageDraft>({ url: "" });
+  const [storeName, setStoreName] = useState("");
+  const [logoLight, setLogoLight] = useState<ImageDraft>({ url: "" });
+  const [logoDark, setLogoDark] = useState<ImageDraft>({ url: "" });
+  const [favicon, setFavicon] = useState<ImageDraft>({ url: "" });
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
@@ -49,6 +54,10 @@ export function StoreSettingsForm() {
         setHeroImages(settings.heroImages.map((url, index) => ({ id: `saved-${index}`, url })));
         setAboutText(settings.aboutText);
         setAboutImage({ url: settings.aboutImage });
+        setStoreName(settings.storeName);
+        setLogoLight({ url: settings.logoLight });
+        setLogoDark({ url: settings.logoDark });
+        setFavicon({ url: settings.favicon });
       })
       .catch(() => setMessage({ type: "error", text: "No pudimos cargar los datos." }))
       .finally(() => setLoaded(true));
@@ -67,6 +76,10 @@ export function StoreSettingsForm() {
       heroImages: heroImages.map((image) => image.url),
       aboutText,
       aboutImage: aboutImage.url,
+      storeName,
+      logoLight: logoLight.url,
+      logoDark: logoDark.url,
+      favicon: favicon.url,
     };
     const error = validateSettings(draft);
     if (error) {
@@ -76,14 +89,30 @@ export function StoreSettingsForm() {
     setSaving(true);
     try {
       // Las fotos nuevas se suben ahora; las guardadas conservan su URL.
-      const [urls, aboutUrl] = await Promise.all([
+      const upload = (image: ImageDraft, folder: "about" | "brand") =>
+        image.file ? uploadSiteImage(image.file, folder) : image.url;
+      const [urls, aboutUrl, logoLightUrl, logoDarkUrl, faviconUrl] = await Promise.all([
         Promise.all(heroImages.map((image) => (image.file ? uploadSiteImage(image.file, "hero") : image.url))),
-        aboutImage.file ? uploadSiteImage(aboutImage.file, "about") : aboutImage.url,
+        upload(aboutImage, "about"),
+        upload(logoLight, "brand"),
+        upload(logoDark, "brand"),
+        upload(favicon, "brand"),
       ]);
-      const saved = await saveStoreSettingsAction({ ...draft, heroImages: urls, aboutImage: aboutUrl });
+      const saved = await saveStoreSettingsAction({
+        ...draft,
+        heroImages: urls,
+        aboutImage: aboutUrl,
+        logoLight: logoLightUrl,
+        logoDark: logoDarkUrl,
+        favicon: faviconUrl,
+      });
       setOrderWhatsapp(saved.orderWhatsapp);
       setHeroImages(saved.heroImages.map((url, index) => ({ id: `saved-${Date.now()}-${index}`, url })));
       setAboutImage({ url: saved.aboutImage });
+      setStoreName(saved.storeName);
+      setLogoLight({ url: saved.logoLight });
+      setLogoDark({ url: saved.logoDark });
+      setFavicon({ url: saved.favicon });
       setMessage({ type: "ok", text: "Guardado. La tienda ya muestra estos cambios." });
     } catch (err) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "No se pudo guardar." });
@@ -97,6 +126,61 @@ export function StoreSettingsForm() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
+      <Section
+        title="Marca"
+        description="Nombre y logos de la tienda. Lo que dejes vacío usa el de siempre."
+      >
+        <div className="space-y-2">
+          <Label htmlFor="settings-store-name">Nombre de la empresa</Label>
+          <Input
+            id="settings-store-name"
+            placeholder={DEFAULT_BRAND.name}
+            maxLength={MAX_STORE_NAME_LENGTH}
+            value={storeName}
+            disabled={disabled}
+            onChange={(e) => changed(setStoreName)(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Sale en el pie de página, en el título de la pestaña y al compartir el enlace.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Logo (modo claro)</Label>
+            <ImagePicker
+              value={logoLight}
+              onChange={changed(setLogoLight)}
+              disabled={disabled}
+              previewClassName="light h-16 w-32 border border-border bg-background object-contain p-2"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Logo (modo oscuro)</Label>
+            <ImagePicker
+              value={logoDark}
+              onChange={changed(setLogoDark)}
+              disabled={disabled}
+              previewClassName="dark h-16 w-32 border border-border bg-background object-contain p-2"
+            />
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          PNG con fondo transparente, más ancho que alto. Si solo subes el claro, se usa también en modo oscuro.
+        </p>
+        <div className="space-y-2">
+          <Label>Ícono de la pestaña</Label>
+          <ImagePicker
+            value={favicon}
+            onChange={changed(setFavicon)}
+            disabled={disabled}
+            previewClassName="h-16 w-16 border border-border object-contain p-1"
+          />
+          <p className="text-xs text-muted-foreground">
+            Imagen cuadrada (PNG, 512 × 512 o más). El navegador puede tardar en mostrar el nuevo.
+          </p>
+        </div>
+      </Section>
+
       <Section title="Pedidos por WhatsApp" description="Aquí llegan los pedidos del carrito.">
         <div className="space-y-2">
           <Label htmlFor="settings-whatsapp">Número de WhatsApp</Label>
@@ -174,12 +258,12 @@ export function StoreSettingsForm() {
         </div>
         <div className="space-y-2">
           <Label>Foto</Label>
-          <AboutImagePicker value={aboutImage} onChange={changed(setAboutImage)} disabled={disabled} />
+          <ImagePicker value={aboutImage} onChange={changed(setAboutImage)} disabled={disabled} />
         </div>
       </Section>
 
       {message && (
-        <p className={message.type === "ok" ? "text-sm text-emerald-600" : "text-sm text-destructive"}>
+        <p className={message.type === "ok" ? "text-sm text-success" : "text-sm text-destructive"}>
           {message.text}
         </p>
       )}

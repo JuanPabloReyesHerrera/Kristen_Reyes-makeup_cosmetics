@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Playfair_Display, DM_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes"; // o tu ruta de importación
+import { getStoreBrand } from "@/features/settings";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -22,20 +23,22 @@ const dmSans = DM_Sans({
 /* ─────────────────────────────────────────────────────────
    METADATA
 ───────────────────────────────────────────────────────── */
-export const metadata: Metadata = {
-  title: {
-    default: "Kristen Reyes — Makeup & Beauty",
-    template: "%s | Kristen Reyes",
-  },
-  icons: {
-    icon: "/favicon.ico", // Ruta relativa a la carpeta public
-    // Puedes agregar más formatos si lo deseas:
-    // shortcut: "/shortcut-icon.png",
-    // apple: "/apple-icon.png",
-  },
-  description:
-    "Fórmulas luminosas para cada tono de piel. Descubre nuestra colección de makeup premium.",
-};
+// Nombre e ícono salen de Datos de la tienda (si la base falla, los de siempre).
+// El favicon por defecto está en public/ y no en app/: un app/favicon.ico taparía el que suba Kristen.
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getStoreBrand();
+  const title = `${brand.name} — Makeup & Beauty`;
+  return {
+    title: {
+      default: title,
+      template: `%s | ${brand.name}`,
+    },
+    icons: { icon: brand.favicon },
+    description:
+      "Fórmulas luminosas para cada tono de piel. Descubre nuestra colección de makeup premium.",
+    openGraph: { siteName: brand.name },
+  };
+}
 
 export default function RootLayout({
   children,

@@ -19,6 +19,8 @@ export interface ProductInput {
   compareAtPrice: number | null;
   count: number;
   description: string;
+  /** Descripción detallada (página del producto); "" = sin texto. */
+  details: string;
   isActive: boolean;
   images: string[];
   characteristics: ProductCharacteristic[];

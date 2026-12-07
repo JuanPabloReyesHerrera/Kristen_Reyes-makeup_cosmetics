@@ -19,6 +19,7 @@ const clean = (input: CategoryInput) => ({
   name: input.name.trim(),
   parentId: input.parentId || null,
   description: input.description?.trim() || null,
+  cover: input.cover || null,
   isActive: input.isActive,
 });
 

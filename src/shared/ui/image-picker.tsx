@@ -3,29 +3,32 @@
 import { useRef } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/lib/utils";
 
-export interface AboutImageDraft {
+export interface ImageDraft {
   /** URL guardada o vista previa local; "" = sin foto. */
   url: string;
   file?: File;
 }
 
-interface AboutImagePickerProps {
-  value: AboutImageDraft;
-  onChange: (value: AboutImageDraft) => void;
+interface ImagePickerProps {
+  value: ImageDraft;
+  onChange: (value: ImageDraft) => void;
   disabled?: boolean;
+  /** Tamaño y forma de la vista previa (por defecto vertical, 24×28). */
+  previewClassName?: string;
 }
 
-/** Una sola foto para «Sobre mí»: elegir, cambiar o quitar. Se sube al guardar. */
-export function AboutImagePicker({ value, onChange, disabled }: AboutImagePickerProps) {
+/** Una sola foto: elegir, cambiar o quitar. El archivo se sube al guardar (lo hace quien lo usa). */
+export function ImagePicker({ value, onChange, disabled, previewClassName = "h-28 w-24" }: ImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div className="flex items-center gap-4">
       {value.url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={value.url} alt="" className="h-28 w-24 rounded-lg object-cover" />
+        <img src={value.url} alt="" className={cn("rounded-lg object-cover", previewClassName)} />
       ) : (
-        <div className="flex h-28 w-24 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
+        <div className={cn("flex items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground", previewClassName)}>
           <ImagePlus className="h-5 w-5" />
         </div>
       )}

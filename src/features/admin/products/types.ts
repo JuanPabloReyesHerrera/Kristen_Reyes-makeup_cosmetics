@@ -20,6 +20,7 @@ export interface ProductFormValues {
   compareAtPrice: string; // vacío = sin oferta
   count: string;
   description: string;
+  details: string;
   isActive: boolean;
   characteristics: CharacteristicDraft[];
   images: ImageDraft[];

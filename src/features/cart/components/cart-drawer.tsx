@@ -1,10 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCurrency, useFormatPrice } from "@/shared/lib/currency-context";
+import Link from "next/link";
+import { useFormatPrice } from "@/shared/lib/currency-context";
 import { Button } from "@/shared/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -12,7 +14,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/shared/ui/sheet";
-import { buildOrderMessage, orderLink } from "../core/order-message";
 import { useHydrated } from "../hooks/use-hydrated";
 import { selectTotal, useCart } from "../store/use-cart";
 import { CartLineItem } from "./cart-line-item";
@@ -34,7 +35,6 @@ export function CartDrawer({ trigger }: CartDrawerProps) {
   const items = hydrated ? storeItems : [];
   const total = hydrated ? storeTotal : 0;
   const orderPhone = useOrderPhone();
-  const currency = useCurrency();
   const formatPrice = useFormatPrice();
   const hasPhone = orderPhone.replace(/\D/g, "").length > 0;
   const canOrder = items.length > 0 && hasPhone;
@@ -82,18 +82,14 @@ export function CartDrawer({ trigger }: CartDrawerProps) {
           )}
 
           {canOrder ? (
-            <Button asChild size="lg">
-              <a
-                href={orderLink(orderPhone, buildOrderMessage(items, {}, currency))}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Pedir por WhatsApp
-              </a>
-            </Button>
+            <SheetClose asChild>
+              <Button asChild size="lg">
+                <Link href="/pedido">Continuar con el pedido</Link>
+              </Button>
+            </SheetClose>
           ) : (
             <Button size="lg" disabled>
-              Pedir por WhatsApp
+              Continuar con el pedido
             </Button>
           )}
 

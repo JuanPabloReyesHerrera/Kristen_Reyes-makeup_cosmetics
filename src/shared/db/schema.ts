@@ -9,6 +9,8 @@ import {
   boolean,
   timestamp,
   index,
+  check,
+  unique,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
@@ -65,6 +67,8 @@ export const products = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull().unique(),
     description: text("description").notNull(),
+    // Descripción detallada (texto largo de la página del producto); '' = sin texto
+    details: text("details").notNull().default(""),
     price: numeric("price", { precision: 10, scale: 2 }).notNull(),
     // Precio anterior (opcional): si es mayor que price, el producto sale en Ofertas
     compareAtPrice: numeric("compare_at_price", { precision: 10, scale: 2 }),
@@ -90,6 +94,14 @@ export const products = pgTable(
     index("products_category_id_idx").on(t.categoryId),
     index("products_is_active_idx").on(t.isActive),
     index("products_sale_count_idx").on(t.saleCount),
+    check("products_price_check", sql`${t.price} >= 0`),
+    check(
+      "products_compare_at_price_check",
+      sql`${t.compareAtPrice} IS NULL OR ${t.compareAtPrice} >= 0`,
+    ),
+    // Impide confirmar un pedido sin stock (ver trigger sync_sale_count)
+    check("products_count_check", sql`${t.count} >= 0`),
+    check("products_sale_count_check", sql`${t.saleCount} >= 0`),
   ],
 ).enableRLS();
 
@@ -127,9 +139,17 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    customerId: uuid("customer_id")
+    // Número que ve la clienta y busca Kristen (#1001, #1002…)
+    number: integer("number")
       .notNull()
-      .references(() => customers.id),
+      .unique("orders_number_unique")
+      .generatedByDefaultAsIdentity({ startWith: 1001 }),
+    // Pedidos sin cuenta: customer_id queda null y los datos van en el pedido
+    customerId: uuid("customer_id").references(() => customers.id),
+    customerName: text("customer_name").notNull().default(""),
+    customerPhone: text("customer_phone").notNull().default(""),
+    // Huella de la conexión (hash de la IP con sal; nunca la IP): límite de pedidos seguidos
+    clientHash: text("client_hash"),
     status: orderStatusEnum("status").notNull().default("pending"),
     total: numeric("total", { precision: 10, scale: 2 }).notNull(),
     shippingAddress: text("shipping_address").notNull(),
@@ -144,6 +164,10 @@ export const orders = pgTable(
   (t) => [
     index("orders_customer_id_idx").on(t.customerId),
     index("orders_status_idx").on(t.status),
+    index("orders_created_at_idx").on(t.createdAt.desc()),
+    index("orders_client_hash_created_at_idx").on(t.clientHash, t.createdAt),
+    index("orders_customer_phone_created_at_idx").on(t.customerPhone, t.createdAt),
+    check("orders_total_check", sql`${t.total} >= 0`),
   ],
 ).enableRLS();
 
@@ -158,11 +182,15 @@ export const orderItems = pgTable(
     productId: uuid("product_id")
       .notNull()
       .references(() => products.id),
+    // Snapshot del nombre y precio al momento del pedido — no cambian si el producto cambia
+    productName: text("product_name").notNull().default(""),
     quantity: integer("quantity").notNull(),
-    // Snapshot del precio al momento de compra — desacoplado de products.price
     unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
   },
   (t) => [
+    unique("order_items_order_product_unique").on(t.orderId, t.productId),
+    check("order_items_quantity_check", sql`${t.quantity} > 0`),
+    check("order_items_unit_price_check", sql`${t.unitPrice} >= 0`),
     index("order_items_order_id_idx").on(t.orderId),
     index("order_items_product_id_idx").on(t.productId),
   ],
@@ -184,6 +212,11 @@ export const storeSettings = pgTable("store_settings", {
   // «Sobre mí» de la página /nosotros
   aboutText: text("about_text").notNull().default(""),
   aboutImage: text("about_image").notNull().default(""),
+  // Marca: nombre, logos (modo claro y oscuro) e ícono de la pestaña. "" = el de siempre (site.config.ts)
+  storeName: text("store_name").notNull().default(""),
+  logoLight: text("logo_light").notNull().default(""),
+  logoDark: text("logo_dark").notNull().default(""),
+  favicon: text("favicon").notNull().default(""),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()

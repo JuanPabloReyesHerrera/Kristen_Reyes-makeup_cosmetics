@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { type ProductFull } from "@/shared/domain/types";
 import { ProductCard } from "./ui/product-card";
@@ -8,12 +9,19 @@ import { useCarousel } from "../hooks/use-carousel";
 
 interface ProductCarouselProps {
   products: ProductFull[];
-  onViewMore?: () => void;
+  title?: string;
+  subtitle?: string;
+  /** Destino del botón inferior. */
+  viewAllHref?: string;
+  viewAllLabel?: string;
 }
 
 export const ProductCarousel = ({
   products,
-  onViewMore,
+  title = "Nueva Colección",
+  subtitle = "Piezas esenciales para tu look",
+  viewAllHref = "/productos/catalogo",
+  viewAllLabel = "Ver catálogo completo",
 }: ProductCarouselProps) => {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -31,27 +39,18 @@ export const ProductCarousel = ({
   const { scrollContainerRef, canScrollLeft, canScrollRight, scroll } =
     useCarousel({ isMobile, autoScrollInterval: 3000 });
 
-  const handleViewMore = () => {
-    if (onViewMore) {
-      onViewMore();
-    } else {
-      console.log("Ver más productos clicked");
-    }
-  };
-
   return (
-    <div className="relative w-full min-h-screen flex flex-col py-8 bg-background">
+    <div className="relative w-full flex flex-col py-8 bg-background">
       {/* Header */}
       <div
-        className="flex items-center justify-center py-6 md:py-12 max-w-400 mx-auto w-full scroll-mb-16"
-        id="makeup-cosmetics"
+        className="flex items-center justify-center py-6 md:py-12 max-w-400 mx-auto w-full"
       >
-        <div className="space-y-2">
+        <div className="space-y-2 text-center">
           <h2 className="font-heading text-4xl md:text-6xl font-light tracking-wide text-foreground">
-            Nueva Colección
+            {title}
           </h2>
           <p className="text-sm md:text-base font-light tracking-widest text-muted-foreground uppercase">
-            Piezas esenciales para tu look
+            {subtitle}
           </p>
         </div>
       </div>
@@ -100,14 +99,14 @@ export const ProductCarousel = ({
 
       {/* View More Button */}
       <div className="flex justify-center px-4 md:px-8 py-8 md:py-12 max-w-400 mx-auto w-full">
-        <button
-          onClick={handleViewMore}
+        <Link
+          href={viewAllHref}
           className="group flex items-center gap-3 px-6 md:px-12 py-4 md:py-5 bg-primary text-primary-foreground border-none text-sm font-normal tracking-widest transition-all duration-400 hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-xl relative overflow-hidden w-full md:w-auto justify-center"
         >
-          <span className="relative z-10">VER CATÁLOGO COMPLETO</span>
+          <span className="relative z-10 uppercase">{viewAllLabel}</span>
           <Plus className="w-5 h-5 transition-transform group-hover:rotate-90 relative z-10" />
-          <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500" />
-        </button>
+          <div className="absolute inset-0 bg-linear-to-r from-transparent via-primary-foreground/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500" />
+        </Link>
       </div>
 
       <style jsx>{`
@@ -124,14 +123,6 @@ export const ProductCarousel = ({
 
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
-        }
-
-        /* Desktop: productos de 320px */
-        @media (min-width: 768px) {
-          .flex-shrink-0 {
-            width: 320px !important;
-            min-width: 320px;
-          }
         }
       `}</style>
     </div>

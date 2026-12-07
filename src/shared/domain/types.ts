@@ -20,7 +20,8 @@ export interface Product {
   marca: string;
   name: string;
   slug: string;
-  description: string;
+  description: string; // texto corto (tarjetas y encabezado del producto)
+  details: string; // descripción detallada (página del producto); "" = sin texto
   price: number; // convertido desde numeric string en el mapper
   compareAtPrice: number | null; // precio anterior; si es mayor que price, el producto está en oferta
   cover: string;
@@ -60,34 +61,29 @@ export interface Customer {
   createdAt: string; // ISO 8601
 }
 
+/** Línea de un pedido: nombre y precio guardados al momento del pedido. */
 export interface OrderItem {
   id: string;
-  orderId: string;
   productId: string;
+  productName: string;
   quantity: number;
-  unitPrice: number; // snapshot, convertido desde numeric string
-  product?: ProductFull | null;
+  unitPrice: number; // convertido desde numeric string
 }
 
+/** Pedido sin cuenta: la clienta deja nombre, teléfono y dirección. */
 export interface Order {
   id: string;
-  customerId: string;
+  number: number; // #1001, #1002… (lo que ve la clienta y busca Kristen)
   status: OrderStatus;
-  total: number; // convertido desde numeric string
+  customerName: string;
+  customerPhone: string;
   shippingAddress: string;
   notes: string | null;
+  total: number; // convertido desde numeric string
+  items: OrderItem[];
   createdAt: string; // ISO 8601
   updatedAt: string; // ISO 8601
 }
-
-export type OrderSummary = Order & {
-  items: OrderItem[];
-};
-
-export type OrderFull = Order & {
-  customer: Customer | null;
-  items: OrderItem[];
-};
 
 // ── Datos de la tienda (los edita Kristen en el panel) ───────
 
@@ -100,6 +96,18 @@ export interface StoreSettings {
   heroImages: string[]; // fotos del fondo de la portada, en el orden en que se muestran
   aboutText: string; // «Sobre mí» (página /nosotros); párrafos separados por línea en blanco
   aboutImage: string; // foto de «Sobre mí»; "" = sin foto
+  storeName: string; // nombre de la empresa; "" = el de siempre
+  logoLight: string; // logo para el modo claro; "" = el de siempre
+  logoDark: string; // logo para el modo oscuro; "" = el de siempre
+  favicon: string; // ícono de la pestaña; "" = el de siempre
+}
+
+/** Marca ya resuelta (con los valores de siempre donde Kristen no puso nada). */
+export interface StoreBrand {
+  name: string;
+  logoLight: string;
+  logoDark: string;
+  favicon: string;
 }
 
 // ── Carrito (client-side, sin DB) ─────────────────────────────
@@ -116,11 +124,13 @@ export interface Cart {
 
 // ── Input types ───────────────────────────────────────────────
 
+/** Lo que envía la tienda al crear un pedido. Precios y nombres los pone el servidor. */
 export interface CreateOrderInput {
-  customerId: string;
-  items: CartItem[];
+  customerName: string;
+  customerPhone: string;
   shippingAddress: string;
   notes?: string;
+  items: { productId: string; quantity: number }[];
 }
 
 export interface UpsertCustomerInput {

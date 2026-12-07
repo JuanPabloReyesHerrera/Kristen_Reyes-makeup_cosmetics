@@ -69,6 +69,7 @@ export function toProduct(row: ProductRow): Product {
     name: row.name,
     slug: row.slug,
     description: row.description,
+    details: row.details,
     price: parseFloat(row.price), // numeric → number
     compareAtPrice: row.compareAtPrice === null ? null : parseFloat(row.compareAtPrice),
     cover: row.cover,
@@ -102,28 +103,28 @@ export function toCustomer(row: CustomerRow): Customer {
   };
 }
 
-export function toOrder(row: OrderRow): Order {
+export function toOrderItem(row: OrderItemRow): OrderItem {
   return {
     id: row.id,
-    customerId: row.customerId,
-    status: row.status,
-    total: parseFloat(row.total), // numeric → number
-    shippingAddress: row.shippingAddress,
-    notes: row.notes ?? null,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
+    productId: row.productId,
+    productName: row.productName,
+    quantity: row.quantity,
+    unitPrice: parseFloat(row.unitPrice), // numeric → number
   };
 }
 
-export function toOrderItem(
-  row: OrderItemRow & { product?: ProductFullRow | null },
-): OrderItem {
+export function toOrder(row: OrderRow & { items: OrderItemRow[] }): Order {
   return {
     id: row.id,
-    orderId: row.orderId,
-    productId: row.productId,
-    quantity: row.quantity,
-    unitPrice: parseFloat(row.unitPrice), // numeric → number
-    product: row.product ? toProductFull(row.product) : null,
+    number: row.number,
+    status: row.status,
+    customerName: row.customerName,
+    customerPhone: row.customerPhone,
+    shippingAddress: row.shippingAddress,
+    notes: row.notes ?? null,
+    total: parseFloat(row.total), // numeric → number
+    items: row.items.map(toOrderItem),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }

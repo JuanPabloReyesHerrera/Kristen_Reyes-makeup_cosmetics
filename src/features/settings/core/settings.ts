@@ -7,7 +7,13 @@ export const EMPTY_SETTINGS: StoreSettings = {
   heroImages: [],
   aboutText: "",
   aboutImage: "",
+  storeName: "",
+  logoLight: "",
+  logoDark: "",
+  favicon: "",
 };
+
+export const MAX_STORE_NAME_LENGTH = 60;
 
 export const MAX_ABOUT_LENGTH = 5000;
 
@@ -30,6 +36,8 @@ export function validateSettings(input: StoreSettings): string | null {
     return `Puedes tener hasta ${MAX_HERO_IMAGES} fotos de portada`;
   if (input.aboutText.length > MAX_ABOUT_LENGTH)
     return `«Sobre mí» puede tener hasta ${MAX_ABOUT_LENGTH} caracteres`;
+  if (input.storeName.trim().length > MAX_STORE_NAME_LENGTH)
+    return `El nombre puede tener hasta ${MAX_STORE_NAME_LENGTH} caracteres`;
   return null;
 }
 
@@ -40,4 +48,8 @@ export const cleanSettings = (input: StoreSettings): StoreSettings => ({
   heroImages: input.heroImages.filter(Boolean),
   aboutText: input.aboutText.trim(),
   aboutImage: input.aboutImage.trim(),
+  storeName: input.storeName.trim().replace(/\s+/g, " "),
+  logoLight: input.logoLight.trim(),
+  logoDark: input.logoDark.trim(),
+  favicon: input.favicon.trim(),
 });

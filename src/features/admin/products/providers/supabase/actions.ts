@@ -48,6 +48,7 @@ const productValues = (input: ProductInput) => ({
   compareAtPrice: input.compareAtPrice === null ? null : input.compareAtPrice.toFixed(2),
   count: input.count,
   description: input.description.trim(),
+  details: input.details.trim(),
   isActive: input.isActive,
   images: input.images.filter(Boolean),
   cover: input.images.find(Boolean) ?? "",

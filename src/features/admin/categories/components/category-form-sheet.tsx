@@ -21,6 +21,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/ui/sheet";
+import { ImagePicker, type ImageDraft } from "@/shared/ui/image-picker";
 import type { Category } from "@/shared/domain/types";
 import type { CategoryInput } from "../core/categories-repository";
 
@@ -32,8 +33,11 @@ interface CategoryFormSheetProps {
   category: Category | null; // null = crear
   categories: Category[];
   onOpenChange: (open: boolean) => void;
-  /** Devuelve el mensaje de error, o null si se guardó. */
-  onSubmit: (input: CategoryInput) => Promise<string | null>;
+  /**
+   * Devuelve el mensaje de error, o null si se guardó. `coverFile` es la foto
+   * nueva elegida (se sube antes de guardar); sin ella se usa `input.cover`.
+   */
+  onSubmit: (input: CategoryInput, coverFile?: File) => Promise<string | null>;
 }
 
 export function CategoryFormSheet({
@@ -48,6 +52,7 @@ export function CategoryFormSheet({
   const [parentId, setParentId] = useState(category?.parentId ?? NO_PARENT);
   const [description, setDescription] = useState(category?.description ?? "");
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
+  const [cover, setCover] = useState<ImageDraft>({ url: category?.cover ?? "" });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -68,8 +73,9 @@ export function CategoryFormSheet({
       name,
       parentId: parentId === NO_PARENT ? null : parentId,
       description: description || null,
+      cover: cover.file ? null : cover.url || null,
       isActive,
-    });
+    }, cover.file);
     setSaving(false);
     setError(result);
   };
@@ -132,6 +138,19 @@ export function CategoryFormSheet({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Opcional"
             />
+          </div>
+
+          <div>
+            <Label className="mb-1.5 block">Foto</Label>
+            <ImagePicker
+              value={cover}
+              onChange={setCover}
+              disabled={saving}
+              previewClassName="h-24 w-32"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Sale en la página «Productos» y en la cabecera de la categoría.
+            </p>
           </div>
 
           <div className="flex items-center justify-between rounded-lg border border-border p-3">

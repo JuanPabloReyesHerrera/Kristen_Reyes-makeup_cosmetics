@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import { AboutPage } from "@/features/landing";
-import { getStoreSettings } from "@/features/settings";
-import { siteConfig } from "@/shared/config/site.config";
+import { getStoreBrand, getStoreSettings } from "@/features/settings";
 
 export const metadata: Metadata = { title: "Nosotros" };
 export const revalidate = 60;
 
 export default async function AboutRoute() {
-  const settings = await getStoreSettings().catch(() => null);
+  const [settings, brand] = await Promise.all([getStoreSettings().catch(() => null), getStoreBrand()]);
   return (
     <AboutPage
-      name={siteConfig.name}
+      name={brand.name}
       text={settings?.aboutText ?? ""}
       image={settings?.aboutImage ?? ""}
     />

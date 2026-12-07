@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import type { CartItem } from "@/shared/domain/types";
 import { useFormatPrice } from "@/shared/lib/currency-context";
 import { Button } from "@/shared/ui/button";
+import { imageSrc } from "@/shared/lib/image-src";
 import { QuantitySelector } from "./quantity-selector";
 
 interface CartLineItemProps {
@@ -17,7 +18,7 @@ export function CartLineItem({ item, onQuantityChange, onRemove }: CartLineItemP
     <li className="flex gap-3 py-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={product.cover}
+        src={imageSrc(product.cover)}
         alt={product.name}
         className="size-16 shrink-0 rounded-md bg-muted object-cover"
       />

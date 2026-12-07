@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cachés, builds de prueba y scripts temporales (no van a Git).
+    ".cache/**",
   ]),
 ]);
 

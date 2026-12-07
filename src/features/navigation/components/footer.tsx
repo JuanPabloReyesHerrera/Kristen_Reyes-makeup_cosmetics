@@ -13,14 +13,16 @@ const LINKS = [
 interface FooterProps {
   /** WhatsApp de pedidos (solo dígitos); "" = no se muestra. */
   whatsapp: string;
+  /** Nombre de la empresa (lo edita Kristen en Datos de la tienda). */
+  name: string;
 }
 
-export function Footer({ whatsapp }: FooterProps) {
+export function Footer({ whatsapp, name }: FooterProps) {
   return (
     <footer className="relative z-10 mt-auto border-t border-border bg-background">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-3 md:px-8">
         <div className="space-y-2">
-          <p className="font-heading text-2xl font-light tracking-wide">{siteConfig.name}</p>
+          <p className="font-heading text-2xl font-light tracking-wide">{name}</p>
           <p className="text-sm text-muted-foreground">Makeup &amp; Cosmetics</p>
         </div>
 
@@ -62,7 +64,7 @@ export function Footer({ whatsapp }: FooterProps) {
         </div>
       </div>
       <p className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {siteConfig.name}
+        © {new Date().getFullYear()} {name}
       </p>
     </footer>
   );

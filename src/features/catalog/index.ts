@@ -4,6 +4,7 @@ export { MOCK_PRODUCTS, MOCK_CATEGORIES } from "./core/sample-products";
 export { CatalogPage } from "./components/catalog-page/catalog-page";
 export { ProductGrid } from "./components/catalog-page/product-grid";
 export { ProductDetail } from "./components/product-detail/product-detail";
+export { CategoryTiles } from "./components/categories/category-tiles";
 export { CategoriesOverview } from "./components/categories/categories-overview";
 export { SubcategoryLinks } from "./components/categories/subcategory-links";
 export { productHref, categoryHref } from "./core/routes";

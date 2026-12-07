@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import Image from "next/image";
 import { siteConfig } from "@/shared/config/site.config";
+import type { StoreBrand } from "@/shared/domain/types";
 import { BuyBotton } from "@/features/cart";
 import { buildNavLinks, type NavSubLink } from "../core/types";
 
@@ -26,9 +27,11 @@ import { buildNavLinks, type NavSubLink } from "../core/types";
 interface NavbarProps {
   /** Categorías principales para el desplegable «Categorías» (desde la base). */
   categories?: NavSubLink[];
+  /** Nombre y logos (los edita Kristen en Datos de la tienda). */
+  brand: Pick<StoreBrand, "name" | "logoLight" | "logoDark">;
 }
 
-export function Navbar({ categories = [] }: NavbarProps) {
+export function Navbar({ categories = [], brand }: NavbarProps) {
   const links = buildNavLinks(categories);
   const logoSize: number = 120;
   return (
@@ -42,16 +45,16 @@ export function Navbar({ categories = [] }: NavbarProps) {
           <Image
             width={logoSize}
             height={logoSize}
-            src={siteConfig.logo.root.src}
-            alt={siteConfig.name}
+            src={brand.logoLight}
+            alt={brand.name}
             className={siteConfig.logo.root.className}
           />
           <Image
             width={logoSize}
             height={logoSize}
-            src={siteConfig.logo.dark.src}
+            src={brand.logoDark}
             className={siteConfig.logo.dark.className}
-            alt={siteConfig.name}
+            alt={brand.name}
           />
         </Link>
       </Button>

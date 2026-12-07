@@ -7,6 +7,8 @@ export interface CategoryInput {
   name: string;
   parentId: string | null;
   description: string | null;
+  /** Foto de la categoría (URL); null = sin foto. */
+  cover: string | null;
   isActive: boolean;
 }
 
@@ -16,6 +18,8 @@ export interface CategoriesRepository {
   create(input: CategoryInput): Promise<Category>;
   update(id: string, input: CategoryInput): Promise<Category>;
   setActive(id: string, isActive: boolean): Promise<Category>;
+  /** Sube una foto y devuelve su URL pública. */
+  uploadImage(file: File): Promise<string>;
 }
 
 /**

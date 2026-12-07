@@ -29,13 +29,12 @@ export const ProductCard = ({
 
   return (
     <div
-      className={`${isCarousel ? "flex-shrink-0" : "w-full"} transition-transform hover:scale-[1.02]`}
+      className={`${isCarousel ? "w-[44vw] shrink-0 sm:w-64 lg:w-72" : "w-full"} transition-transform hover:scale-[1.02]`}
       style={
         isCarousel
           ? {
               animation: "fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards",
               animationDelay: `${index * 0.1}s`,
-              width: "calc((100% - 2rem) / 3)",
             }
           : undefined
       }
@@ -43,7 +42,7 @@ export const ProductCard = ({
       <Link
         href={productHref(product.slug)}
         aria-label={product.name}
-        className="relative block overflow-hidden bg-neutral-100 aspect-3/4 rounded-sm"
+        className="group relative block overflow-hidden bg-muted aspect-3/4 rounded-sm"
       >
         {/* Image */}
         {!imageFailed && (
@@ -62,7 +61,7 @@ export const ProductCard = ({
 
         {/* Loading State */}
         {!imageLoaded && !imageFailed && (
-          <div className="absolute inset-0 animate-pulse bg-neutral-200" />
+          <div className="absolute inset-0 animate-pulse bg-muted" />
         )}
 
         {/* Sin imagen */}
@@ -73,10 +72,10 @@ export const ProductCard = ({
         )}
 
         {/* Hover Overlay with Characteristics */}
-        <div className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end p-4 md:p-6">
+        <div className="absolute inset-0 bg-overlay/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4 md:p-6">
           <div className="space-y-1 md:space-y-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
             {product.characteristics.slice(0, 2).map((char, idx) => (
-              <div key={idx} className="text-white/90 text-xs md:text-sm">
+              <div key={idx} className="text-on-overlay/90 text-xs md:text-sm">
                 <span className="font-light tracking-wide">{char.label}:</span>
                 <span className="ml-2 font-normal">{char.value}</span>
               </div>

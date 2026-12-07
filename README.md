@@ -26,8 +26,8 @@ pnpm install
 # Variables: copy .env.example to .env.local and fill it in
 cp .env.example .env.local
 
-# Push schema to Supabase
-pnpm db:push
+# Apply migrations to Supabase (requires explicit authorization)
+pnpm db:migrate
 
 # Dev server
 pnpm dev -p 3100
@@ -81,14 +81,14 @@ Data access goes through repository contracts (`<X>Repository`) with a `simulate
 
 ## Database
 
-**6 Tables:** `categories`, `products`, `product_characteristics`, `customers`, `orders`, `order_items`.
+**7 Tables:** `categories`, `products`, `product_characteristics`, `customers`, `orders`, `order_items`, `store_settings`.
 
-Schema changes:
+`src/shared/db/schema.ts` + `drizzle/migrations/` are the source of truth (the live database matches them since 2026-12-06). Triggers live in a custom migration (`0005_triggers_stock.sql`). Never use `db:push`.
 
 ```bash
-# Edit src/shared/db/schema.ts (6 tables)
-pnpm db:generate  # Create migration
-pnpm db:push      # Apply migration to database
+# Edit src/shared/db/schema.ts
+pnpm db:generate --name <change>   # Create migration (files only)
+pnpm db:migrate                    # Apply to the database (requires explicit authorization)
 ```
 
 ---
@@ -106,7 +106,7 @@ git commit -m "feat: add infinite scroll"
 
 ```bash
 pnpm dev -p 3100  # Run development server
-pnpm db:push      # Push migrations directly
+pnpm db:migrate   # Apply migrations (requires authorization)
 pnpm build        # Build production bundle
 pnpm check        # TypeScript + ESLint (required before finishing a change)
 pnpm db:generate  # Create migration
@@ -123,7 +123,7 @@ pnpm db:studio    # Drizzle Studio
 2. Add environment variables (matching `.env.local`).
 3. Push to `main` → automatic deployment.
 
-**Supabase:** migrations are applied manually with `pnpm db:push` (requires explicit authorization).
+**Supabase:** migrations are applied with `pnpm db:migrate` (requires explicit authorization). See `docs/AUDITORIA-BASE.md`.
 
 ---
 

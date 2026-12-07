@@ -31,14 +31,14 @@ export function BackGroundImage({
   const prevIndex = (currentIndex - 1 + imageSrcs.length) % imageSrcs.length;
 
   return (
-    <div className={`fixed left-0 top-navbar h-dvh w-full ${className}`}>
+    <div className={className ?? "absolute inset-0"}>
       {/* Capa base: imagen anterior, siempre opaca */}
       <div className="absolute inset-0 w-full h-full">
         <Image
           className="object-cover md:object-[center_10%]"
           src={imageSrcs[prevIndex]}
           alt={alt}
-          sizes="(max-width: 768px) 100dvw, (max-width: 1200px) 80vw, 50dvw"
+          sizes="100vw"
           fill
         />
       </div>
@@ -52,7 +52,7 @@ export function BackGroundImage({
           className="object-cover md:object-[center_10%]"
           src={imageSrcs[currentIndex]}
           alt={alt}
-          sizes="(max-width: 768px) 100dvw, (max-width: 1200px) 80vw, 50dvw"
+          sizes="100vw"
           fill
           priority
         />

@@ -1,0 +1,53 @@
+import type { CreateOrderInput } from "@/shared/domain/types";
+
+export const ORDER_LIMITS = {
+  maxLines: 50,
+  maxQuantity: 99,
+  name: 80,
+  address: 300,
+  notes: 500,
+} as const;
+
+/** Deja solo los dígitos de un teléfono. */
+export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
+
+export type OrderFieldErrors = Partial<
+  Record<"customerName" | "customerPhone" | "shippingAddress" | "notes" | "items", string>
+>;
+
+/** Reglas del pedido (cliente y servidor). Devuelve los errores por campo; {} = válido. */
+export function validateOrderInput(input: CreateOrderInput): OrderFieldErrors {
+  const errors: OrderFieldErrors = {};
+  const name = input.customerName.trim();
+  const phone = phoneDigits(input.customerPhone);
+  const address = input.shippingAddress.trim();
+
+  if (name.length < 2) errors.customerName = "Escribe tu nombre";
+  else if (name.length > ORDER_LIMITS.name) errors.customerName = "El nombre es demasiado largo";
+
+  if (phone.length < 7 || phone.length > 15) errors.customerPhone = "Escribe un teléfono válido (solo números)";
+
+  if (address.length < 5) errors.shippingAddress = "Escribe la dirección de entrega";
+  else if (address.length > ORDER_LIMITS.address) errors.shippingAddress = "La dirección es demasiado larga";
+
+  if ((input.notes ?? "").trim().length > ORDER_LIMITS.notes) errors.notes = "La nota es demasiado larga";
+
+  const items = input.items;
+  if (!items.length) errors.items = "El carrito está vacío";
+  else if (items.length > ORDER_LIMITS.maxLines) errors.items = "Demasiados productos en un pedido";
+  else if (
+    items.some(
+      (i) => !i.productId || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > ORDER_LIMITS.maxQuantity,
+    )
+  )
+    errors.items = "Hay una cantidad no válida en el carrito";
+
+  return errors;
+}
+
+/** Junta líneas repetidas del mismo producto (la base no admite dos líneas iguales). */
+export function mergeItems(items: CreateOrderInput["items"]): CreateOrderInput["items"] {
+  const byId = new Map<string, number>();
+  for (const { productId, quantity } of items) byId.set(productId, (byId.get(productId) ?? 0) + quantity);
+  return [...byId].map(([productId, quantity]) => ({ productId, quantity }));
+}

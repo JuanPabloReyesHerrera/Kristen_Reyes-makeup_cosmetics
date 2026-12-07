@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
+import { listOrders } from "@/features/orders";
 import type { Category, ProductFull } from "@/shared/domain/types";
 import { productsRepository } from "../../products/providers";
 import { useFormatPrice } from "@/shared/lib/currency-context";
@@ -24,6 +27,17 @@ export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [pendingOrders, setPendingOrders] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    listOrders({ status: "pending" })
+      .then((list) => !cancelled && setPendingOrders(list.length))
+      .catch(() => {}); // sin pedidos no se muestra el aviso
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +63,22 @@ export function DashboardPage() {
         <h1 className="font-heading text-2xl font-semibold sm:text-3xl">Resumen</h1>
         <p className="mt-1 text-sm text-muted-foreground">Cómo está tu tienda hoy.</p>
       </div>
+
+      {pendingOrders > 0 && (
+        <Link
+          href="/admin/orders"
+          className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4 text-sm transition-colors hover:bg-primary/10"
+        >
+          <ShoppingBag className="h-5 w-5 shrink-0 text-primary" />
+          <span className="flex-1">
+            <strong className="font-semibold">
+              {pendingOrders === 1 ? "1 pedido pendiente" : `${pendingOrders} pedidos pendientes`}
+            </strong>{" "}
+            de confirmar.
+          </span>
+          <span className="text-primary">Ver pedidos →</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Productos activos" value={totals.active} hint={`${totals.inactive} inactivos`} />
@@ -81,7 +111,7 @@ export function DashboardPage() {
           renderItem={(p) => (
             <>
               {productName(p)}
-              <span className={p.count === 0 ? "shrink-0 text-destructive" : "shrink-0 text-amber-600"}>
+              <span className={p.count === 0 ? "shrink-0 text-destructive" : "shrink-0 text-warning"}>
                 {p.count === 0 ? "Agotado" : `${p.count} en stock`}
               </span>
             </>

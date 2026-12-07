@@ -1,44 +1,73 @@
-import { BackGroundImage, Hero } from "@/features/landing";
-import { catalogRepository, ProductCarousel } from "@/features/catalog";
-import { DEFAULT_HERO_IMAGES, getStoreSettings } from "@/features/settings";
-import { siteConfig } from "@/shared/config/site.config";
+import Link from "next/link";
+import { AboutTeaser, Hero, SectionHeading } from "@/features/landing";
+import { catalogRepository, CategoryTiles, ProductCarousel, ProductGrid } from "@/features/catalog";
+import { DEFAULT_HERO_IMAGES, getStoreBrand, getStoreSettings } from "@/features/settings";
+import { Button } from "@/shared/ui/button";
 
 // Se regenera como mucho cada minuto; el panel la invalida al guardar.
 export const revalidate = 60;
 
-/** Los más nuevos para el carrusel. Si la base falla, la portada sale sin carrusel. */
-async function latestProducts() {
-  try {
-    const { items } = await catalogRepository.listProducts({}, { limit: 10 });
-    return items;
-  } catch {
-    return [];
-  }
-}
+const NEW_PRODUCTS = 8;
+const PRODUCTS_ANCHOR = "novedades";
 
-/** Fotos de portada elegidas en el panel; si no hay, las de siempre. */
-async function heroImages() {
-  try {
-    const { heroImages } = await getStoreSettings();
-    return heroImages.length ? heroImages : DEFAULT_HERO_IMAGES;
-  } catch {
-    return DEFAULT_HERO_IMAGES;
-  }
-}
+// Cada lectura tiene su respaldo: si la base falla, la portada sale igual (sin esa sección).
+const safe = <T,>(promise: Promise<T>, fallback: T) => promise.catch(() => fallback);
 
 export default async function Home() {
-  const [products, backgrounds] = await Promise.all([latestProducts(), heroImages()]);
+  const [latest, offers, categories, settings, brand] = await Promise.all([
+    safe(catalogRepository.listProducts({}, { limit: NEW_PRODUCTS }), { items: [], nextCursor: null }),
+    safe(catalogRepository.listProducts({ onSale: true }, { limit: 10 }), { items: [], nextCursor: null }),
+    safe(catalogRepository.listCategories(), []),
+    safe(getStoreSettings(), null),
+    getStoreBrand(),
+  ]);
+  const heroImages = settings?.heroImages.length ? settings.heroImages : DEFAULT_HERO_IMAGES;
+  const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
+
   return (
-    <main className="flex flex-1 w-full flex-col">
-      <section className="flex flex-col w-full h-fit overflow-hidden">
-        <BackGroundImage
-          imageSrcs={backgrounds}
-          alt={siteConfig.name}
-          className="h-dvh"
-        />
-        <Hero />
-        {products.length > 0 && <ProductCarousel products={products} />}
-      </section>
+    <main className="flex w-full flex-1 flex-col">
+      <Hero images={heroImages} name={brand.name} productsAnchor={PRODUCTS_ANCHOR} />
+
+      {latest.items.length > 0 && (
+        <section
+          id={PRODUCTS_ANCHOR}
+          aria-label="Novedades"
+          className="mx-auto w-full max-w-7xl scroll-mt-navbar px-4 py-14 md:px-8 md:py-20"
+        >
+          <SectionHeading eyebrow="Lo último" title="Novedades" href="/productos/novedades" />
+          <ProductGrid products={latest.items} />
+          <div className="mt-12 flex justify-center">
+            <Button asChild size="lg" className="w-full tracking-widest uppercase md:w-auto md:px-12">
+              <Link href="/productos/catalogo">Ver catálogo completo</Link>
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {mainCategories.length > 0 && (
+        <section aria-label="Categorías" className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-20">
+          <SectionHeading eyebrow="Explora" title="Categorías" href="/productos" linkLabel="Todas las categorías" />
+          <CategoryTiles categories={mainCategories} />
+        </section>
+      )}
+
+      {offers.items.length > 0 && (
+        <section aria-label="Ofertas" className="border-y border-border bg-secondary/40">
+          <ProductCarousel
+            products={offers.items}
+            title="Ofertas"
+            subtitle="Precios rebajados por tiempo limitado"
+            viewAllHref="/productos/ofertas"
+            viewAllLabel="Ver todas las ofertas"
+          />
+        </section>
+      )}
+
+      {settings?.aboutText.trim() && (
+        <section aria-label="Sobre mí" className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-20">
+          <AboutTeaser text={settings.aboutText} image={settings.aboutImage} name={brand.name} />
+        </section>
+      )}
     </main>
   );
 }

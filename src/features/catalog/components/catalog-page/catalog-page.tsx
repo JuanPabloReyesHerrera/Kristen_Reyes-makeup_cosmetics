@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { cn } from "@/shared/lib/utils";
+import { imageSrc } from "../../core/image-src";
 import { useMemo, useState, type ReactNode } from "react";
 import type { Category } from "@/shared/domain/types";
 import { Button } from "@/shared/ui/button";
@@ -26,6 +29,8 @@ interface CatalogPageProps {
   children?: ReactNode;
   /** Texto cuando no hay ningún producto sin filtros. */
   emptyText?: string;
+  /** Foto de cabecera (p. ej. la de la categoría); sin ella, solo el título. */
+  image?: string | null;
 }
 
 const INITIAL: CatalogFiltersValue = {
@@ -49,6 +54,7 @@ export const CatalogPage = ({
   onSale,
   children,
   emptyText = "No hay productos con estos filtros.",
+  image,
 }: CatalogPageProps) => {
   const [form, setForm] = useState<CatalogFiltersValue>(INITIAL);
 
@@ -74,7 +80,18 @@ export const CatalogPage = ({
 
   return (
     <main className="mx-auto w-full max-w-400 px-4 py-24 md:px-8 md:py-32">
-      <header className="mb-10 space-y-2 text-center">
+      <header
+        className={cn(
+          "relative isolate mb-10 space-y-2 overflow-hidden text-center",
+          image && "flex min-h-56 flex-col items-center justify-center rounded-sm px-4 py-12 md:min-h-72",
+        )}
+      >
+        {image && (
+          <>
+            <Image src={imageSrc(image)} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-background/70" />
+          </>
+        )}
         <h1 className="font-heading text-4xl font-light tracking-wide text-foreground md:text-6xl">
           {title}
         </h1>

@@ -38,6 +38,57 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - **Base actualizada (2026-12-06, autorizado por Juan Pablo):** se aplicó `drizzle/manual/2026-12-06_panel-admin.sql` (solo añade: `products.marca`, `categories.parent_id`/`is_active` + FK + índice, `store_settings` con RLS, bucket `product-images`) en vez de `drizzle-kit push`, porque la base tiene 10 políticas RLS, triggers (`products_set_updated_at`, `orders_set_updated_at`, `orders_sync_sale_count`) y FKs con otros nombres que no están en `schema.ts` y push los habría borrado. Base vacía (0 filas).
 - **Probado contra la base real:** consultas del código (crear categorías y producto con marca y características, leer con relaciones, marcas, ajustes) en una transacción revertida; firma de subida al bucket con la secret key; `next build` + `next start` en modo `supabase`: portada y catálogo vacío OK, `/admin/*` → login, login rechaza un correo que no es admin y una contraseña incorrecta. **Falta:** que Juan Pablo inicie sesión y pruebe crear/editar con fotos (no tengo su contraseña).
 
+**Marca editable (2026-12-06):**
+- En «Datos de la tienda», sección **Marca**: nombre de la empresa, logo para modo claro, logo para modo oscuro e ícono de la pestaña. Se suben a `product-images/brand/`. Lo que quede vacío usa lo de siempre (`site.config.ts` y `public/`); sin logo oscuro se usa el claro.
+- El nombre sale en el menú (texto alternativo del logo), el pie, la portada, «Nosotros», el panel, el título de la pestaña y `og:site_name`. El título de la portada («Kristen / Beauty & Model») sigue siendo texto fijo del hero.
+- `getStoreBrand()` / `getStoreSettings()` usan `cache` de React (una consulta por petición). `src/app/favicon.ico` pasó a `public/favicon.ico` (el de `app/` tapaba el que se suba). `.light` en `globals.css` fuerza el tema claro en una parte (vista previa del logo).
+- `eslint.config.mjs` ignora `.cache/**`: `pnpm check` fallaba por los scripts temporales.
+- **Migración `0007_marca_tienda`** (4 columnas en `store_settings`, solo añade): generada, **sin aplicar**. Hasta aplicarla, en modo `supabase` la lectura de ajustes falla: la tienda sale con la marca de siempre, **sin WhatsApp de pedidos**. Aplicarla antes de desplegar este código.
+- **Probado** en chrome-headless-shell (simulado): guardar nombre, dos logos e ícono → título, pestaña, menú (claro y oscuro), pie y panel cambian; vaciar todo vuelve a lo de siempre; `/favicon.ico` 200; sin errores de consola. `pnpm check` OK.
+
+**Base alineada con Drizzle y protección de pedidos (2026-12-06, opción B autorizada):**
+- **Alineación:** se aplicó `drizzle/manual/2026-12-06_baseline-drizzle.sql`:
+  - 5 FK renombradas;
+  - 2 índices recreados;
+  - quitadas las 10 políticas viejas;
+  - registro `drizzle.__drizzle_migrations` con 0000–0005.
+- **Verificación:** se compara la estructura de la base real con las migraciones aplicadas a un Postgres en memoria (PGlite en `.cache/tools/`, fuera de `package.json`) con `.cache/tmp/schema-diff.mjs`: **0 diferencias**. `drizzle-kit migrate` no hizo nada.
+- **Primera migración con el flujo nuevo:** `0006_pedidos_antispam` (`orders.client_hash` + 2 índices), aplicada con `pnpm db:migrate`. Diferencias después: 0.
+- **Protección de pedidos** (`orders/core/order-guard.ts`): campo trampa, 2 s mínimos, 5 por hora por conexión y 3 pendientes por teléfono.
+  - Probado en chrome-headless-shell (simulado): rápido → rechazado; trampa → rechazado; teléfono A: #1001–#1003 bien y el 4.º rechazado; teléfono B: #1004–#1005 bien y el siguiente rechazado por conexión.
+  - Las consultas de conteo se corrieron contra la base real (solo lectura).
+- **Para Juan Pablo:**
+  - `DATABASE_URL_DIRECT` en `.env.local` debe ser la URL de la **Session pooler** (5432), porque la Direct connection es solo IPv6. Las pruebas se hicieron pasándola en el comando, sin tocar `.env.local`.
+  - Opcional: `ORDER_HASH_SALT` en `.env.local` y Vercel.
+
+**Pedidos, descripción detallada, foto de categoría y portada (2026-12-06):**
+- **Pedidos** (feature nueva `src/features/orders/`, con README).
+  - El carrito lleva a `/pedido`: datos de entrega (nombre, teléfono, dirección, nota) y resumen.
+  - «Realizar pedido por WhatsApp» registra el pedido como *Pendiente* con número (#1001…), vacía el carrito y abre WhatsApp con el mensaje.
+  - Kristen lo busca en `/admin/orders` (por número, nombre o teléfono) y lo confirma, lo marca como enviado o entregado, o lo cancela.
+  - Al confirmar se descuenta stock y suben los vendidos (trigger); al cancelar se devuelve.
+  - El resumen del panel avisa los pendientes.
+- **Descripción detallada:** `products.details`, campo en el formulario; en el producto sale como «Sobre este producto».
+- **Foto de categoría:** en el formulario de categoría (carpeta `categories/` del bucket). Sale en `/productos`, en la portada y en la cabecera de `/categoria/<slug>`. `ImagePicker` pasó a `shared/ui`.
+- **Portada:** fotos más bajas, para que los productos se vean sin bajar. Secciones: Novedades (8, con «Ver catálogo completo» que ahora funciona), Categorías, Ofertas (carrusel) y «Sobre mí» (solo si hay texto). `AutoScroll` eliminado.
+- **Tema:**
+  - tokens `success`, `warning`, `overlay` y `on-overlay` en `globals.css`, con la regla de no usar colores fijos;
+  - colores fijos reemplazados;
+  - las fuentes no se aplicaban porque `--font-heading` y `--font-sans` apuntaban a sí mismas; ahora Playfair y DM Sans.
+- **Base:**
+  - aplicado `drizzle/manual/2026-12-06_pedidos.sql` (autorizado);
+  - auditoría en `docs/AUDITORIA-BASE.md`;
+  - migraciones `0004_pedidos_detalles` y `0005_triggers_stock` para una base nueva.
+- **Probado:**
+  - simulado, en chrome-headless-shell: portada en escritorio y móvil, carrito → `/pedido` → errores → pedido #1001 → carrito vacío; panel: aviso en el resumen, búsqueda, confirmar, contadores por estado; descripción detallada; foto de categoría;
+  - trigger, en transacción revertida contra la base real;
+  - modo `supabase` (lectura): rutas 200 y `/admin/orders` → login;
+  - `next build` OK.
+- **Sin probar:**
+  - crear un pedido real en la base de producción (no se escribió ninguno);
+  - que se abra la app de WhatsApp: el navegador de pruebas no sale a internet. El mecanismo de la pestaña se probó con una URL local.
+- **Pendientes de decisión:** ver «Lo que queda» y las opciones A/B/C en `docs/AUDITORIA-BASE.md`; protección contra pedidos falsos.
+
 **Parte del cliente (2026-12-06):**
 - **Rutas nuevas** en `app/(store)/`:
   - `/producto/[slug]` (galería, precio con oferta, stock, descripción, detalles, relacionados);
@@ -150,7 +201,11 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | 2026-12-05 | ORQUESTADOR | Jerarquía de **dos niveles** (`categories.parent_id`); las categorías se desactivan (`is_active`), no se borran. Filtrar por una principal incluye sus subcategorías. |
 | 2026-12-05 | ORQUESTADOR | Lecturas y escrituras van por Server Actions con Drizzle; el panel usa `adminDb` y `requireAdmin()` en cada acción. RLS activado sin políticas en todas las tablas (la API REST pública queda cerrada). |
 | 2026-12-05 | ORQUESTADOR | Imágenes en el bucket público `product-images` (5 MB, solo imágenes): el servidor firma la subida con `SUPABASE_SECRET_KEY` y el navegador sube directo. Las imágenes quitadas de un producto no se borran de Storage. |
-| 2026-12-06 | ORQUESTADOR | **No usar `drizzle-kit push` contra la base actual**: borraría las políticas RLS y triggers que no están en `schema.ts`. Los cambios de esquema van como SQL que solo añade, en `drizzle/manual/`, hasta declarar las políticas en el esquema (`pgPolicy`). `drizzle/migrations/` sirve solo para una base nueva. |
+| 2026-12-06 | ~~ORQUESTADOR~~ | ~~No usar `drizzle-kit push`; cambios como SQL en `drizzle/manual/`~~ → reemplazado el mismo día por la opción B (abajo). |
+| 2026-12-06 | Juan Pablo | **Opción B: Drizzle es la fuente de verdad.** La base de producción quedó igual a `drizzle/migrations/` (0 diferencias). Cambios de esquema: editar `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` (con autorización). Triggers y SQL que Drizzle no genera: `pnpm db:generate --custom`. **Nunca `db:push`.** `drizzle/manual/` queda solo como historial. Sin políticas RLS: la API REST pública está cerrada; la app entra por Drizzle. |
+| 2026-12-06 | Juan Pablo | Contra pedidos falsos, la mejor opción sin servicios externos: campo trampa, tiempo mínimo de 2 s, máximo 5 pedidos por hora desde la misma conexión (hash de la IP con sal, `orders.client_hash`; nunca la IP) y 3 pendientes por teléfono en 24 h. Los pedidos pendientes no reservan stock (aceptado). |
+| 2026-12-06 | Juan Pablo | Pedidos sin cuenta: confirmación en `/pedido` (nombre, teléfono, dirección), número de pedido, queda *Pendiente* y Kristen lo confirma a mano. El stock se descuenta al confirmar. |
+| 2026-12-06 | ORQUESTADOR | Precios y nombres del pedido los pone el servidor desde la base. Un pedido «cuenta» (stock y vendidos) en confirmado, enviado y entregado (trigger `sync_sale_count`). Estilos: solo tokens del tema (`globals.css`), nunca colores fijos. |
 | 2026-12-05 | ORQUESTADOR | `middleware` → `src/proxy.ts` (Next 16), solo para `/admin/:path*`. Rutas: `/admin` → `/admin/products`; panel en `app/admin/(panel)/`; login en `/admin/login`. Portada y catálogo con `revalidate = 60` y `revalidatePath` al guardar en el panel. |
 
 ## Screaming architecture
@@ -161,6 +216,7 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | catalog | `src/features/catalog/` | Mostrar y filtrar productos | `features/store/` |
 | cart | `src/features/cart/` | Carrito y pedido por WhatsApp | `features/store/components/ui/buy-botton` |
 | admin | `src/features/admin/` | Panel de Kristen | (igual) |
+| orders | `src/features/orders/` | Pedidos: crear (tienda) y gestionar (panel) | — |
 | shared | `src/shared/` | Base técnica: base de datos, tipos de dominio, UI, config | `db/`, `lib/`, `components/ui/`, `features/store/core/types.ts` |
 
 **Reglas de dependencia:** `app → features → shared`. Una feature usa a otra solo por su `index.ts`. `shared/` no importa de `features/`. Solo `src/shared/db/`, `src/shared/supabase/` y `providers/supabase/` conocen Drizzle/Supabase. Los componentes trabajan con los tipos de `@/shared/domain/types`.

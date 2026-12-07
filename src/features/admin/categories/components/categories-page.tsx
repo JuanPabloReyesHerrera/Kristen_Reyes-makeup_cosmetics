@@ -44,8 +44,9 @@ export function CategoriesPage() {
     setSheetOpen(true);
   };
 
-  const handleSubmit = async (input: CategoryInput) => {
+  const handleSubmit = async (input: CategoryInput, coverFile?: File) => {
     try {
+      if (coverFile) input = { ...input, cover: await repository.uploadImage(coverFile) };
       if (editing) await repository.update(editing.id, input);
       else await repository.create(input);
       setSheetOpen(false);

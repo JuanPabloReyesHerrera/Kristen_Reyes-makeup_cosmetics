@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Footer, Navbar, type NavSubLink } from "@/features/navigation";
 import { OrderPhoneProvider } from "@/features/cart";
 import { catalogRepository, categoryHref } from "@/features/catalog";
-import { getStoreSettings } from "@/features/settings";
+import { getStoreBrand, getStoreSettings } from "@/features/settings";
 import { CurrencyProvider } from "@/shared/lib/currency-context";
 import { DEFAULT_CURRENCY } from "@/shared/lib/money";
 
@@ -29,14 +29,14 @@ async function menuCategories(): Promise<NavSubLink[]> {
 
 // Layout de la tienda pública: menú con categorías, carrito, moneda y pie.
 export default async function StoreLayout({ children }: { children: ReactNode }) {
-  const [settings, categories] = await Promise.all([storeSettings(), menuCategories()]);
+  const [settings, categories, brand] = await Promise.all([storeSettings(), menuCategories(), getStoreBrand()]);
   return (
     <CurrencyProvider currency={settings.currency}>
       <OrderPhoneProvider phone={settings.orderWhatsapp}>
         <div className="flex min-h-full flex-1 flex-col pt-navbar">
-          <Navbar categories={categories} />
+          <Navbar categories={categories} brand={brand} />
           {children}
-          <Footer whatsapp={settings.orderWhatsapp} />
+          <Footer whatsapp={settings.orderWhatsapp} name={brand.name} />
         </div>
       </OrderPhoneProvider>
     </CurrencyProvider>

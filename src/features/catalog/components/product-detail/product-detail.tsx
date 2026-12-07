@@ -21,6 +21,10 @@ export function ProductDetail({ product, categories, related }: ProductDetailPro
   const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : null;
   const images = product.images.length ? product.images : product.cover ? [product.cover] : [];
   const soldOut = product.count <= 0;
+  const detailParagraphs = product.details
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 md:px-8 md:py-16">
@@ -55,7 +59,7 @@ export function ProductDetail({ product, categories, related }: ProductDetailPro
           ) : (
             <div className="space-y-2">
               {product.count <= LOW_STOCK && (
-                <p className="text-sm text-amber-600">
+                <p className="text-sm text-warning">
                   {product.count === 1 ? "¡Queda 1 unidad!" : `¡Quedan ${product.count} unidades!`}
                 </p>
               )}
@@ -87,6 +91,19 @@ export function ProductDetail({ product, categories, related }: ProductDetailPro
           )}
         </div>
       </div>
+
+      {detailParagraphs.length > 0 && (
+        <section aria-labelledby="product-details-title" className="mx-auto mt-16 max-w-3xl space-y-4 border-t border-border pt-12">
+          <h2 id="product-details-title" className="font-heading text-2xl font-light tracking-wide md:text-3xl">
+            Sobre este producto
+          </h2>
+          {detailParagraphs.map((paragraph, index) => (
+            <p key={index} className="whitespace-pre-line leading-relaxed text-muted-foreground">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-label="Productos relacionados" className="mt-20 space-y-8">

@@ -31,6 +31,7 @@ const clean = (input: CategoryInput) => ({
   name: input.name.trim(),
   parentId: input.parentId || null,
   description: input.description?.trim() || null,
+  cover: input.cover || null,
   isActive: input.isActive,
 });
 
@@ -45,7 +46,6 @@ export const simulatedCategoriesRepository: CategoriesRepository = {
       ...clean(input),
       id: `cat-${Date.now()}`,
       slug: slugify(input.name),
-      cover: null,
       createdAt: new Date().toISOString(),
     };
     categories = [...categories, category];
@@ -58,5 +58,9 @@ export const simulatedCategoriesRepository: CategoriesRepository = {
   },
   async setActive(id, isActive) {
     return replace(id, (c) => ({ ...c, isActive }));
+  },
+  async uploadImage(file) {
+    // Sin almacenamiento: vista previa local, solo vive en esta pestaña.
+    return URL.createObjectURL(file);
   },
 };

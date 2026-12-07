@@ -52,6 +52,7 @@ export function createSimulatedProductsRepository(): ProductsRepository {
     compareAtPrice: input.compareAtPrice,
     count: input.count,
     description: input.description,
+    details: input.details,
     isActive: input.isActive,
     images: [...input.images],
     characteristics: input.characteristics.map((c) => ({ ...c })),

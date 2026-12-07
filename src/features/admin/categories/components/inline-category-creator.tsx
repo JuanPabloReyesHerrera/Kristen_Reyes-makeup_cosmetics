@@ -50,6 +50,7 @@ export function InlineCategoryCreator({
         name,
         parentId: parentId === NO_PARENT ? null : parentId,
         description: null,
+        cover: null,
         isActive: true,
       });
       onCreated(category);

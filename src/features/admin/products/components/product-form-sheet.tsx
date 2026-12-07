@@ -54,6 +54,7 @@ function emptyValues(): ProductFormValues {
     compareAtPrice: "",
     count: "",
     description: "",
+    details: "",
     isActive: true,
     characteristics: [],
     images: [],
@@ -69,6 +70,7 @@ function valuesFromProduct(product: ProductFull): ProductFormValues {
     compareAtPrice: product.compareAtPrice === null ? "" : String(product.compareAtPrice),
     count: String(product.count),
     description: product.description,
+    details: product.details,
     isActive: product.isActive,
     characteristics: product.characteristics.map((item, index) => ({
       id: `existing-char-${index}`,
@@ -277,7 +279,7 @@ export function ProductFormSheet({
             {errors.compareAtPrice ? (
               <p className="mt-1 text-xs text-destructive">{errors.compareAtPrice}</p>
             ) : (
-              discountHint && <p className="mt-1 text-xs text-emerald-600">{discountHint}</p>
+              discountHint && <p className="mt-1 text-xs text-success">{discountHint}</p>
             )}
           </div>
 
@@ -291,6 +293,22 @@ export function ProductFormSheet({
               value={values.description}
               onChange={(e) => update("description", e.target.value)}
               placeholder="Describe el producto..."
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Texto corto: sale en las tarjetas y arriba en la página del producto.
+            </p>
+          </div>
+
+          <div>
+            <Label htmlFor="product-details" className="mb-1.5 block">
+              Descripción detallada (opcional)
+            </Label>
+            <Textarea
+              id="product-details"
+              rows={8}
+              value={values.details}
+              onChange={(e) => update("details", e.target.value)}
+              placeholder="Modo de uso, ingredientes, tonos, beneficios... Deja una línea en blanco entre párrafos."
             />
           </div>
 
