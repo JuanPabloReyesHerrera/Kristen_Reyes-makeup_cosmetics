@@ -43,7 +43,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - El nombre sale en el menú (texto alternativo del logo), el pie, la portada, «Nosotros», el panel, el título de la pestaña y `og:site_name`. El título de la portada («Kristen / Beauty & Model») sigue siendo texto fijo del hero.
 - `getStoreBrand()` / `getStoreSettings()` usan `cache` de React (una consulta por petición). `src/app/favicon.ico` pasó a `public/favicon.ico` (el de `app/` tapaba el que se suba). `.light` en `globals.css` fuerza el tema claro en una parte (vista previa del logo).
 - `eslint.config.mjs` ignora `.cache/**`: `pnpm check` fallaba por los scripts temporales.
-- **Migración `0007_marca_tienda`** (4 columnas en `store_settings`, solo añade): generada, **sin aplicar**. Hasta aplicarla, en modo `supabase` la lectura de ajustes falla: la tienda sale con la marca de siempre, **sin WhatsApp de pedidos**. Aplicarla antes de desplegar este código.
+- **Migración `0007_marca_tienda`** (4 columnas en `store_settings`, solo añade): **aplicada el 2026-12-07** con `pnpm db:migrate` (autorizado por Juan Pablo). Después: 8 migraciones registradas y 0 diferencias con `drizzle/migrations`; la fila `main` conserva WhatsApp y moneda, y los campos de marca quedan vacíos (= los de siempre).
 - **Probado** en chrome-headless-shell (simulado): guardar nombre, dos logos e ícono → título, pestaña, menú (claro y oscuro), pie y panel cambian; vaciar todo vuelve a lo de siempre; `/favicon.ico` 200; sin errores de consola. `pnpm check` OK.
 
 **Base alineada con Drizzle y protección de pedidos (2026-12-06, opción B autorizada):**
