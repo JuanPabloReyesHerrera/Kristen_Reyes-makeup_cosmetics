@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderTree, LayoutDashboard, Package, ShoppingBag, Store } from "lucide-react";
+import { ChartNoAxesColumn, FolderTree, LayoutDashboard, Package, ShoppingBag, Store } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 const LINKS = [
   { href: "/admin", label: "Resumen", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Pedidos", icon: ShoppingBag },
+  { href: "/admin/sales", label: "Ventas", icon: ChartNoAxesColumn },
   { href: "/admin/products", label: "Productos", icon: Package },
   { href: "/admin/categories", label: "Categorías", icon: FolderTree },
   { href: "/admin/settings", label: "Datos de la tienda", icon: Store },

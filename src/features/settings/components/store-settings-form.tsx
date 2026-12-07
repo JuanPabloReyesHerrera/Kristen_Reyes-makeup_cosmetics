@@ -18,6 +18,11 @@ import { validateSettings } from "../core/settings";
 import { uploadSiteImage } from "../core/upload-site-image";
 import { MAX_ABOUT_LENGTH, MAX_STORE_NAME_LENGTH } from "../core/settings";
 import { DEFAULT_BRAND } from "../core/brand";
+import { BRAND_IMAGE_RULES, checkBrandImage } from "../core/brand-image-rules";
+
+const brandAccept = (kind: "logo" | "favicon") => BRAND_IMAGE_RULES[kind].types.join(",");
+const checkLogo = (file: File) => checkBrandImage("logo", file);
+const checkFavicon = (file: File) => checkBrandImage("favicon", file);
 import { Textarea } from "@/shared/ui/textarea";
 import { ImagePicker, type ImageDraft } from "@/shared/ui/image-picker";
 import { HeroImagesEditor, type HeroImageDraft } from "./hero-images-editor";
@@ -152,6 +157,8 @@ export function StoreSettingsForm() {
               onChange={changed(setLogoLight)}
               disabled={disabled}
               previewClassName="light h-16 w-32 border border-border bg-background object-contain p-2"
+              accept={brandAccept("logo")}
+              validate={checkLogo}
             />
           </div>
           <div className="space-y-2">
@@ -161,11 +168,14 @@ export function StoreSettingsForm() {
               onChange={changed(setLogoDark)}
               disabled={disabled}
               previewClassName="dark h-16 w-32 border border-border bg-background object-contain p-2"
+              accept={brandAccept("logo")}
+              validate={checkLogo}
             />
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          PNG con fondo transparente, más ancho que alto. Si solo subes el claro, se usa también en modo oscuro.
+          PNG o WebP con fondo transparente, horizontal o cuadrado, de al menos 240 px de ancho y hasta 1 MB.
+          Si solo subes el claro, se usa también en modo oscuro.
         </p>
         <div className="space-y-2">
           <Label>Ícono de la pestaña</Label>
@@ -174,9 +184,12 @@ export function StoreSettingsForm() {
             onChange={changed(setFavicon)}
             disabled={disabled}
             previewClassName="h-16 w-16 border border-border object-contain p-1"
+            accept={brandAccept("favicon")}
+            validate={checkFavicon}
           />
           <p className="text-xs text-muted-foreground">
-            Imagen cuadrada (PNG, 512 × 512 o más). El navegador puede tardar en mostrar el nuevo.
+            PNG o WebP cuadrado, de al menos 64 px (mejor 512 × 512) y hasta 512 KB. El navegador puede tardar
+            en mostrar el nuevo.
           </p>
         </div>
       </Section>

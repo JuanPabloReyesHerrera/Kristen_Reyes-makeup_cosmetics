@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { and, count, desc, eq, gt, inArray, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, lt, type SQL } from "drizzle-orm";
 import { db } from "@/shared/db/client";
 import { orderItems, orders, products } from "@/shared/db/schema";
 import { toOrder } from "@/shared/db/mappers";
@@ -14,6 +14,7 @@ import { catalogRepository } from "@/features/catalog";
 import { canMoveTo, COUNTED_STATUSES, isOrderStatus, ORDER_STATUS_LABELS } from "../core/order-status";
 import { mergeItems, phoneDigits, validateOrderInput } from "../core/validate-order";
 import { matchesOrder, type OrdersFilters } from "../core/order-filters";
+import { summarizeSales, type SalesRange, type SalesSummary } from "../core/sales-summary";
 import {
   checkFormGuard,
   checkRateLimits,
@@ -177,6 +178,30 @@ export async function listOrdersAction(filters: OrdersFilters = {}): Promise<Ord
   // La búsqueda (número, nombre o teléfono) se hace aquí: son pocos pedidos y así
   // usa exactamente la misma regla que el simulado.
   return rows.map(toOrder).filter((o) => matchesOrder(o, { search: filters.search }));
+}
+
+const validDate = (value: string | null) => {
+  if (value === null) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error("Fecha no válida");
+  return date;
+};
+
+/** Resumen de lo vendido en el periodo (por fecha del pedido). Exige admin. */
+export async function salesSummaryAction(range: SalesRange): Promise<SalesSummary> {
+  await requireAdmin();
+  const from = validDate(range.from);
+  const to = validDate(range.to);
+  if (dataProvider === "simulated") return summarizeSales(simulatedOrders, range);
+
+  const where: SQL[] = [];
+  if (from) where.push(gte(orders.createdAt, from));
+  if (to) where.push(lt(orders.createdAt, to));
+  const rows = await db.query.orders.findMany({
+    where: where.length ? and(...where) : undefined,
+    with: { items: true },
+  });
+  return summarizeSales(rows.map(toOrder), range);
 }
 
 export async function updateOrderStatusAction(id: string, status: OrderStatus): Promise<Order> {

@@ -3,7 +3,9 @@ export {
   createOrderAction as createOrder,
   listOrdersAction as listOrders,
   updateOrderStatusAction as updateOrderStatus,
+  salesSummaryAction as getSalesSummary,
 } from "./providers/actions";
+export type { SalesRange, SalesSummary, TopProduct } from "./core/sales-summary";
 export type { CreateOrderResult } from "./providers/actions";
 export { ORDER_STATUS_LABELS, ORDER_STATUSES, NEXT_STATUSES, COUNTED_STATUSES } from "./core/order-status";
 export { validateOrderInput, phoneDigits, ORDER_LIMITS } from "./core/validate-order";

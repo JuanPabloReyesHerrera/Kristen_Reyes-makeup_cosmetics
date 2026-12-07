@@ -31,6 +31,9 @@ interface NavbarProps {
   brand: Pick<StoreBrand, "name" | "logoLight" | "logoDark">;
 }
 
+// El logo nunca pasa de 40 px de alto ni 160 px de ancho, sea cual sea la imagen subida.
+const LOGO_BOX = "h-10 w-auto max-w-40";
+
 export function Navbar({ categories = [], brand }: NavbarProps) {
   const links = buildNavLinks(categories);
   const logoSize: number = 120;
@@ -47,13 +50,13 @@ export function Navbar({ categories = [], brand }: NavbarProps) {
             height={logoSize}
             src={brand.logoLight}
             alt={brand.name}
-            className={siteConfig.logo.root.className}
+            className={`${siteConfig.logo.root.className} ${LOGO_BOX}`}
           />
           <Image
             width={logoSize}
             height={logoSize}
             src={brand.logoDark}
-            className={siteConfig.logo.dark.className}
+            className={`${siteConfig.logo.dark.className} ${LOGO_BOX}`}
             alt={brand.name}
           />
         </Link>
