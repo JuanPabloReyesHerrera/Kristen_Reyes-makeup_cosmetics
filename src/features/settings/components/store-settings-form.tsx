@@ -133,7 +133,7 @@ export function StoreSettingsForm() {
     <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
       <Section
         title="Marca"
-        description="Nombre y logos de la tienda. Lo que dejes vacío usa el de siempre."
+        description="Nombre y logos de la tienda. Sin logo, el menú muestra el nombre."
       >
         <div className="space-y-2">
           <Label htmlFor="settings-store-name">Nombre de la empresa</Label>
@@ -245,7 +245,7 @@ export function StoreSettingsForm() {
 
       <Section
         title="Fotos de portada"
-        description="El fondo de la página de inicio. Si no hay ninguna, se usan las fotos de siempre."
+        description="El fondo de la página de inicio. Si no hay ninguna, se muestra un fondo oscuro."
       >
         <HeroImagesEditor images={heroImages} onChange={changed(setHeroImages)} disabled={disabled} />
       </Section>

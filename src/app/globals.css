@@ -228,6 +228,13 @@
   }
 }
 
+/* Sección a pantalla completa bajo el menú. Es un mínimo: si el contenido es más alto, crece.
+   Usa lvh (pantalla sin la barra del navegador) y no dvh, que cambiaría el alto de la
+   página cada vez que la barra del iPhone aparece o se esconde. */
+@utility min-h-section {
+  min-height: calc(100lvh - var(--spacing-navbar));
+}
+
 @utility animate-fade-in {
   animation: fade-in 700ms ease-in-out forwards;
 }

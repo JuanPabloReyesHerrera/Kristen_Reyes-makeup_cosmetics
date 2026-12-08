@@ -96,13 +96,13 @@ export interface StoreSettings {
   heroImages: string[]; // fotos del fondo de la portada, en el orden en que se muestran
   aboutText: string; // «Sobre mí» (página /nosotros); párrafos separados por línea en blanco
   aboutImage: string; // foto de «Sobre mí»; "" = sin foto
-  storeName: string; // nombre de la empresa; "" = el de siempre
-  logoLight: string; // logo para el modo claro; "" = el de siempre
-  logoDark: string; // logo para el modo oscuro; "" = el de siempre
-  favicon: string; // ícono de la pestaña; "" = el de siempre
+  storeName: string; // nombre de la empresa; "" = el de site.config
+  logoLight: string; // logo para el modo claro; "" = el menú escribe el nombre
+  logoDark: string; // logo para el modo oscuro; "" = el claro
+  favicon: string; // ícono de la pestaña; "" = sin ícono
 }
 
-/** Marca ya resuelta (con los valores de siempre donde Kristen no puso nada). */
+/** Marca ya resuelta (las imágenes pueden ser "" si Kristen no las subió). */
 export interface StoreBrand {
   name: string;
   logoLight: string;

@@ -2,61 +2,71 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { cn } from "@/shared/lib/utils";
 
 type BackGroundImageProps = {
   imageSrcs: string[];
   alt: string;
   className?: string;
   interval?: number;
+  /** La foto se ve al abrir la página: se precarga. Si no, se descarga antes de llegar, sin competir con lo visible. */
+  priority?: boolean;
 };
 
+/**
+ * Fotos que rotan sin huecos: se descargan por adelantado, una tras otra, se quedan
+ * montadas y solo se pasa a una foto que ya cargó. La nueva aparece encima de la anterior.
+ */
 export function BackGroundImage({
   imageSrcs,
   alt,
   className,
   interval = 4000,
+  priority = false,
 }: BackGroundImageProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [slide, setSlide] = useState<{ current: number; previous: number | null }>({
+    current: 0,
+    previous: null,
+  });
+  const [loaded, setLoaded] = useState<number[]>([]);
+  const [failed, setFailed] = useState<number[]>([]);
+  const { current, previous } = slide;
+  const count = imageSrcs.length;
 
   useEffect(() => {
-    if (imageSrcs.length <= 1) return;
+    const next = Array.from({ length: count - 1 }, (_, i) => (current + i + 1) % count).find((i) =>
+      loaded.includes(i),
+    );
+    if (next === undefined) return;
+    const timer = setTimeout(() => setSlide({ current: next, previous: current }), interval);
+    return () => clearTimeout(timer);
+  }, [count, current, interval, loaded]);
 
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % imageSrcs.length);
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [imageSrcs.length, interval]);
-
-  const prevIndex = (currentIndex - 1 + imageSrcs.length) % imageSrcs.length;
+  const add = (index: number) => (list: number[]) => (list.includes(index) ? list : [...list, index]);
+  // Las que ya terminaron más la siguiente.
+  const mounted = imageSrcs.slice(0, loaded.length + failed.length + 1);
 
   return (
     <div className={className ?? "absolute inset-0"}>
-      {/* Capa base: imagen anterior, siempre opaca */}
-      <div className="absolute inset-0 w-full h-full">
+      {mounted.map((src, index) => (
         <Image
-          className="object-cover md:object-[center_10%]"
-          src={imageSrcs[prevIndex]}
-          alt={alt}
-          sizes="100vw"
+          key={src + index}
+          className={cn(
+            "object-cover md:object-[center_10%]",
+            index === current && "z-10",
+            index === current && previous !== null && "animate-in fade-in duration-700",
+            index !== current && index !== previous && "opacity-0",
+          )}
+          src={src}
+          alt={index === current ? alt : ""}
+          // La foto es vertical (2:3) y cubre el alto: en el celular se pinta más ancha que la pantalla.
+          sizes="max(100vw, 67vh)"
           fill
+          {...(priority && index === 0 ? { priority: true } : { loading: "eager", fetchPriority: "low" })}
+          onLoad={() => setLoaded(add(index))}
+          onError={() => setFailed(add(index))}
         />
-      </div>
-
-      {/* Capa superior: se remonta con cada cambio de key → animación siempre desde 0 */}
-      <div
-        key={currentIndex}
-        className="absolute inset-0 w-full h-full animate-fade-in"
-      >
-        <Image
-          className="object-cover md:object-[center_10%]"
-          src={imageSrcs[currentIndex]}
-          alt={alt}
-          sizes="100vw"
-          fill
-          priority
-        />
-      </div>
+      ))}
     </div>
   );
 }

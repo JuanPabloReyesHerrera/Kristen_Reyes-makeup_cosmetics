@@ -8,7 +8,6 @@ kristen-makeupandcosmetics/
   .cache/                      cachés, temporales, navegador headless (no va a Git)
   .claude/settings.local.json  permisos mínimos (no va a Git)
   .vscode/tasks.json           abre los chats y el servidor
-  public/                      favicon.ico y assets/ (logos, fotos de portada y productos por defecto)
   drizzle.config.ts            esquema en src/shared/db/schema.ts, migraciones en drizzle/migrations
   drizzle/migrations/          fuente de verdad de la base (0000–0007); drizzle/manual/ es solo historial
   src/

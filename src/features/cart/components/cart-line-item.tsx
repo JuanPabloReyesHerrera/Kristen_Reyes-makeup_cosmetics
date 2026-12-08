@@ -16,12 +16,16 @@ export function CartLineItem({ item, onQuantityChange, onRemove }: CartLineItemP
   const { product, quantity } = item;
   return (
     <li className="flex gap-3 py-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={imageSrc(product.cover)}
-        alt={product.name}
-        className="size-16 shrink-0 rounded-md bg-muted object-cover"
-      />
+      {product.cover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageSrc(product.cover)}
+          alt={product.name}
+          className="size-16 shrink-0 rounded-md bg-muted object-cover"
+        />
+      ) : (
+        <div aria-hidden className="size-16 shrink-0 rounded-md bg-muted" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="truncate font-medium text-foreground">{product.name}</p>
         <p className="text-xs text-muted-foreground">{product.marca}</p>

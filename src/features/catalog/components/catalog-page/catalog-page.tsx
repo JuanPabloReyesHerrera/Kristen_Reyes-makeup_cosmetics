@@ -115,7 +115,7 @@ export const CatalogPage = ({
         {isLoading ? (
           <ProductGridSkeleton />
         ) : items.length > 0 ? (
-          <ProductGrid products={items} />
+          <ProductGrid products={items} aboveFold />
         ) : (
           !error && (
             <p className="py-16 text-center text-muted-foreground">

@@ -7,7 +7,7 @@ import { resolveBrand } from "../core/brand";
 
 export const getStoreSettings = cache(getStoreSettingsAction);
 
-/** Marca resuelta; si la base falla, la de siempre (la tienda nunca se queda sin nombre). */
+/** Marca resuelta; si la base falla, DEFAULT_BRAND (la tienda nunca se queda sin nombre). */
 export const getStoreBrand = cache(async () =>
   resolveBrand(await getStoreSettings().catch(() => null)),
 );

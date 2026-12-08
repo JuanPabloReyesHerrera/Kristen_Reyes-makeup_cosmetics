@@ -23,8 +23,7 @@ const dmSans = DM_Sans({
 /* ─────────────────────────────────────────────────────────
    METADATA
 ───────────────────────────────────────────────────────── */
-// Nombre e ícono salen de Datos de la tienda (si la base falla, los de siempre).
-// El favicon por defecto está en public/ y no en app/: un app/favicon.ico taparía el que suba Kristen.
+// Nombre e ícono salen de Datos de la tienda. Sin app/favicon.ico: taparía el que suba Kristen.
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getStoreBrand();
   const title = `${brand.name} — Makeup & Beauty`;
@@ -33,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: title,
       template: `%s | ${brand.name}`,
     },
-    icons: { icon: brand.favicon },
+    icons: brand.favicon ? { icon: brand.favicon } : undefined,
     description:
       "Fórmulas luminosas para cada tono de piel. Descubre nuestra colección de makeup premium.",
     openGraph: { siteName: brand.name },

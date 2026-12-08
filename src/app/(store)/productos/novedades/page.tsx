@@ -19,7 +19,7 @@ export default async function NewArrivalsRoute() {
         </p>
       </header>
       {items.length ? (
-        <ProductGrid products={items} />
+        <ProductGrid products={items} aboveFold />
       ) : (
         <p className="py-16 text-center text-muted-foreground">Pronto habrá novedades.</p>
       )}

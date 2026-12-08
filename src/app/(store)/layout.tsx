@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { Footer, Navbar, type NavSubLink } from "@/features/navigation";
 import { OrderPhoneProvider } from "@/features/cart";
@@ -5,6 +6,10 @@ import { catalogRepository, categoryHref } from "@/features/catalog";
 import { getStoreBrand, getStoreSettings } from "@/features/settings";
 import { CurrencyProvider } from "@/shared/lib/currency-context";
 import { DEFAULT_CURRENCY } from "@/shared/lib/money";
+
+// La página llega hasta los bordes del iPhone, también detrás de la barra de Safari. Lo que
+// no debe quedar tapado usa env(safe-area-inset-*): este layout, el menú, el pie y SheetFooter.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 /** Datos de la tienda (los edita Kristen en /admin/settings). Si la base falla, valores por defecto. */
 async function storeSettings() {
@@ -33,7 +38,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   return (
     <CurrencyProvider currency={settings.currency}>
       <OrderPhoneProvider phone={settings.orderWhatsapp}>
-        <div className="flex min-h-full flex-1 flex-col pt-navbar">
+        <div className="flex min-h-full flex-1 flex-col pt-navbar pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
           <Navbar categories={categories} brand={brand} />
           {children}
           <Footer whatsapp={settings.orderWhatsapp} name={brand.name} />

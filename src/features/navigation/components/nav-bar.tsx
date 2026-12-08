@@ -33,32 +33,28 @@ interface NavbarProps {
 
 // El logo nunca pasa de 40 px de alto ni 160 px de ancho, sea cual sea la imagen subida.
 const LOGO_BOX = "h-10 w-auto max-w-40";
+const LOGO_SIZE = 120;
+
+/** Logo de un modo (claro u oscuro); si Kristen no lo subió, el nombre escrito. */
+const Logo = ({ src, name, className }: { src: string; name: string; className: string }) =>
+  src ? (
+    <Image width={LOGO_SIZE} height={LOGO_SIZE} src={src} alt={name} className={`${className} ${LOGO_BOX}`} />
+  ) : (
+    <span className={`${className} font-heading font-normal`}>{name}</span>
+  );
 
 export function Navbar({ categories = [], brand }: NavbarProps) {
   const links = buildNavLinks(categories);
-  const logoSize: number = 120;
   return (
-    <nav className="fixed top-0 left-0 flex h-navbar w-full items-center justify-between px-4 bg-background z-1000">
+    <nav className="fixed top-0 left-0 flex h-navbar w-full items-center justify-between pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] bg-background z-1000">
       {/* Brand */}
       <Button variant={"ghost"} className="rounded-3xl">
         <Link
           href={"/"}
           className="flex items-center gap-2 shrink-0 font-bold text-lg tracking-tight"
         >
-          <Image
-            width={logoSize}
-            height={logoSize}
-            src={brand.logoLight}
-            alt={brand.name}
-            className={`${siteConfig.logo.root.className} ${LOGO_BOX}`}
-          />
-          <Image
-            width={logoSize}
-            height={logoSize}
-            src={brand.logoDark}
-            className={`${siteConfig.logo.dark.className} ${LOGO_BOX}`}
-            alt={brand.name}
-          />
+          <Logo src={brand.logoLight} name={brand.name} className={siteConfig.logo.root.className} />
+          <Logo src={brand.logoDark} name={brand.name} className={siteConfig.logo.dark.className} />
         </Link>
       </Button>
 

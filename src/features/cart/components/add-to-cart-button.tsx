@@ -16,7 +16,7 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
   const [qty, setQty] = useState(1);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <QuantitySelector value={qty} onChange={setQty} />
       <Button
         type="button"

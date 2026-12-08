@@ -15,16 +15,19 @@ interface ProductCardProps {
   index: number;
   /** "carousel" (ancho fijo, animación escalonada) o "grid" (ocupa su celda). */
   layout?: "carousel" | "grid";
+  /** Foto visible al abrir la página: carga de inmediato y sin aparición gradual. */
+  eager?: boolean;
 }
 
 export const ProductCard = ({
   product,
   index,
   layout = "carousel",
+  eager = false,
 }: ProductCardProps) => {
   const discount = discountPercent(product.price, product.compareAtPrice);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(!product.cover);
   const isCarousel = layout === "carousel";
 
   return (
@@ -50,9 +53,10 @@ export const ProductCard = ({
             src={imageSrc(product.cover)}
             alt={product.name}
             fill
+            loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 320px, (min-width: 768px) 33vw, 50vw"
             className={`object-cover transition-all duration-700 hover:scale-105 ${
-              imageLoaded ? "opacity-100" : "opacity-0"
+              eager || imageLoaded ? "opacity-100" : "opacity-0"
             }`}
             onLoad={() => setImageLoaded(true)}
             onError={() => setImageFailed(true)}
@@ -60,7 +64,7 @@ export const ProductCard = ({
         )}
 
         {/* Loading State */}
-        {!imageLoaded && !imageFailed && (
+        {!eager && !imageLoaded && !imageFailed && (
           <div className="absolute inset-0 animate-pulse bg-muted" />
         )}
 

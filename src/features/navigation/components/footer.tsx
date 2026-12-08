@@ -19,7 +19,7 @@ interface FooterProps {
 
 export function Footer({ whatsapp, name }: FooterProps) {
   return (
-    <footer className="relative z-10 mt-auto border-t border-border bg-background">
+    <footer className="relative z-10 mt-auto border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-3 md:px-8">
         <div className="space-y-2">
           <p className="font-heading text-2xl font-light tracking-wide">{name}</p>

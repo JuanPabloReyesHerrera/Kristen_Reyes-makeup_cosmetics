@@ -4,7 +4,6 @@ type socialsMedia = {
   link: string;
 };
 type logoMode = {
-  src: string;
   className: string;
 };
 export type SiteConfig = {
@@ -21,11 +20,9 @@ export const siteConfig: SiteConfig = {
   description: "Descripción corta de Kristen Reyes y su marca.",
   logo: {
     root: {
-      src: "/assets/logo-root.png",
       className: "object-contain dark:hidden",
     },
     dark: {
-      src: "/assets/logo-dark.png",
       className: "hidden object-contain dark:block",
     },
   },

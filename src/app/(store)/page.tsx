@@ -6,11 +6,7 @@ import {
   ProductCarousel,
   ProductGrid,
 } from "@/features/catalog";
-import {
-  DEFAULT_HERO_IMAGES,
-  getStoreBrand,
-  getStoreSettings,
-} from "@/features/settings";
+import { getStoreBrand, getStoreSettings } from "@/features/settings";
 import { Button } from "@/shared/ui/button";
 
 // Se regenera como mucho cada minuto; el panel la invalida al guardar.
@@ -37,9 +33,6 @@ export default async function Home() {
     safe(getStoreSettings(), null),
     getStoreBrand(),
   ]);
-  const heroImages = settings?.heroImages.length
-    ? settings.heroImages
-    : DEFAULT_HERO_IMAGES;
   const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
 
   return (
@@ -48,14 +41,14 @@ export default async function Home() {
         <section
           id={PRODUCTS_ANCHOR}
           aria-label="Novedades"
-          className="mx-auto w-full max-w-7xl scroll-mt-navbar px-4 py-14 md:px-8 md:py-20"
+          className="mx-auto flex min-h-section w-full max-w-7xl scroll-mt-navbar flex-col justify-center px-4 py-14 md:px-8 md:py-20"
         >
           <SectionHeading
             eyebrow="Lo último"
             title="Novedades"
             href="/productos/novedades"
           />
-          <ProductGrid products={latest.items} />
+          <ProductGrid products={latest.items} aboveFold />
           <div className="mt-12 flex justify-center">
             <Button
               asChild
@@ -69,15 +62,16 @@ export default async function Home() {
       )}
 
       <Hero
-        images={heroImages}
+        images={settings?.heroImages ?? []}
         name={brand.name}
         productsAnchor={PRODUCTS_ANCHOR}
+        priority={latest.items.length === 0}
       />
 
       {mainCategories.length > 0 && (
         <section
           aria-label="Categorías"
-          className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-20"
+          className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
         >
           <SectionHeading
             eyebrow="Explora"
@@ -92,7 +86,7 @@ export default async function Home() {
       {offers.items.length > 0 && (
         <section
           aria-label="Ofertas"
-          className="border-y border-border bg-secondary/40"
+          className="flex min-h-section flex-col justify-center border-y border-border bg-background"
         >
           <ProductCarousel
             products={offers.items}
@@ -107,7 +101,7 @@ export default async function Home() {
       {settings?.aboutText.trim() && (
         <section
           aria-label="Sobre mí"
-          className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-20"
+          className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
         >
           <AboutTeaser
             text={settings.aboutText}

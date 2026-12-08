@@ -17,9 +17,6 @@ export const MAX_STORE_NAME_LENGTH = 60;
 
 export const MAX_ABOUT_LENGTH = 5000;
 
-/** Fotos de portada que se usan si Kristen no ha subido ninguna. */
-export const DEFAULT_HERO_IMAGES = ["/assets/hero.jpeg", "/assets/hero-2.jpeg", "/assets/hero-3.jpeg"];
-
 export const MAX_HERO_IMAGES = 8;
 
 /** Deja solo los dígitos: «+591 712 34567» → «59171234567». */
