@@ -2,14 +2,14 @@
 
 ## 1. Resumen para el proyecto
 - Portada de la marca Kristen Reyes y navegación global (`landing/` + `navigation/`).
-- **Estado actual (2026-12-07, commit `10033fe`):** portada compacta (`Hero` con «Ver productos» y «Catálogo completo») → Novedades → Categorías → Ofertas → «Sobre mí» (`AboutTeaser`); `/nosotros` y `/contacto`. `AutoScroll` eliminado. Footer hecho (`navigation/components/footer.tsx`). Navbar con desplegable «Categorías» desde la base y logo/nombre de `getStoreBrand()` (Datos de la tienda). Solo tokens del tema. Ver `README.md` de `landing/` y `navigation/`. Lo que sigue en esta sección es histórico (Tanda 1).
+- **Estado actual (2026-12-07):** portada a pantalla completa (`min-h-section`): Novedades → `Hero` («Ver productos» y «Catálogo completo», ventana a las fotos quietas de `HeroBackdrop`) → Categorías → Ofertas → «Sobre mí» (`AboutTeaser`); `/nosotros` y `/contacto`. `AutoScroll` eliminado. Footer hecho (`navigation/components/footer.tsx`). Navbar con desplegable «Categorías» desde la base y logo/nombre de `getStoreBrand()` (Datos de la tienda). Solo tokens del tema. Ver `README.md` de `landing/` y `navigation/`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05):** hero con `AutoScroll`, slideshow de fondo `BackGroundImage`, navbar de escritorio (`NavigationMenu`) y móvil (`Sheet`). El footer **no existe en el repo** (no se encontró en otro lado; hay que hacerlo de nuevo).
 - **Cambió:** antes estaba en `features/home/`, `features/layout/` y `components/shared/background-image.tsx`.
 - **Deben saber los demás:** la navbar usa `BuyBotton` de `@/features/cart`. La portada muestra `ProductCarousel` de `@/features/catalog`.
 
 ## 2. Contrato
-- `landing/index.ts` → `Hero({ images, name, productsAnchor })`, `BackGroundImage({ imageSrcs, alt, className? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
-- `navigation/index.ts` → `Navbar({ categories?, brand })`, `Footer({ whatsapp, name })`, tipo `NavSubLink`. El logo del menú se limita a 40 px de alto y 160 px de ancho.
+- `landing/index.ts` → `HeroBackdrop({ images, name, priority? })` (dentro de un `<main>` `relative isolate`; nunca en algo que recorte, o Safari corta la foto), `Hero({ productsAnchor, hasBackdrop })`, `BackGroundImage({ imageSrcs, alt, className?, interval?, priority? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
+- `navigation/index.ts` → `Navbar({ categories?, brand })`, `Footer({ whatsapp, name })`, tipo `NavSubLink`. El logo del menú se limita a 40 px de alto y 160 px de ancho; sin logo, escribe el nombre.
 
 ## 3. Independencia
 Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/config` y, por su `index.ts`, de `cart` (botón) y `catalog` (carrusel, desde `app/page.tsx`).
@@ -73,3 +73,4 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 | 2026-12-06 | ORQUESTADOR: portada nueva (hero compacto, `SectionHeading`, `AboutTeaser`), `AutoScroll` eliminado, colores fijos → tokens | `landing/components/**` | chrome-headless-shell (escritorio y móvil), `next build` |
 | 2026-12-06 | ORQUESTADOR: `Navbar` recibe `brand` (nombre y logos) y `Footer` recibe `name`, desde Datos de la tienda | `navigation/components/nav-bar.tsx`, `footer.tsx` | chrome-headless-shell (claro y oscuro) |
 | 2026-12-07 | ORQUESTADOR: tamaño máximo del logo en el menú (40 × 160 px) | `navigation/components/nav-bar.tsx` | chrome-headless-shell (120×40) |
+| 2026-12-07 | ORQUESTADOR: secciones a pantalla completa, `HeroBackdrop` (fotos quietas sin recorte, por Safari), rotación con fotos precargadas, menú con nombre si no hay logo, áreas seguras del iPhone | `landing/components/hero.tsx`, `background-image.tsx`, `navigation/components/nav-bar.tsx`, `footer.tsx` | chrome-headless-shell, WebKit de macOS y iPhone (Juan Pablo) |

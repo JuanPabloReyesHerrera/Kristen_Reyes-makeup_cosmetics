@@ -24,7 +24,10 @@ export function BackGroundImage({
   interval = 4000,
   priority = false,
 }: BackGroundImageProps) {
-  const [slide, setSlide] = useState<{ current: number; previous: number | null }>({
+  const [slide, setSlide] = useState<{
+    current: number;
+    previous: number | null;
+  }>({
     current: 0,
     previous: null,
   });
@@ -34,15 +37,20 @@ export function BackGroundImage({
   const count = imageSrcs.length;
 
   useEffect(() => {
-    const next = Array.from({ length: count - 1 }, (_, i) => (current + i + 1) % count).find((i) =>
-      loaded.includes(i),
-    );
+    const next = Array.from(
+      { length: count - 1 },
+      (_, i) => (current + i + 1) % count,
+    ).find((i) => loaded.includes(i));
     if (next === undefined) return;
-    const timer = setTimeout(() => setSlide({ current: next, previous: current }), interval);
+    const timer = setTimeout(
+      () => setSlide({ current: next, previous: current }),
+      interval,
+    );
     return () => clearTimeout(timer);
   }, [count, current, interval, loaded]);
 
-  const add = (index: number) => (list: number[]) => (list.includes(index) ? list : [...list, index]);
+  const add = (index: number) => (list: number[]) =>
+    list.includes(index) ? list : [...list, index];
   // Las que ya terminaron más la siguiente.
   const mounted = imageSrcs.slice(0, loaded.length + failed.length + 1);
 
@@ -54,7 +62,9 @@ export function BackGroundImage({
           className={cn(
             "object-cover md:object-[center_10%]",
             index === current && "z-10",
-            index === current && previous !== null && "animate-in fade-in duration-700",
+            index === current &&
+              previous !== null &&
+              "animate-in fade-in duration-700",
             index !== current && index !== previous && "opacity-0",
           )}
           src={src}
@@ -62,7 +72,9 @@ export function BackGroundImage({
           // La foto es vertical (2:3) y cubre el alto: en el celular se pinta más ancha que la pantalla.
           sizes="max(100vw, 67vh)"
           fill
-          {...(priority && index === 0 ? { priority: true } : { loading: "eager", fetchPriority: "low" })}
+          {...(priority && index === 0
+            ? { priority: true }
+            : { loading: "eager", fetchPriority: "low" })}
           onLoad={() => setLoaded(add(index))}
           onError={() => setFailed(add(index))}
         />

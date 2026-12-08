@@ -28,7 +28,7 @@ kristen-makeupandcosmetics/
       supabase/                clientes, requireAdmin, subida a Storage
       ui/                      componentes shadcn + ImagePicker
       lib/                     cn(), moneda (money.ts, currency-context.tsx), image-src.ts
-      config/                  site.config.ts (marca por defecto, redes), data-provider.ts
+      config/                  site.config.ts (nombre por defecto, redes; sin imágenes), data-provider.ts
 ```
 
 Cada feature tiene `index.ts` (su API pública), `README.md` y, si es un chat, `CLAUDE.md` + `<NOMBRE>.md`.

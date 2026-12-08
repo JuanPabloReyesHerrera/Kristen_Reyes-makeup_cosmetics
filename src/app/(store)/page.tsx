@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AboutTeaser, Hero, SectionHeading } from "@/features/landing";
+import { AboutTeaser, Hero, HeroBackdrop, SectionHeading } from "@/features/landing";
 import {
   catalogRepository,
   CategoryTiles,
@@ -33,83 +33,90 @@ export default async function Home() {
     safe(getStoreSettings(), null),
     getStoreBrand(),
   ]);
+  const heroImages = settings?.heroImages ?? [];
   const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
 
   return (
-    <main className="flex w-full flex-1 flex-col">
-      {latest.items.length > 0 && (
-        <section
-          id={PRODUCTS_ANCHOR}
-          aria-label="Novedades"
-          className="mx-auto flex min-h-section w-full max-w-7xl scroll-mt-navbar flex-col justify-center px-4 py-14 md:px-8 md:py-20"
-        >
-          <SectionHeading
-            eyebrow="Lo último"
-            title="Novedades"
-            href="/productos/novedades"
-          />
-          <ProductGrid products={latest.items} aboveFold />
-          <div className="mt-12 flex justify-center">
-            <Button
-              asChild
-              size="lg"
-              className="w-full tracking-widest uppercase md:w-auto md:px-12"
-            >
-              <Link href="/productos/catalogo">Ver catálogo completo</Link>
-            </Button>
-          </div>
-        </section>
-      )}
-
-      <Hero
-        images={settings?.heroImages ?? []}
+    <main className="relative isolate flex w-full flex-1 flex-col">
+      <HeroBackdrop
+        images={heroImages}
         name={brand.name}
-        productsAnchor={PRODUCTS_ANCHOR}
         priority={latest.items.length === 0}
       />
 
-      {mainCategories.length > 0 && (
-        <section
-          aria-label="Categorías"
-          className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
-        >
-          <SectionHeading
-            eyebrow="Explora"
-            title="Categorías"
-            href="/productos"
-            linkLabel="Todas las categorías"
-          />
-          <CategoryTiles categories={mainCategories} />
-        </section>
-      )}
+      {/* Lo que va antes y después del hero tapa las fotos con bg-background. */}
+      <div className="bg-background">
+        {latest.items.length > 0 && (
+          <section
+            id={PRODUCTS_ANCHOR}
+            aria-label="Novedades"
+            className="mx-auto flex min-h-section w-full max-w-7xl scroll-mt-navbar flex-col justify-center px-4 py-14 md:px-8 md:py-20"
+          >
+            <SectionHeading
+              eyebrow="Lo último"
+              title="Novedades"
+              href="/productos/novedades"
+            />
+            <ProductGrid products={latest.items} aboveFold />
+            <div className="mt-12 flex justify-center">
+              <Button
+                asChild
+                size="lg"
+                className="w-full tracking-widest uppercase md:w-auto md:px-12"
+              >
+                <Link href="/productos/catalogo">Ver catálogo completo</Link>
+              </Button>
+            </div>
+          </section>
+        )}
+      </div>
 
-      {offers.items.length > 0 && (
-        <section
-          aria-label="Ofertas"
-          className="flex min-h-section flex-col justify-center border-y border-border bg-background"
-        >
-          <ProductCarousel
-            products={offers.items}
-            title="Ofertas"
-            subtitle="Precios rebajados por tiempo limitado"
-            viewAllHref="/productos/ofertas"
-            viewAllLabel="Ver todas las ofertas"
-          />
-        </section>
-      )}
+      <Hero productsAnchor={PRODUCTS_ANCHOR} hasBackdrop={heroImages.length > 0} />
 
-      {settings?.aboutText.trim() && (
-        <section
-          aria-label="Sobre mí"
-          className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
-        >
-          <AboutTeaser
-            text={settings.aboutText}
-            image={settings.aboutImage}
-            name={brand.name}
-          />
-        </section>
-      )}
+      <div className="flex-1 bg-background">
+        {mainCategories.length > 0 && (
+          <section
+            aria-label="Categorías"
+            className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
+          >
+            <SectionHeading
+              eyebrow="Explora"
+              title="Categorías"
+              href="/productos"
+              linkLabel="Todas las categorías"
+            />
+            <CategoryTiles categories={mainCategories} />
+          </section>
+        )}
+
+        {offers.items.length > 0 && (
+          <section
+            aria-label="Ofertas"
+            className="flex min-h-section flex-col justify-center border-y border-border bg-background"
+          >
+            <ProductCarousel
+              products={offers.items}
+              title="Ofertas"
+              subtitle="Precios rebajados por tiempo limitado"
+              viewAllHref="/productos/ofertas"
+              viewAllLabel="Ver todas las ofertas"
+            />
+          </section>
+        )}
+
+        {settings?.aboutText.trim() && (
+          <section
+            aria-label="Sobre mí"
+            className="mx-auto flex min-h-section w-full max-w-7xl flex-col justify-center px-4 py-14 md:px-8 md:py-20"
+          >
+            <AboutTeaser
+              text={settings.aboutText}
+              image={settings.aboutImage}
+              name={brand.name}
+            />
+          </section>
+        )}
+      </div>
     </main>
   );
 }

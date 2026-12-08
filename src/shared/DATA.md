@@ -13,7 +13,7 @@
 - `ui/*`: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch` (`size: "sm" | "default"`), `select` (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`, …), `badge` (`variant`: default, secondary, destructive, outline, ghost, link), `table` (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), `alert-dialog` (`AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`, …).
 - Variables de entorno (ver `.env.example` en la raíz): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_DATA_PROVIDER`, `ADMIN_EMAILS`, `DATABASE_URL`, `DATABASE_URL_DIRECT` (solo drizzle-kit), `ORDER_HASH_SALT` (opcional).
 - Scripts: `db:generate`, `db:migrate` (requiere autorización), `db:studio`. `db:push` existe pero **no se usa**. `drizzle.config.ts` carga `.env.local` con `process.loadEnvFile` y usa `DATABASE_URL_DIRECT` (o `DATABASE_URL` si falta).
-- `config/site.config.ts`: `siteConfig` (nombre, logos, url, redes).
+- `config/site.config.ts`: `siteConfig` (nombre, clases de los logos, url, redes; sin imágenes).
 
 ## 3. Independencia
 `shared/` no importa nada de `features/`.
@@ -80,3 +80,4 @@
 | 2026-12-06 | ORQUESTADOR (opción B): base alineada con `drizzle/migrations` (FK renombradas, índices, sin políticas, registro de migraciones); flujo `db:generate` → `db:migrate`, nunca `db:push`. `0006_pedidos_antispam` (`orders.client_hash`) | `db/schema.ts`, `drizzle/**` | diff de estructura contra PGlite: 0; `db:migrate` |
 | 2026-12-07 | ORQUESTADOR: marca editable (`store_settings.store_name/logo_light/logo_dark/favicon`), tipo `StoreBrand`, carpeta `brand` en Storage; `.light` en `globals.css`; `ImagePicker` deja sobrescribir la clase de la vista previa. Migración `0007_marca_tienda` **aplicada** (autorizado) | `db/schema.ts`, `domain/types.ts`, `supabase/storage*.ts`, `ui/image-picker.tsx`, `drizzle/migrations/0007_*` | `pnpm db:migrate`; 0 diferencias; chrome-headless-shell (simulado) |
 | 2026-12-07 | ORQUESTADOR: `ImagePicker` acepta `accept` y `validate` (muestra error o aviso bajo la foto) | `ui/image-picker.tsx` | chrome-headless-shell (reglas de logos) |
+| 2026-12-07 | ORQUESTADOR: sin imágenes por defecto (`StoreBrand` puede traer `""`), utilidad `min-h-section`, `SheetFooter` respeta el borde inferior del iPhone | `config/site.config.ts`, `domain/types.ts`, `ui/sheet.tsx`, `app/globals.css` | `pnpm check`, `next build` |

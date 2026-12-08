@@ -16,15 +16,16 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 | Chat | Carpeta (se abre desde aquí) | Doc | Estado |
 |---|---|---|---|
 | ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Pedidos, marca, portada y base alineada con Drizzle; también mantiene `orders/` y `settings/` · 2026-12-07 |
-| LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Portada nueva, footer, nosotros, contacto, logo y nombre desde el panel · 2026-12-07 |
+| LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Portada a pantalla completa con fotos quietas, footer, nosotros, contacto, marca desde el panel · 2026-12-07 |
 | CATALOG | `src/features/catalog/` | `CATALOG.md` | Producto, categorías, novedades, ofertas; `simulated` y `supabase` · 2026-12-07 |
 | CART | `src/features/cart/` | `CART.md` | Carrito → `/pedido` → pedido con número → WhatsApp · 2026-12-07 |
 | ADMIN | `src/features/admin/` | `ADMIN.md` | Resumen, pedidos, ventas, productos, categorías con foto, datos de la tienda (marca) · 2026-12-07 |
 | DATA | `src/shared/` | `DATA.md` | Drizzle fuente de verdad; producción en `0007`, 0 diferencias; RLS sin políticas · 2026-12-07 |
 
 ## Estado actual y siguiente paso
-**Dónde estamos (2026-12-07):** la tienda está publicada en Vercel (`https://kristen-reyes-makeup-cosmetics.vercel.app`) con datos reales, y Juan Pablo ya probó los pedidos en producción. El último código es `743a499` (Ventas y reglas de logos), commiteado en `main`; al cerrar, el repo local iba un commit por delante de `origin/main`, así que **faltaba subirlo y desplegarlo**. No lleva migración. Producción: migraciones `0000`–`0007`, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas.
-- **Pendiente de Juan Pablo** (lo hace él, no empezar): subir y desplegar `743a499`; revisar `/admin/sales` con datos reales; cambiar los datos de prueba en Datos de la tienda (nombre «Juanito», WhatsApp con indicativo 57 en vez de 591, logos en JPG).
+**Dónde estamos (2026-12-07, noche):** portada rehecha con Juan Pablo y probada por Juan Pablo en su iPhone («Funciona»). `eddedb6` trae la mayor parte; la corrección final de Safari y estos documentos van en el commit siguiente, que hace Juan Pablo. No lleva migración. La tienda está en Vercel (`https://kristen-reyes-makeup-cosmetics.vercel.app`). Producción: migraciones `0000`–`0007`, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas.
+- **Pendiente de Juan Pablo** (lo hace él, no empezar): commit, subir y desplegar; revisar `/admin/sales` con datos reales; cargar productos y categorías reales (hoy hay un producto y una categoría de prueba: «asdfa», «asdfasdf») y el texto de «Sobre mí»; comprobar que el WhatsApp tenga indicativo 591. Nombre, logos, ícono y fotos de portada ya están en la base.
+- **Propuesto a Juan Pablo, sin respuesta:** que Novedades y Ofertas quepan en una sola pantalla (menos productos o tarjetas más pequeñas); recortar el margen transparente del logo, que se ve pequeño en el menú (unos 60 px de ancho).
 - **Pendientes de producto** (preguntar antes de empezar): páginas legales, SEO (sitemap, `robots.txt`, imagen al compartir; confirmar el dominio real), selector de temas, si el título del hero («Kristen / Beauty & Model») debe ser editable.
 - **Costo de adquisición y ganancia** (Juan Pablo: «por ahora no hace falta»; solo explicado). Diseño propuesto: `products.cost_price` y `order_items.unit_cost` (copia del costo al vender), ambas `numeric(10,2)` que aceptan vacío, así que no afectan los datos actuales. Ganancia bruta = vendido − costo; descuento máximo = (precio − costo) / precio. El costo nunca debe llegar a la tienda pública. Por decidir: pedidos viejos sin costo (excluir o usar el actual), oferta por debajo del costo (avisar o impedir) y margen mínimo.
 - **Anotado para luego (2026-12-07):** cambiar `ADMIN_EMAILS` por un rol en Supabase (`app_metadata.role = "admin"`, se marca con SQL en `auth.users`; el usuario no puede editarlo). Opciones que se le dieron a Juan Pablo: A) seguir con `ADMIN_EMAILS`, B) rol en Supabase (recomendada), C) cualquier usuario con sesión (descartada por riesgo si se activan los registros). Cambio: `shared/supabase/admin-access.ts` + `require-admin.ts` + `proxy`. Marcar admins en producción requiere su autorización.
@@ -46,6 +47,19 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - **Base actualizada (2026-12-06, autorizado por Juan Pablo):** se aplicó `drizzle/manual/2026-12-06_panel-admin.sql` (solo añade: `products.marca`, `categories.parent_id`/`is_active` + FK + índice, `store_settings` con RLS, bucket `product-images`) en vez de `drizzle-kit push`, porque la base tiene 10 políticas RLS, triggers (`products_set_updated_at`, `orders_set_updated_at`, `orders_sync_sale_count`) y FKs con otros nombres que no están en `schema.ts` y push los habría borrado. Base vacía (0 filas).
 - **Probado contra la base real:** consultas del código (crear categorías y producto con marca y características, leer con relaciones, marcas, ajustes) en una transacción revertida; firma de subida al bucket con la secret key; `next build` + `next start` en modo `supabase`: portada y catálogo vacío OK, `/admin/*` → login, login rechaza un correo que no es admin y una contraseña incorrecta. **Falta:** que Juan Pablo inicie sesión y pruebe crear/editar con fotos (no tengo su contraseña).
 
+**Portada a pantalla completa y sin assets en el código (2026-12-07):**
+- **Orden (decisión de Juan Pablo):** Novedades → hero → Categorías → Ofertas → «Sobre mí». No mover el hero.
+- **Pantalla completa:** cada sección usa `min-h-section` (`globals.css`: `100lvh` menos el menú). Es un mínimo: si el contenido es más alto, crece. Se usa `lvh` y no `dvh` para que la barra del iPhone no cambie el alto de la página.
+- **Fotos del hero quietas:** `HeroBackdrop` va detrás de toda la portada (`sticky`, dentro de un `<main>` `relative isolate`); las demás secciones la tapan con `bg-background` y `Hero` es una ventana transparente. **Nunca meterla en algo que recorte** (`overflow-clip/hidden`, `clip-path`): Safari achica la capa a lo visible en ese momento y la foto sale cortada al deslizar. En Chrome no pasa.
+- **Rotación (`BackGroundImage`):** las fotos se descargan por adelantado, se quedan montadas y solo se pasa a una que ya cargó.
+- **Caché de imágenes:** `images.minimumCacheTTL` de 31 días en `next.config.ts` (cada foto subida tiene nombre único). En `pnpm dev` el navegador vuelve a consultar cada foto: la velocidad se prueba con `build` + `start`.
+- **LCP:** `ProductGrid` con `aboveFold` carga de inmediato las 4 primeras fotos. Efecto conocido: Chrome cuenta la foto del hero como LCP de la portada aunque Novedades la tape.
+- **iPhone:** `viewportFit: "cover"` en el layout de la tienda; layout, menú, pie y `SheetFooter` respetan `env(safe-area-inset-*)`.
+- **Sin assets por defecto:** `public/` ya no existe. Sin logo, el menú escribe el nombre; sin fotos de portada, fondo oscuro; sin foto de producto, «Sin imagen». El modo `simulated` sigue, sin fotos. `.env.example` trae `supabase`.
+- **«Agregar»** ya no se sale de la tarjeta en móvil (baja debajo de la cantidad).
+- **Probado:** `pnpm check`, `next build`, chrome-headless-shell con datos reales (solo lectura) y medición de capas en el WebKit de macOS: antes la foto se dibujaba a 79–780 px según el scroll; ahora siempre a 780. **Sin probar:** carrito con un producto sin foto; «Sobre mí» a pantalla completa.
+- **Cómo medir Safari sin abrirlo:** `.cache/tmp/webkit/probe.swift` (WKWebView en ventana transparente + `_caLayerTreeAsText`; no va a Git).
+
 **Ventas y reglas de logos (2026-12-07):**
 - **`/admin/sales` («Ventas»)**: periodos Hoy, 7 días, 30 días, Este mes (por defecto), Mes anterior y Todo (calculados en el navegador, con la hora de Kristen). Muestra vendido, pedidos, unidades, ticket promedio, por confirmar (pendientes), conteo por estado y los 10 productos con más ingresos. «Vendido» = confirmados, enviados y entregados, **por fecha del pedido** (no hay fecha de confirmación). Lógica pura `orders/core/sales-summary.ts` + `getSalesSummary(range)` (admin; lee los pedidos del periodo sin límite). Sin migración.
 - **Logos e ícono:** `settings/core/brand-image-rules.ts`. Logo: PNG o WebP, ≤ 1 MB, ≥ 240 px de ancho, de cuadrado a 6:1; si no tiene fondo transparente se acepta con aviso. Ícono: PNG o WebP, ≤ 512 KB, ≥ 64 px, cuadrado (±10 %). Se revisa en el navegador al elegir (`ImagePicker` tiene `accept` y `validate`); el servidor rechaza al guardar una imagen de marca **nueva** que no sea PNG/WebP de `product-images/brand/` (las ya guardadas, como los JPG de prueba, no bloquean). El menú limita el logo a 40 px de alto y 160 px de ancho. `.ico` no se admite (el bucket no lo permite).
@@ -53,7 +67,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 - **Costo de adquisición:** solo explicado a Juan Pablo (factible sin tocar datos: columnas nuevas que aceptan vacío); no construido.
 
 **Marca editable (2026-12-06):**
-- En «Datos de la tienda», sección **Marca**: nombre de la empresa, logo para modo claro, logo para modo oscuro e ícono de la pestaña. Se suben a `product-images/brand/`. Lo que quede vacío usa lo de siempre (`site.config.ts` y `public/`); sin logo oscuro se usa el claro.
+- En «Datos de la tienda», sección **Marca**: nombre de la empresa, logo para modo claro, logo para modo oscuro e ícono de la pestaña. Se suben a `product-images/brand/`. ~~Lo que quede vacío usa lo de siempre (`site.config.ts` y `public/`)~~ (desde el 2026-12-07 no hay imágenes por defecto); sin logo oscuro se usa el claro.
 - El nombre sale en el menú (texto alternativo del logo), el pie, la portada, «Nosotros», el panel, el título de la pestaña y `og:site_name`. El título de la portada («Kristen / Beauty & Model») sigue siendo texto fijo del hero.
 - `getStoreBrand()` / `getStoreSettings()` usan `cache` de React (una consulta por petición). `src/app/favicon.ico` pasó a `public/favicon.ico` (el de `app/` tapaba el que se suba). `.light` en `globals.css` fuerza el tema claro en una parte (vista previa del logo).
 - `eslint.config.mjs` ignora `.cache/**`: `pnpm check` fallaba por los scripts temporales.
@@ -120,7 +134,7 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 
 **Moneda, portada y categorías desde el producto (2026-12-06):**
 - **Moneda:** «Datos de la tienda» tiene moneda (BOB por defecto; también USD, COP, PEN, ARS, CLP, MXN, EUR). Los precios se formatean con `useFormatPrice()` de `@/shared/lib/currency-context` (`formatMoney` en `shared/lib/money.ts`); los layouts de la tienda y del panel ponen el `CurrencyProvider`. Se borraron las dos copias de `formatPrice` (es-CO).
-- **Fotos de portada:** también en «Datos de la tienda». Se suben a `product-images/hero/`, con orden (flechas) y hasta 8 fotos. Si no hay ninguna, la portada usa las 3 de `public/assets`.
+- **Fotos de portada:** también en «Datos de la tienda». Se suben a `product-images/hero/`, con orden (flechas) y hasta 8 fotos. ~~Si no hay ninguna, la portada usa las 3 de `public/assets`~~ → 2026-12-07: fondo oscuro.
 - **Subida compartida:** `shared/supabase/storage-actions.ts` + `upload-image.ts`.
 - **Categoría desde el producto:** el formulario de producto permite crear la categoría («+ Nueva categoría»), principal o dentro de otra, y la deja elegida.
 - **Probado** en chrome-headless-shell (simulado, segundo `next dev` con `NEXT_DIST_DIR=.cache/next-test` en el puerto 3101); sin errores de consola.
@@ -220,6 +234,8 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | 2026-12-06 | Juan Pablo | Contra pedidos falsos, la mejor opción sin servicios externos: campo trampa, tiempo mínimo de 2 s, máximo 5 pedidos por hora desde la misma conexión (hash de la IP con sal, `orders.client_hash`; nunca la IP) y 3 pendientes por teléfono en 24 h. Los pedidos pendientes no reservan stock (aceptado). |
 | 2026-12-06 | Juan Pablo | Pedidos sin cuenta: confirmación en `/pedido` (nombre, teléfono, dirección), número de pedido, queda *Pendiente* y Kristen lo confirma a mano. El stock se descuenta al confirmar. |
 | 2026-12-06 | ORQUESTADOR | Precios y nombres del pedido los pone el servidor desde la base. Un pedido «cuenta» (stock y vendidos) en confirmado, enviado y entregado (trigger `sync_sale_count`). Estilos: solo tokens del tema (`globals.css`), nunca colores fijos. |
+| 2026-12-07 | Juan Pablo | Portada: el hero va después de Novedades y cada sección ocupa al menos la pantalla completa. Fotos del hero quietas en el fondo. |
+| 2026-12-07 | Juan Pablo | Las imágenes (marca, portada, productos) salen solo de la base: sin assets por defecto en el código. Las pruebas se hacen con los datos reales. |
 | 2026-12-05 | ORQUESTADOR | `middleware` → `src/proxy.ts` (Next 16), solo para `/admin/:path*`. Rutas: `/admin` es el resumen (desde 2026-12-06); panel en `app/admin/(panel)/`; login en `/admin/login`. Portada y catálogo con `revalidate = 60` y `revalidatePath` al guardar en el panel. |
 
 ## Screaming architecture

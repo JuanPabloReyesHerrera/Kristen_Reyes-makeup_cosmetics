@@ -5,10 +5,10 @@
 ## Qué es
 Tienda online de la marca personal de **Kristen Reyes**, maquilladora y vendedora de productos de belleza. Tiene una landing, un catálogo y un carrito. El pedido se envía a Kristen por WhatsApp y ella coordina pago y entrega; la plataforma no cobra. Kristen administra sus productos desde un panel propio.
 
-## Estado por módulo (2026-12-07, commit `743a499`)
+## Estado por módulo (2026-12-07, después de `eddedb6`)
 | Módulo | Chat | Hecho | Falta |
 |---|---|---|---|
-| landing + navigation | LANDING | Portada compacta (Novedades, Categorías, Ofertas, «Sobre mí»), `/nosotros`, `/contacto`, menú con categorías de la base, footer, nombre y logos desde el panel | Textos reales, páginas legales |
+| landing + navigation | LANDING | Portada a pantalla completa (Novedades, hero con fotos quietas, Categorías, Ofertas, «Sobre mí»), `/nosotros`, `/contacto`, menú con categorías de la base, footer, nombre y logos desde el panel | Textos reales, páginas legales |
 | catalog | CATALOG | Catálogo con filtros, `/productos`, novedades, ofertas, `/categoria/[slug]`, `/producto/[slug]` con «Sobre este producto»; proveedores `simulated` y `supabase` | SEO (sitemap, `robots.txt`, imagen al compartir) |
 | cart | CART | Carrito persistente → `/pedido` (datos de entrega + resumen) → pedido *Pendiente* con número → WhatsApp | — (pedidos probados en producción por Juan Pablo) |
 | orders | (ORQUESTADOR) | `createOrder` (precios desde la base, anti-spam), `listOrders`, `updateOrderStatus`, `getSalesSummary`; stock al confirmar (trigger) | — |

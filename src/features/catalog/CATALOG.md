@@ -9,7 +9,7 @@
 
 ## 2. Contrato
 `index.ts` exporta:
-- `ProductCarousel({ products, title?, subtitle?, viewAllHref?, viewAllLabel? })`, `ProductGrid`, `ProductDetail`, `CategoryTiles`, `CategoriesOverview`, `SubcategoryLinks`.
+- `ProductCarousel({ products, title?, subtitle?, viewAllHref?, viewAllLabel? })`, `ProductGrid({ products, aboveFold? })` (`aboveFold`: las 4 primeras fotos cargan de inmediato), `ProductDetail`, `CategoryTiles`, `CategoriesOverview`, `SubcategoryLinks`.
 - `CatalogPage({ categories, title?, subtitle?, fixedCategoryId?, onSale?, children?, emptyText?, image? })` (cliente): filtros + cuadrícula + scroll infinito.
 - `useCatalog`: `filters` debe ser estable (`useMemo`).
 - `catalogRepository` (proveedor según `NEXT_PUBLIC_DATA_PROVIDER`) y `createSimulatedCatalogRepository`.
@@ -81,3 +81,4 @@ Presentacional, más un repositorio detrás de un contrato. Solo `providers/supa
 | 2026-12-05 | ORQUESTADOR (Tanda 2): proveedor `supabase` (`providers/supabase/`, Server Actions con `db`; solo productos activos de categorías visibles), filtro por principal incluye subcategorías (también en el simulado), selector con jerarquía; `providers/index.ts` elige por `NEXT_PUBLIC_DATA_PROVIDER`. La portada lee `catalogRepository` en vez de `MOCK_PRODUCTS` | `catalog/providers/**`, `catalog-filters.tsx`, `app/page.tsx`, `app/productos/catalogo/page.tsx` | `next build`, chrome-headless-shell (simulado) |
 | 2026-12-06 | ORQUESTADOR: páginas de producto, categoría, categorías, novedades y ofertas; precio con oferta (−%); moneda por contexto (borrado `formatPrice`) | `components/**`, `core/**`, `app/(store)/**` | chrome-headless-shell (simulado) + modo `supabase` solo lectura |
 | 2026-12-06 | ORQUESTADOR: «Sobre este producto» (`details`), `CategoryTiles`, cabecera con foto en `CatalogPage`, `ProductCarousel` con título y «Ver todo» (enlace), tarjetas con tokens del tema; `imageSrc` movido a `@/shared/lib` | `product-detail.tsx`, `categories/category-tiles.tsx`, `catalog-page.tsx`, `product-carousel.tsx`, `ui/product-card.tsx`, `core/image-src.ts` | chrome-headless-shell (simulado), `next build` |
+| 2026-12-07 | ORQUESTADOR: `aboveFold`/`eager` para las primeras fotos (LCP); datos de ejemplo sin fotos; tarjeta «Sin imagen» si no hay foto | `catalog-page/product-grid.tsx`, `ui/product-card.tsx`, `core/sample-products.ts` | chrome-headless-shell con `next build` |
