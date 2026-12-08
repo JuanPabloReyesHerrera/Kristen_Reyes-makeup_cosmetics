@@ -120,6 +120,9 @@ export function toOrder(row: OrderRow & { items: OrderItemRow[] }): Order {
     status: row.status,
     customerName: row.customerName,
     customerPhone: row.customerPhone,
+    shippingDepartment: row.shippingDepartment,
+    shippingCity: row.shippingCity,
+    shippingNeighborhood: row.shippingNeighborhood,
     shippingAddress: row.shippingAddress,
     notes: row.notes ?? null,
     total: parseFloat(row.total), // numeric → number

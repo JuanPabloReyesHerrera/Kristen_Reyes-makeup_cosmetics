@@ -6,7 +6,7 @@ import { MessageCircle } from "lucide-react";
 import type { Order } from "@/shared/domain/types";
 import { Button } from "@/shared/ui/button";
 import { useCurrency } from "@/shared/lib/currency-context";
-import { createOrder, validateOrderInput, type OrderFieldErrors } from "@/features/orders";
+import { citiesOf, createOrder, validateOrderInput, type OrderFieldErrors } from "@/features/orders";
 import { buildOrderMessage, orderLink } from "../../core/order-message";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { selectTotal, useCart } from "../../store/use-cart";
@@ -16,7 +16,15 @@ import { OrderConfirmation } from "./order-confirmation";
 import { OrderSummary } from "./order-summary";
 
 const FORM_ID = "checkout-form";
-const EMPTY: CheckoutValues = { customerName: "", customerPhone: "", shippingAddress: "", notes: "" };
+const EMPTY: CheckoutValues = {
+  customerName: "",
+  customerPhone: "",
+  shippingDepartment: "",
+  shippingCity: "",
+  shippingNeighborhood: "",
+  shippingAddress: "",
+  notes: "",
+};
 
 /**
  * Página de confirmación del pedido: datos de entrega + resumen. Al enviar se
@@ -65,7 +73,12 @@ export function CheckoutPage() {
   }
 
   const handleChange = (field: keyof CheckoutValues, value: string) => {
-    setValues((v) => ({ ...v, [field]: value }));
+    setValues((v) => {
+      const next = { ...v, [field]: value };
+      // Al cambiar de departamento, una ciudad sugerida del anterior ya no corresponde.
+      if (field === "shippingDepartment" && citiesOf(v.shippingDepartment).includes(v.shippingCity)) next.shippingCity = "";
+      return next;
+    });
     setErrors((e) => ({ ...e, [field]: undefined }));
   };
 

@@ -128,6 +128,9 @@ export async function createOrderAction(
   const contact = {
     customerName: input.customerName.trim(),
     customerPhone: phoneDigits(input.customerPhone),
+    shippingDepartment: input.shippingDepartment,
+    shippingCity: input.shippingCity.trim(),
+    shippingNeighborhood: input.shippingNeighborhood?.trim() ?? "",
     shippingAddress: input.shippingAddress.trim(),
     notes: input.notes?.trim() || null,
   };

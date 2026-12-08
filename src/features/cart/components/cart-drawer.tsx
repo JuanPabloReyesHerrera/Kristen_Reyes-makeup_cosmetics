@@ -17,6 +17,7 @@ import {
 import { useHydrated } from "../hooks/use-hydrated";
 import { selectTotal, useCart } from "../store/use-cart";
 import { CartLineItem } from "./cart-line-item";
+import { CartRecommendations } from "./cart-recommendations";
 import { useOrderPhone } from "./order-phone-provider";
 
 interface CartDrawerProps {
@@ -42,7 +43,7 @@ export function CartDrawer({ trigger }: CartDrawerProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent side="right" className="bg-background">
+      <SheetContent side="right" className="bg-background data-[side=right]:w-[88%]">
         <SheetHeader>
           <SheetTitle>Tu carrito</SheetTitle>
           <SheetDescription>
@@ -67,6 +68,7 @@ export function CartDrawer({ trigger }: CartDrawerProps) {
               ))}
             </ul>
           )}
+          <CartRecommendations />
         </div>
 
         <SheetFooter className="border-t border-border">

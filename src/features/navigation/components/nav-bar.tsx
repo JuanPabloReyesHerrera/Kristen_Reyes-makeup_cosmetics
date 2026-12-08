@@ -46,7 +46,8 @@ const Logo = ({ src, name, className }: { src: string; name: string; className: 
 export function Navbar({ categories = [], brand }: NavbarProps) {
   const links = buildNavLinks(categories);
   return (
-    <nav className="fixed top-0 left-0 flex h-navbar w-full items-center justify-between pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] bg-background z-1000">
+    // z-40: por debajo de los paneles y diálogos (z-50), para no taparles el título ni la ✕.
+    <nav className="fixed top-0 left-0 flex h-navbar w-full items-center justify-between pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] bg-background z-40">
       {/* Brand */}
       <Button variant={"ghost"} className="rounded-3xl">
         <Link
@@ -61,10 +62,11 @@ export function Navbar({ categories = [], brand }: NavbarProps) {
       {/* Desktop: visible md+ */}
       <DesktopNavbar links={links} />
 
-      {/* Mobile: visible below md */}
-      <MobileNavbar links={links} />
-      {/* CTA */}
-      <BuyBotton />
+      {/* Carrito (siempre visible) y menú móvil (solo por debajo de md) */}
+      <div className="flex shrink-0 items-center gap-2">
+        <BuyBotton />
+        <MobileNavbar links={links} name={brand.name} />
+      </div>
     </nav>
   );
 }

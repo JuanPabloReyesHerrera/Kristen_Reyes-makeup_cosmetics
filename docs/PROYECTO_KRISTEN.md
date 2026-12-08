@@ -13,8 +13,9 @@ Tienda online de la marca personal de **Kristen Reyes**, maquilladora y vendedor
 | cart | CART | Carrito persistente → `/pedido` (datos de entrega + resumen) → pedido *Pendiente* con número → WhatsApp | — (pedidos probados en producción por Juan Pablo) |
 | orders | (ORQUESTADOR) | `createOrder` (precios desde la base, anti-spam), `listOrders`, `updateOrderStatus`, `getSalesSummary`; stock al confirmar (trigger) | — |
 | admin | ADMIN | Login, resumen, pedidos, ventas por periodo, productos, categorías con foto, datos de la tienda (marca, WhatsApp, moneda, portada, «Sobre mí») | Probar Ventas contra la base real; costo y ganancia (si se pide) |
+| recommendations | (ORQUESTADOR) | «Productos que te pueden interesar» del carrito: `getRecommendations` (comprados juntos, categoría, más vendidos) | — |
 | settings | (ORQUESTADOR) | `store_settings`: marca, WhatsApp, moneda, portada, «Sobre mí»; `getStoreSettings`/`getStoreBrand`; reglas para logos e ícono | — |
-| shared | DATA | Drizzle como fuente de verdad: producción en `0007` con 0 diferencias; RLS activado sin políticas; tokens de tema | Selector de temas (si se pide) |
+| shared | DATA | Drizzle como fuente de verdad: producción en `0008` con 0 diferencias; RLS activado sin políticas; tokens de tema | Selector de temas (si se pide) |
 
 **Siguiente:** publicar `743a499` (Ventas y reglas de logos) y revisar Ventas con datos reales; poner nombre, WhatsApp y logos definitivos. Pendientes de producto: costo y ganancia, páginas legales, SEO, selector de temas.
 

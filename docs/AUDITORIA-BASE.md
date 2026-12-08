@@ -58,7 +58,7 @@ Después se aplicó y se verificó, y se leyó con Drizzle desde el esquema de l
 7. Detalles menores:
    - `categories` no tiene `updated_at`;
    - las fotos quitadas no se borran de Storage (decidido así);
-   - `orders.shipping_address` es texto libre.
+   - `orders.shipping_address` es texto libre (2026-12-07: departamento, ciudad y barrio van aparte, migración `0008`).
 
 ## ¿Programarla de otra forma? Opciones
 | Opción | Qué es | A favor | En contra |

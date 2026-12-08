@@ -152,6 +152,11 @@ export const orders = pgTable(
     clientHash: text("client_hash"),
     status: orderStatusEnum("status").notNull().default("pending"),
     total: numeric("total", { precision: 10, scale: 2 }).notNull(),
+    // Entrega en Bolivia. Default '' para los pedidos anteriores (solo tenían la dirección)
+    shippingDepartment: text("shipping_department").notNull().default(""),
+    shippingCity: text("shipping_city").notNull().default(""),
+    // Barrio o zona (opcional)
+    shippingNeighborhood: text("shipping_neighborhood").notNull().default(""),
     shippingAddress: text("shipping_address").notNull(),
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true })

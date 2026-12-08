@@ -15,15 +15,22 @@ Esta sesión (abierta en la raíz) es el chat **ORQUESTADOR**. Se abre con `clau
 
 | Chat | Carpeta (se abre desde aquí) | Doc | Estado |
 |---|---|---|---|
-| ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Pedidos, marca, portada y base alineada con Drizzle; también mantiene `orders/` y `settings/` · 2026-12-07 |
+| ORQUESTADOR | `./` | `CLAUDE.md`, `docs/` | Pedidos, marca, portada y base alineada con Drizzle; también mantiene `orders/`, `recommendations/` y `settings/` · 2026-12-07 |
 | LANDING | `src/features/landing/` (+ `src/features/navigation/`) | `LANDING.md` | Portada a pantalla completa con fotos quietas, footer, nosotros, contacto, marca desde el panel · 2026-12-07 |
 | CATALOG | `src/features/catalog/` | `CATALOG.md` | Producto, categorías, novedades, ofertas; `simulated` y `supabase` · 2026-12-07 |
 | CART | `src/features/cart/` | `CART.md` | Carrito → `/pedido` → pedido con número → WhatsApp · 2026-12-07 |
 | ADMIN | `src/features/admin/` | `ADMIN.md` | Resumen, pedidos, ventas, productos, categorías con foto, datos de la tienda (marca) · 2026-12-07 |
-| DATA | `src/shared/` | `DATA.md` | Drizzle fuente de verdad; producción en `0007`, 0 diferencias; RLS sin políticas · 2026-12-07 |
+| DATA | `src/shared/` | `DATA.md` | Drizzle fuente de verdad; producción en `0008`, 0 diferencias; RLS sin políticas · 2026-12-07 |
 
 ## Estado actual y siguiente paso
-**Dónde estamos (2026-12-07, noche):** portada rehecha con Juan Pablo y probada por Juan Pablo en su iPhone («Funciona»). `eddedb6` trae la mayor parte; la corrección final de Safari y estos documentos van en el commit siguiente, que hace Juan Pablo. No lleva migración. La tienda está en Vercel (`https://kristen-reyes-makeup-cosmetics.vercel.app`). Producción: migraciones `0000`–`0007`, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas.
+**Dónde estamos (2026-12-07, noche):** portada rehecha con Juan Pablo y probada por Juan Pablo en su iPhone («Funciona»). `eddedb6` trae la mayor parte; la corrección final de Safari y estos documentos van en el commit siguiente, que hace Juan Pablo. No lleva migración. La tienda está en Vercel (`https://kristen-reyes-makeup-cosmetics.vercel.app`). Producción: migraciones `0000`–`0008`, 0 diferencias con `drizzle/migrations`, RLS activado en las 7 tablas sin políticas.
+- **Carrito en móvil y entrega en Bolivia (2026-12-07, sin commit):**
+  - **Migración `0008_entrega_bolivia` aplicada** (autorizado por Juan Pablo): 3 columnas de texto en `orders`, default `''`. Después: 9 migraciones y 0 diferencias.
+  - **Carrito:** el botón se ve siempre, junto al menú ☰ (antes `hidden md:flex`). El menú pasó de `z-1000` a `z-40`, porque tapaba el título y la ✕ de los paneles (`z-50`).
+  - **Entrega:** departamento (lista de 9, obligatorio), ciudad (obligatoria, sugerida según el departamento, admite otra) y barrio o zona (opcional). Sale en WhatsApp, la confirmación y el panel (`shippingLines`).
+  - **Probado** en chrome-headless-shell (simulado, 390 y 320 px), migración en PGlite, `tsc` + `eslint` y `next build`. **Sin probar:** iPhone real y pedido contra la base real.
+- **«Productos que te pueden interesar» en el carrito (2026-12-07, sin commit):** feature nueva `src/features/recommendations/` (lógica y pesos en su `README.md`). Ordena por comprados juntos, categoría que complementa, más vendidos, marca y oferta; nunca agotados ni lo que ya está en el carrito. Sin migración. Probado: función pura, consultas en PGlite, chrome-headless-shell (simulado, y base real en solo lectura) y `next build`.
+- **⚠️ El WhatsApp de pedidos está vacío en producción** (visto el 2026-12-07; `store_settings` guardado a las 19:37): el carrito no deja pedir hasta que se ponga en `/admin/settings`.
 - **Pendiente de Juan Pablo** (lo hace él, no empezar): commit, subir y desplegar; revisar `/admin/sales` con datos reales; cargar productos y categorías reales (hoy hay un producto y una categoría de prueba: «asdfa», «asdfasdf») y el texto de «Sobre mí»; comprobar que el WhatsApp tenga indicativo 591. Nombre, logos, ícono y fotos de portada ya están en la base.
 - **Propuesto a Juan Pablo, sin respuesta:** que Novedades y Ofertas quepan en una sola pantalla (menos productos o tarjetas más pequeñas); recortar el margen transparente del logo, que se ve pequeño en el menú (unos 60 px de ancho).
 - **Pendientes de producto** (preguntar antes de empezar): páginas legales, SEO (sitemap, `robots.txt`, imagen al compartir; confirmar el dominio real), selector de temas, si el título del hero («Kristen / Beauty & Model») debe ser editable.
@@ -247,6 +254,7 @@ export TMPDIR="$R/.cache/tmp" npm_config_store_dir="$R/.cache/pnpm-store" npm_co
 | cart | `src/features/cart/` | Carrito y pedido por WhatsApp | `features/store/components/ui/buy-botton` |
 | admin | `src/features/admin/` | Panel de Kristen | (igual) |
 | orders | `src/features/orders/` | Pedidos: crear (tienda), gestionar y resumir ventas (panel) | — |
+| recommendations | `src/features/recommendations/` | Qué productos sugerir según el carrito | — |
 | settings | `src/features/settings/` | Datos de la tienda y marca que edita Kristen | — |
 | shared | `src/shared/` | Base técnica: base de datos, tipos de dominio, UI, config | `db/`, `lib/`, `components/ui/`, `features/store/core/types.ts` |
 

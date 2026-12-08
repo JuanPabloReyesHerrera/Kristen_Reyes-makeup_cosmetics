@@ -9,7 +9,7 @@ export function CartButtonView({ count, ...props }: CartButtonViewProps) {
   return (
     <Button
       variant="outline"
-      className="relative hidden md:flex size-10 [&_svg]:size-6!"
+      className="relative size-10 [&_svg]:size-6!"
       aria-label={count > 0 ? `Abrir carrito (${count})` : "Abrir carrito"}
       {...props}
     >

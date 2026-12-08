@@ -1,10 +1,13 @@
 import type { CreateOrderInput } from "@/shared/domain/types";
+import { BOLIVIA_DEPARTMENTS } from "./bolivia";
 
 export const ORDER_LIMITS = {
   maxLines: 50,
   maxQuantity: 99,
   name: 80,
   address: 300,
+  city: 80,
+  neighborhood: 80,
   notes: 500,
 } as const;
 
@@ -12,7 +15,17 @@ export const ORDER_LIMITS = {
 export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
 
 export type OrderFieldErrors = Partial<
-  Record<"customerName" | "customerPhone" | "shippingAddress" | "notes" | "items", string>
+  Record<
+    | "customerName"
+    | "customerPhone"
+    | "shippingDepartment"
+    | "shippingCity"
+    | "shippingNeighborhood"
+    | "shippingAddress"
+    | "notes"
+    | "items",
+    string
+  >
 >;
 
 /** Reglas del pedido (cliente y servidor). Devuelve los errores por campo; {} = válido. */
@@ -20,12 +33,21 @@ export function validateOrderInput(input: CreateOrderInput): OrderFieldErrors {
   const errors: OrderFieldErrors = {};
   const name = input.customerName.trim();
   const phone = phoneDigits(input.customerPhone);
+  const city = input.shippingCity.trim();
   const address = input.shippingAddress.trim();
 
   if (name.length < 2) errors.customerName = "Escribe tu nombre";
   else if (name.length > ORDER_LIMITS.name) errors.customerName = "El nombre es demasiado largo";
 
   if (phone.length < 7 || phone.length > 15) errors.customerPhone = "Escribe un teléfono válido (solo números)";
+
+  if (!BOLIVIA_DEPARTMENTS.includes(input.shippingDepartment)) errors.shippingDepartment = "Elige el departamento";
+
+  if (city.length < 2) errors.shippingCity = "Escribe la ciudad";
+  else if (city.length > ORDER_LIMITS.city) errors.shippingCity = "El nombre de la ciudad es demasiado largo";
+
+  if ((input.shippingNeighborhood ?? "").trim().length > ORDER_LIMITS.neighborhood)
+    errors.shippingNeighborhood = "El barrio o zona es demasiado largo";
 
   if (address.length < 5) errors.shippingAddress = "Escribe la dirección de entrega";
   else if (address.length > ORDER_LIMITS.address) errors.shippingAddress = "La dirección es demasiado larga";

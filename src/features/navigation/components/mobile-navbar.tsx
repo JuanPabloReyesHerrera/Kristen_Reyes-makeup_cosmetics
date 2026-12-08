@@ -9,7 +9,6 @@ import { Button } from "@/shared/ui/button";
 import {
   Sheet,
   SheetContent,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -19,9 +18,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/ui/collapsible";
-import { navConfig, type NavLink } from "../core/types";
+import type { NavLink } from "../core/types";
 import { siteConfig } from "@/shared/config/site.config";
-import { BuyBotton } from "@/features/cart";
 
 // ─── Mobile link item ─────────────────────────────────────────────────────────
 
@@ -101,9 +99,8 @@ function MobileNavItem({
 
 // ─── Mobile Navbar ────────────────────────────────────────────────────────────
 
-export function MobileNavbar({ links }: { links: NavLink[] }) {
+export function MobileNavbar({ links, name }: { links: NavLink[]; name: string }) {
   const [open, setOpen] = useState(false);
-  const { brand } = navConfig;
 
   return (
     // visible on mobile, hidden on md+
@@ -127,7 +124,7 @@ export function MobileNavbar({ links }: { links: NavLink[] }) {
                 onClick={() => setOpen(false)}
                 className="font-bold text-lg tracking-tight"
               >
-                {brand.name}
+                {name}
               </Link>
             </SheetTitle>
           </SheetHeader>
@@ -142,10 +139,6 @@ export function MobileNavbar({ links }: { links: NavLink[] }) {
               />
             ))}
           </nav>
-
-          <SheetFooter>
-            <BuyBotton />
-          </SheetFooter>
         </SheetContent>
       </Sheet>
     </div>

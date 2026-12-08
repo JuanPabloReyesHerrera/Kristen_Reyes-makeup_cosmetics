@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CircleCheck, MessageCircle } from "lucide-react";
 import type { Order } from "@/shared/domain/types";
 import { Button } from "@/shared/ui/button";
+import { shippingLines } from "@/features/orders";
 import { OrderSummary } from "./order-summary";
 
 interface OrderConfirmationProps {
@@ -40,7 +41,7 @@ export function OrderConfirmation({ order, whatsappLink, popupBlocked }: OrderCo
           <dl className="space-y-1 border-t border-border pt-4 text-sm">
             <div className="flex gap-2">
               <dt className="text-muted-foreground">Entrega:</dt>
-              <dd>{order.shippingAddress}</dd>
+              <dd className="whitespace-pre-line">{shippingLines(order).join("\n")}</dd>
             </div>
             {order.notes && (
               <div className="flex gap-2">

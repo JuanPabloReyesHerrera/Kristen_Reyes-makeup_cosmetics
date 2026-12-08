@@ -2,7 +2,7 @@
 
 ## 1. Resumen para el proyecto
 - Base técnica común: base de datos, tipos de dominio, clientes Supabase, componentes shadcn y config de la marca.
-- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0007` y 0 diferencias con `drizzle/migrations`. 7 tablas (incluida `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
+- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0008` y 0 diferencias con `drizzle/migrations`. 7 tablas (incluida `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05, Tanda 1 cerrada por DATA):** esquema Drizzle con 6 tablas (`categories`, `products` con columna nueva `marca`, `product_characteristics`, `customers`, `orders`, `order_items`), enum `order_status`, relaciones. `db` (pooler) y `adminDb` (directo, salta RLS) en `db/client.ts`. `db/mappers.ts` activo y alineado con `domain/types.ts`. UI shadcn: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch`, `select`, `badge`, `table`, `alert-dialog`. Scripts `db:*` y `.env.example` en la raíz. Clientes Supabase de navegador, servidor y middleware (el middleware no está conectado: no existe `src/proxy.ts`).
 - **Cambió:** venía de `db/`, `lib/`, `components/ui/` y `features/store/core/`.
 - **Deben saber los demás:** importen tipos de `@/shared/domain/types` y UI de `@/shared/ui/*`. Solo `db/`, `supabase/` y los `providers/supabase/` de cada feature conocen Drizzle/Supabase.
@@ -24,7 +24,7 @@
 - ~~P2: `NEXT_PUBLIC_ORDER_WHATSAPP`~~ → el número está en `store_settings` (2026-12-06).
 
 ## 5. Estado y pendientes
-- Sin migraciones pendientes: producción en `0007`.
+- Sin migraciones pendientes: producción en `0008`.
 - Anotado para luego (sin construir): `products.cost_price` y `order_items.unit_cost` (aceptan vacío) para ganancia y descuento máximo; rol de admin en Supabase.
 
 ## 6. Instrucciones del orquestador (pendientes)
@@ -81,3 +81,4 @@
 | 2026-12-07 | ORQUESTADOR: marca editable (`store_settings.store_name/logo_light/logo_dark/favicon`), tipo `StoreBrand`, carpeta `brand` en Storage; `.light` en `globals.css`; `ImagePicker` deja sobrescribir la clase de la vista previa. Migración `0007_marca_tienda` **aplicada** (autorizado) | `db/schema.ts`, `domain/types.ts`, `supabase/storage*.ts`, `ui/image-picker.tsx`, `drizzle/migrations/0007_*` | `pnpm db:migrate`; 0 diferencias; chrome-headless-shell (simulado) |
 | 2026-12-07 | ORQUESTADOR: `ImagePicker` acepta `accept` y `validate` (muestra error o aviso bajo la foto) | `ui/image-picker.tsx` | chrome-headless-shell (reglas de logos) |
 | 2026-12-07 | ORQUESTADOR: sin imágenes por defecto (`StoreBrand` puede traer `""`), utilidad `min-h-section`, `SheetFooter` respeta el borde inferior del iPhone | `config/site.config.ts`, `domain/types.ts`, `ui/sheet.tsx`, `app/globals.css` | `pnpm check`, `next build` |
+| 2026-12-07 | ORQUESTADOR: `orders.shipping_department/shipping_city/shipping_neighborhood` (migración `0008_entrega_bolivia`, **aplicada**, autorizado); `NativeSelect` | `db/schema.ts`, `db/mappers.ts`, `domain/types.ts`, `ui/native-select.tsx`, `drizzle/migrations/0008_*` | PGlite (pedido anterior, inserción sin y con los campos); `pnpm db:migrate`, 0 diferencias |

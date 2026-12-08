@@ -1,5 +1,6 @@
 import type { CurrencyCode, Order } from "@/shared/domain/types";
 import { formatMoney } from "@/shared/lib/money";
+import { shippingLines } from "@/features/orders";
 
 /**
  * Texto del pedido para WhatsApp (función pura). Usa el pedido ya registrado:
@@ -18,7 +19,7 @@ export function buildOrderMessage(order: Order, currency?: CurrencyCode): string
     ...lines,
     "",
     `Total: ${formatPrice(order.total)}`,
-    `Entrega: ${order.shippingAddress}`,
+    `Entrega: ${shippingLines(order).join("\n")}`,
   ];
   if (order.notes) parts.push(`Nota: ${order.notes}`);
   return parts.join("\n");

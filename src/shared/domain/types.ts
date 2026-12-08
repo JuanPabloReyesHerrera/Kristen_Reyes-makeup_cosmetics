@@ -70,14 +70,17 @@ export interface OrderItem {
   unitPrice: number; // convertido desde numeric string
 }
 
-/** Pedido sin cuenta: la clienta deja nombre, teléfono y dirección. */
+/** Pedido sin cuenta: la clienta deja nombre, teléfono y datos de entrega en Bolivia. */
 export interface Order {
   id: string;
   number: number; // #1001, #1002… (lo que ve la clienta y busca Kristen)
   status: OrderStatus;
   customerName: string;
   customerPhone: string;
-  shippingAddress: string;
+  shippingDepartment: string; // departamento de Bolivia; "" en pedidos anteriores a este campo
+  shippingCity: string; // "" en pedidos anteriores a este campo
+  shippingNeighborhood: string; // barrio o zona (opcional); "" = sin dato
+  shippingAddress: string; // calle, número y referencia
   notes: string | null;
   total: number; // convertido desde numeric string
   items: OrderItem[];
@@ -128,6 +131,9 @@ export interface Cart {
 export interface CreateOrderInput {
   customerName: string;
   customerPhone: string;
+  shippingDepartment: string;
+  shippingCity: string;
+  shippingNeighborhood?: string;
   shippingAddress: string;
   notes?: string;
   items: { productId: string; quantity: number }[];

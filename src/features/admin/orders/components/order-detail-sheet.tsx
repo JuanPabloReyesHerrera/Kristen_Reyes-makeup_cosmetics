@@ -6,7 +6,7 @@ import type { Order, OrderStatus } from "@/shared/domain/types";
 import { Button } from "@/shared/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
 import { useFormatPrice } from "@/shared/lib/currency-context";
-import { NEXT_STATUSES } from "@/features/orders";
+import { NEXT_STATUSES, shippingLines } from "@/features/orders";
 import { customerWhatsappLink } from "../core/customer-whatsapp";
 import { OrderStatusBadge } from "./order-status-badge";
 
@@ -78,7 +78,7 @@ export function OrderDetailSheet({ order, storeWhatsapp, onOpenChange, onChangeS
                 <h3 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Clienta</h3>
                 <p className="font-medium">{order.customerName}</p>
                 <p className="tabular-nums">{order.customerPhone}</p>
-                <p className="whitespace-pre-line">{order.shippingAddress}</p>
+                <p className="whitespace-pre-line">{shippingLines(order).join("\n")}</p>
                 {order.notes && <p className="whitespace-pre-line text-muted-foreground">Nota: {order.notes}</p>}
                 <Button asChild variant="outline" size="sm" className="mt-2">
                   <a

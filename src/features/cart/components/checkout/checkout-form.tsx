@@ -5,9 +5,10 @@ import type { CreateOrderInput } from "@/shared/domain/types";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import type { OrderFieldErrors } from "@/features/orders";
+import { NativeSelect } from "@/shared/ui/native-select";
+import { BOLIVIA_DEPARTMENTS, citiesOf, type OrderFieldErrors } from "@/features/orders";
 
-export type CheckoutValues = Omit<CreateOrderInput, "items" | "notes"> & { notes: string };
+export type CheckoutValues = Required<Omit<CreateOrderInput, "items">>;
 
 interface CheckoutFormProps {
   id: string;
@@ -51,6 +52,8 @@ export function CheckoutForm({
       </p>
     );
 
+  const cities = citiesOf(values.shippingDepartment);
+
   return (
     <form id={id} onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Trampa para bots: fuera de la vista, sin tabulación ni autocompletado. */}
@@ -80,6 +83,53 @@ export function CheckoutForm({
         <Input {...field("customerPhone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="Ej: 71234567" />
         {error("customerPhone")}
       </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="checkout-shippingDepartment" className="mb-1.5 block">
+            Departamento
+          </Label>
+          <NativeSelect {...field("shippingDepartment")} autoComplete="address-level1">
+            <option value="" disabled>
+              Elige uno
+            </option>
+            {BOLIVIA_DEPARTMENTS.map((department) => (
+              <option key={department} value={department}>
+                {department}
+              </option>
+            ))}
+          </NativeSelect>
+          {error("shippingDepartment")}
+        </div>
+        <div>
+          <Label htmlFor="checkout-shippingCity" className="mb-1.5 block">
+            Ciudad
+          </Label>
+          {/* Sugiere las ciudades del departamento, pero se puede escribir cualquier otra. */}
+          <Input
+            {...field("shippingCity")}
+            list="checkout-city-options"
+            autoComplete="address-level2"
+            placeholder={cities.length ? `Ej: ${cities[0]}` : "Tu ciudad o población"}
+          />
+          <datalist id="checkout-city-options">
+            {cities.map((city) => (
+              <option key={city} value={city} />
+            ))}
+          </datalist>
+          {error("shippingCity")}
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="checkout-shippingNeighborhood" className="mb-1.5 block">
+          Barrio o zona (opcional)
+        </Label>
+        <Input
+          {...field("shippingNeighborhood")}
+          autoComplete="address-level3"
+          placeholder="Ej: Equipetrol, Sopocachi, Cala Cala"
+        />
+        {error("shippingNeighborhood")}
+      </div>
       <div>
         <Label htmlFor="checkout-shippingAddress" className="mb-1.5 block">
           Dirección de entrega
@@ -88,7 +138,7 @@ export function CheckoutForm({
           {...field("shippingAddress")}
           rows={3}
           autoComplete="street-address"
-          placeholder="Calle, número, zona y ciudad. Alguna referencia ayuda."
+          placeholder="Calle o avenida, número y alguna referencia."
         />
         {error("shippingAddress")}
       </div>
