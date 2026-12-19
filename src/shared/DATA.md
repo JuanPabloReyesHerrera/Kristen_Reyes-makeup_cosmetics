@@ -26,7 +26,7 @@
 
 ## 5. Estado y pendientes
 - **Migración `0010_politicas_y_portada` aplicada** el 2026-12-15 (autorizado). Producción en `0010`, 0 diferencias.
-- **Pendiente:** `max_pipeline: 0` en `db/client.ts` (con el pooler de Supabase en modo transacción, el pipelining de postgres.js deja conexiones colgadas; ver el `CLAUDE.md` de la raíz).
+- **Hecho (2026-12-19, ORQUESTADOR a pedido de Juan Pablo):** `max_pipeline: 0` en `db/client.ts` (los tipos de postgres.js no declaran la opción: va en un objeto aparte). Falta probar `next build` contra la base real.
 - Anotado para luego (sin construir): `products.cost_price` y `order_items.unit_cost` (aceptan vacío) para ganancia y descuento máximo; rol de admin en Supabase.
 
 ## 6. Instrucciones del orquestador (pendientes)
@@ -86,3 +86,4 @@
 | 2026-12-07 | ORQUESTADOR: `orders.shipping_department/shipping_city/shipping_neighborhood` (migración `0008_entrega_bolivia`, **aplicada**, autorizado); `NativeSelect` | `db/schema.ts`, `db/mappers.ts`, `domain/types.ts`, `ui/native-select.tsx`, `drizzle/migrations/0008_*` | PGlite (pedido anterior, inserción sin y con los campos); `pnpm db:migrate`, 0 diferencias |
 | 2026-12-08 | ORQUESTADOR: `store_settings.social_links` (migración `0009_redes_sociales`, **aplicada**, autorizado), tipos `SocialLink` y `SocialPlatform`; redes fuera de `site.config.ts` | `db/schema.ts`, `domain/types.ts`, `lib/social.ts`, `ui/social-icon.tsx`, `config/site.config.ts` | PGlite, 24 casos de enlaces, chrome-headless-shell (simulado) |
 | 2026-12-09 | ORQUESTADOR: tabla `store_policies` y `store_settings.hero_eyebrow/hero_title/hero_subtitle/hero_text` (migración `0010_politicas_y_portada`, **aplicada el 2026-12-15**, autorizado); tipo `StorePolicies`; `CreateOrderInput.acceptsPolicies`; carpeta `payments` en Storage | `db/schema.ts`, `domain/types.ts`, `supabase/storage*.ts` | PGlite, base real en transacción revertida (0 diferencias) |
+| 2026-12-19 | ORQUESTADOR: `max_pipeline: 0` en `db/client.ts`; `siteUrl` en `config/site.config.ts` (`NEXT_PUBLIC_SITE_URL` → dominio de producción de Vercel → localhost) | `db/client.ts`, `config/site.config.ts` | `pnpm check`, `next build` simulado; sin probar contra la base real |

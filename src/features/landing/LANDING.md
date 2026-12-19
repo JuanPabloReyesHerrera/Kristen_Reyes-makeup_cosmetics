@@ -30,7 +30,7 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 - [x] Limpia el error y los avisos de lint de `navigation/`.
 - [x] `pnpm check` sin errores en tus carpetas. Escribe el Informe.
 ### Siguiente (no empezar aún)
-- [ ] Footer en `navigation/` (presentacional, con props desde `siteConfig`). Espera la aprobación del diseño por Juan Pablo.
+- [x] Footer en `navigation/` (hecho; ver `navigation/components/footer.tsx`) (presentacional, con props desde `siteConfig`). Espera la aprobación del diseño por Juan Pablo.
 
 ## 7. Informe para el orquestador
 ### Tanda 1 — 2026-12-05 (subagente LANDING)

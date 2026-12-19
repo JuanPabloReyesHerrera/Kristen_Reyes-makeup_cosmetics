@@ -5,8 +5,14 @@ import * as schema from "./schema";
 // ── Cliente estándar (para queries normales) ──────────────────
 // Usa la "Transaction pooler" URL de Supabase (puerto 6543)
 // prepare: false es obligatorio con el connection pooler de Supabase
+// max_pipeline: 0 también: sin él, postgres.js manda varias consultas seguidas por la misma
+// conexión cuando hay más consultas que conexiones, y el pooler en modo transacción la deja
+// colgada («active / ClientRead») hasta el statement_timeout. Rompía `next build` (2026-12-15).
+// La opción existe en postgres.js 3.4 (src/index.js) pero sus tipos no la declaran: va aparte.
+const noPipelining = { max_pipeline: 0 };
 const client = postgres(process.env.DATABASE_URL!, {
   prepare: false,
+  ...noPipelining,
 });
 
 export const db = drizzle(client, { schema });
