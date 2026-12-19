@@ -9,7 +9,7 @@ kristen-makeupandcosmetics/
   .claude/settings.local.json  permisos mínimos (no va a Git)
   .vscode/tasks.json           abre los chats y el servidor
   drizzle.config.ts            esquema en src/shared/db/schema.ts, migraciones en drizzle/migrations
-  drizzle/migrations/          fuente de verdad de la base (0000–0008); drizzle/manual/ es solo historial
+  drizzle/migrations/          fuente de verdad de la base (0000–0010); drizzle/manual/ es solo historial
   src/
     proxy.ts                   protege /admin/* (Next 16)
     app/                       rutas finas: (store)/ (tienda: portada, productos, categoria, producto, pedido, nosotros, contacto)

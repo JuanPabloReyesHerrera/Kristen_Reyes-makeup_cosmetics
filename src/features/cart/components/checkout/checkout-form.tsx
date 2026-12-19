@@ -8,7 +8,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { NativeSelect } from "@/shared/ui/native-select";
 import { BOLIVIA_DEPARTMENTS, citiesOf, type OrderFieldErrors } from "@/features/orders";
 
-export type CheckoutValues = Required<Omit<CreateOrderInput, "items">>;
+export type CheckoutValues = Required<Omit<CreateOrderInput, "items" | "acceptsPolicies">>;
 
 interface CheckoutFormProps {
   id: string;

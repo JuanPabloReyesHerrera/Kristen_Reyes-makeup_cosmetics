@@ -1,5 +1,6 @@
 import type { StoreSettings } from "@/shared/domain/types";
 import { DEFAULT_CURRENCY, isCurrencyCode } from "@/shared/lib/money";
+import { socialLabel, toSocialUrl } from "@/shared/lib/social";
 
 export const EMPTY_SETTINGS: StoreSettings = {
   orderWhatsapp: "",
@@ -11,6 +12,11 @@ export const EMPTY_SETTINGS: StoreSettings = {
   logoLight: "",
   logoDark: "",
   favicon: "",
+  heroEyebrow: "",
+  heroTitle: "",
+  heroSubtitle: "",
+  heroText: "",
+  socialLinks: [],
 };
 
 export const MAX_STORE_NAME_LENGTH = 60;
@@ -19,8 +25,39 @@ export const MAX_ABOUT_LENGTH = 5000;
 
 export const MAX_HERO_IMAGES = 8;
 
+/** Largo máximo de cada texto de la portada (más largo no cabe bien en el celular). */
+export const HERO_TEXT_LIMITS = { heroEyebrow: 40, heroTitle: 40, heroSubtitle: 60, heroText: 300 } as const;
+const HERO_TEXT_LABELS = { heroEyebrow: "La etiqueta", heroTitle: "El título", heroSubtitle: "El subtítulo", heroText: "El texto" } as const;
+
+export const MAX_SOCIAL_LINKS = 15;
+
 /** Deja solo los dígitos: «+591 712 34567» → «59171234567». */
 export const normalizeWhatsapp = (value: string) => value.replace(/\D/g, "");
+
+/** Revisa las redes sociales; `url` puede ser aún el usuario que se escribió. */
+function validateSocialLinks(links: StoreSettings["socialLinks"]): string | null {
+  if (links.length > MAX_SOCIAL_LINKS) return `Puedes tener hasta ${MAX_SOCIAL_LINKS} cuentas de redes sociales`;
+  const seen = new Set<string>();
+  for (const { platform, url } of links) {
+    const label = socialLabel(platform);
+    if (!url.trim()) return `Escribe la cuenta de ${label} o quítala de la lista`;
+    const clean = toSocialUrl(platform, url);
+    if (!clean) return `«${url.trim()}» no parece una cuenta de ${label}: escribe el usuario o el enlace del perfil`;
+    if (seen.has(clean.toLowerCase())) return `La cuenta de ${label} «${url.trim()}» está repetida`;
+    seen.add(clean.toLowerCase());
+  }
+  return null;
+}
+
+/** Deja el enlace limpio y exactamente una principal (la primera, si no hay ninguna marcada). */
+function cleanSocialLinks(links: StoreSettings["socialLinks"]): StoreSettings["socialLinks"] {
+  const primary = Math.max(0, links.findIndex((link) => link.isPrimary));
+  return links.map(({ platform, url }, index) => ({
+    platform,
+    url: toSocialUrl(platform, url) ?? "",
+    isPrimary: index === primary,
+  }));
+}
 
 /** Valida los datos de la tienda. Devuelve el mensaje de error o null. */
 export function validateSettings(input: StoreSettings): string | null {
@@ -35,7 +72,9 @@ export function validateSettings(input: StoreSettings): string | null {
     return `«Sobre mí» puede tener hasta ${MAX_ABOUT_LENGTH} caracteres`;
   if (input.storeName.trim().length > MAX_STORE_NAME_LENGTH)
     return `El nombre puede tener hasta ${MAX_STORE_NAME_LENGTH} caracteres`;
-  return null;
+  for (const [key, max] of Object.entries(HERO_TEXT_LIMITS) as [keyof typeof HERO_TEXT_LIMITS, number][])
+    if (input[key].trim().length > max) return `${HERO_TEXT_LABELS[key]} de la portada puede tener hasta ${max} caracteres`;
+  return validateSocialLinks(input.socialLinks);
 }
 
 /** Limpia la entrada antes de guardarla. */
@@ -49,4 +88,9 @@ export const cleanSettings = (input: StoreSettings): StoreSettings => ({
   logoLight: input.logoLight.trim(),
   logoDark: input.logoDark.trim(),
   favicon: input.favicon.trim(),
+  heroEyebrow: input.heroEyebrow.trim().replace(/\s+/g, " "),
+  heroTitle: input.heroTitle.trim().replace(/\s+/g, " "),
+  heroSubtitle: input.heroSubtitle.trim().replace(/\s+/g, " "),
+  heroText: input.heroText.trim(),
+  socialLinks: cleanSocialLinks(input.socialLinks),
 });

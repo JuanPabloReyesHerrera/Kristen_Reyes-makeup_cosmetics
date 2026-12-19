@@ -64,6 +64,20 @@
       "when": 1796695476175,
       "tag": "0008_entrega_bolivia",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796743921496,
+      "tag": "0009_redes_sociales",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796801611365,
+      "tag": "0010_politicas_y_portada",
+      "breakpoints": true
     }
   ]
 }

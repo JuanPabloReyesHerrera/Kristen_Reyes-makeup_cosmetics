@@ -1,15 +1,23 @@
-import { ExternalLink, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import type { SocialLink } from "@/shared/domain/types";
+import { primaryFirst, socialHandle, socialLabel } from "@/shared/lib/social";
 import { Button } from "@/shared/ui/button";
+import { SocialIcon } from "@/shared/ui/social-icon";
 
 interface ContactPageProps {
   /** WhatsApp de pedidos (solo dígitos); "" = no se muestra el botón. */
   whatsapp: string;
-  socials: { page: string; userId: string; link: string }[];
+  /** Redes sociales; la principal va como botón y las demás debajo. */
+  socials: SocialLink[];
 }
 
 const GREETING = "Hola, quiero hacer una consulta.";
 
+const socialText = (social: SocialLink) =>
+  [socialLabel(social.platform), socialHandle(social)].filter(Boolean).join(" · ");
+
 export function ContactPage({ whatsapp, socials }: ContactPageProps) {
+  const [primary, ...others] = primaryFirst(socials);
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-8 px-4 py-16 text-center md:py-24">
       <header className="space-y-2">
@@ -32,18 +40,39 @@ export function ContactPage({ whatsapp, socials }: ContactPageProps) {
             </a>
           </Button>
         )}
-        {socials.map((social) => (
-          <Button key={social.link} asChild size="lg" variant="outline">
-            <a href={social.link} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              <span className="capitalize">{social.page}</span>&nbsp;· @{social.userId}
+        {primary && (
+          <Button asChild size="lg" variant={whatsapp ? "outline" : "default"}>
+            <a href={primary.url} target="_blank" rel="noopener noreferrer">
+              <SocialIcon platform={primary.platform} className="mr-2 h-4 w-4" />
+              {socialText(primary)}
             </a>
           </Button>
-        ))}
-        {!whatsapp && socials.length === 0 && (
+        )}
+        {!whatsapp && !primary && (
           <p className="text-sm text-muted-foreground">Pronto publicaremos nuestros datos de contacto.</p>
         )}
       </div>
+
+      {others.length > 0 && (
+        <section className="space-y-3 text-sm">
+          <h2 className="text-muted-foreground">También estamos en</h2>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+            {others.map((social) => (
+              <li key={social.url}>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-primary"
+                >
+                  <SocialIcon platform={social.platform} className="size-4 shrink-0" />
+                  {socialText(social)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

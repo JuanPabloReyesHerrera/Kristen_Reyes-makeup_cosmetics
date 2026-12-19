@@ -71,7 +71,14 @@ export default async function Home() {
         )}
       </div>
 
-      <Hero productsAnchor={PRODUCTS_ANCHOR} hasBackdrop={heroImages.length > 0} />
+      <Hero
+        productsAnchor={PRODUCTS_ANCHOR}
+        hasBackdrop={heroImages.length > 0}
+        eyebrow={settings?.heroEyebrow ?? ""}
+        title={settings?.heroTitle || brand.name}
+        subtitle={settings?.heroSubtitle ?? ""}
+        text={settings?.heroText ?? ""}
+      />
 
       <div className="flex-1 bg-background">
         {mainCategories.length > 0 && (

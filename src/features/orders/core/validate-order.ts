@@ -23,7 +23,8 @@ export type OrderFieldErrors = Partial<
     | "shippingNeighborhood"
     | "shippingAddress"
     | "notes"
-    | "items",
+    | "items"
+    | "acceptsPolicies",
     string
   >
 >;
@@ -53,6 +54,9 @@ export function validateOrderInput(input: CreateOrderInput): OrderFieldErrors {
   else if (address.length > ORDER_LIMITS.address) errors.shippingAddress = "La dirección es demasiado larga";
 
   if ((input.notes ?? "").trim().length > ORDER_LIMITS.notes) errors.notes = "La nota es demasiado larga";
+
+  // Consentimiento expreso para tratar los datos (D.S. 1793, art. 56).
+  if (input.acceptsPolicies !== true) errors.acceptsPolicies = "Para hacer el pedido acepta el uso de tus datos";
 
   const items = input.items;
   if (!items.length) errors.items = "El carrito está vacío";

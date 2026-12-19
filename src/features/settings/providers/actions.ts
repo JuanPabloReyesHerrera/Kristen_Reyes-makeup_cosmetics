@@ -59,6 +59,11 @@ export async function getStoreSettingsAction(): Promise<StoreSettings> {
     logoLight: row.logoLight,
     logoDark: row.logoDark,
     favicon: row.favicon,
+    heroEyebrow: row.heroEyebrow,
+    heroTitle: row.heroTitle,
+    heroSubtitle: row.heroSubtitle,
+    heroText: row.heroText,
+    socialLinks: row.socialLinks,
   };
 }
 

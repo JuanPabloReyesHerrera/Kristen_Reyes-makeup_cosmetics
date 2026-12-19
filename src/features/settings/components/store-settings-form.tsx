@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import type { CurrencyCode } from "@/shared/domain/types";
+import type { CurrencyCode, SocialLink, StoreSettings } from "@/shared/domain/types";
 import { CURRENCIES, DEFAULT_CURRENCY, formatMoney } from "@/shared/lib/money";
+import { socialHandle } from "@/shared/lib/social";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -16,7 +17,7 @@ import {
 import { getStoreSettingsAction, saveStoreSettingsAction } from "../providers/actions";
 import { validateSettings } from "../core/settings";
 import { uploadSiteImage } from "../core/upload-site-image";
-import { MAX_ABOUT_LENGTH, MAX_STORE_NAME_LENGTH } from "../core/settings";
+import { HERO_TEXT_LIMITS, MAX_ABOUT_LENGTH, MAX_STORE_NAME_LENGTH } from "../core/settings";
 import { DEFAULT_BRAND } from "../core/brand";
 import { BRAND_IMAGE_RULES, checkBrandImage } from "../core/brand-image-rules";
 
@@ -26,6 +27,25 @@ const checkFavicon = (file: File) => checkBrandImage("favicon", file);
 import { Textarea } from "@/shared/ui/textarea";
 import { ImagePicker, type ImageDraft } from "@/shared/ui/image-picker";
 import { HeroImagesEditor, type HeroImageDraft } from "./hero-images-editor";
+import { SocialLinksEditor, type SocialLinkDraft } from "./social-links-editor";
+
+type HeroTexts = Pick<StoreSettings, keyof typeof HERO_TEXT_LIMITS>;
+const EMPTY_HERO_TEXTS: HeroTexts = { heroEyebrow: "", heroTitle: "", heroSubtitle: "", heroText: "" };
+const pickHeroTexts = (s: HeroTexts): HeroTexts => ({
+  heroEyebrow: s.heroEyebrow,
+  heroTitle: s.heroTitle,
+  heroSubtitle: s.heroSubtitle,
+  heroText: s.heroText,
+});
+
+/** Cuentas guardadas → filas del editor: se muestra «@usuario», o el enlace si no lo lleva. */
+const toSocialDrafts = (links: SocialLink[]): SocialLinkDraft[] =>
+  links.map((link) => ({
+    id: link.url,
+    platform: link.platform,
+    account: socialHandle(link) || link.url,
+    isPrimary: link.isPrimary,
+  }));
 
 const Section = ({ title, description, children }: { title: string; description: string; children: ReactNode }) => (
   <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
@@ -47,6 +67,8 @@ export function StoreSettingsForm() {
   const [logoLight, setLogoLight] = useState<ImageDraft>({ url: "" });
   const [logoDark, setLogoDark] = useState<ImageDraft>({ url: "" });
   const [favicon, setFavicon] = useState<ImageDraft>({ url: "" });
+  const [heroTexts, setHeroTexts] = useState<HeroTexts>(EMPTY_HERO_TEXTS);
+  const [socialLinks, setSocialLinks] = useState<SocialLinkDraft[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
@@ -63,6 +85,8 @@ export function StoreSettingsForm() {
         setLogoLight({ url: settings.logoLight });
         setLogoDark({ url: settings.logoDark });
         setFavicon({ url: settings.favicon });
+        setSocialLinks(toSocialDrafts(settings.socialLinks));
+        setHeroTexts(pickHeroTexts(settings));
       })
       .catch(() => setMessage({ type: "error", text: "No pudimos cargar los datos." }))
       .finally(() => setLoaded(true));
@@ -85,6 +109,8 @@ export function StoreSettingsForm() {
       logoLight: logoLight.url,
       logoDark: logoDark.url,
       favicon: favicon.url,
+      ...heroTexts,
+      socialLinks: socialLinks.map(({ platform, account, isPrimary }) => ({ platform, url: account, isPrimary })),
     };
     const error = validateSettings(draft);
     if (error) {
@@ -118,6 +144,8 @@ export function StoreSettingsForm() {
       setLogoLight({ url: saved.logoLight });
       setLogoDark({ url: saved.logoDark });
       setFavicon({ url: saved.favicon });
+      setSocialLinks(toSocialDrafts(saved.socialLinks));
+      setHeroTexts(pickHeroTexts(saved));
       setMessage({ type: "ok", text: "Guardado. La tienda ya muestra estos cambios." });
     } catch (err) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "No se pudo guardar." });
@@ -221,6 +249,10 @@ export function StoreSettingsForm() {
         </div>
       </Section>
 
+      <Section title="Redes sociales" description="Las cuentas que se muestran en «Contacto» y en el pie de página.">
+        <SocialLinksEditor links={socialLinks} onChange={changed(setSocialLinks)} disabled={disabled} />
+      </Section>
+
       <Section
         title="Moneda"
         description="Cómo se muestran los precios. No convierte valores: escribe los precios en esta moneda."
@@ -244,9 +276,48 @@ export function StoreSettingsForm() {
       </Section>
 
       <Section
-        title="Fotos de portada"
-        description="El fondo de la página de inicio. Si no hay ninguna, se muestra un fondo oscuro."
+        title="Portada"
+        description="Los textos y las fotos de fondo de la página de inicio. Lo que dejes vacío no se muestra."
       >
+        <div className="grid gap-4 sm:grid-cols-2">
+          {(
+            [
+              ["heroEyebrow", "Etiqueta (arriba del título)", "Professional Makeup"],
+              ["heroTitle", "Título", DEFAULT_BRAND.name],
+              ["heroSubtitle", "Subtítulo", "Beauty & Model"],
+            ] as const
+          ).map(([key, label, placeholder]) => (
+            <div key={key} className={key === "heroEyebrow" ? "space-y-2 sm:col-span-2" : "space-y-2"}>
+              <Label htmlFor={`settings-${key}`}>{label}</Label>
+              <Input
+                id={`settings-${key}`}
+                maxLength={HERO_TEXT_LIMITS[key]}
+                placeholder={placeholder}
+                value={heroTexts[key]}
+                disabled={disabled}
+                onChange={(e) => changed(setHeroTexts)({ ...heroTexts, [key]: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">Sin título, la portada muestra el nombre de la empresa.</p>
+        <div className="space-y-2">
+          <Label htmlFor="settings-heroText">Texto</Label>
+          <Textarea
+            id="settings-heroText"
+            rows={3}
+            maxLength={HERO_TEXT_LIMITS.heroText}
+            placeholder="Especialista en makeup profesional…"
+            value={heroTexts.heroText}
+            disabled={disabled}
+            onChange={(e) => changed(setHeroTexts)({ ...heroTexts, heroText: e.target.value })}
+          />
+          <p className="text-right text-xs text-muted-foreground">
+            {heroTexts.heroText.length} / {HERO_TEXT_LIMITS.heroText}
+          </p>
+        </div>
+        <Label>Fotos de fondo</Label>
+        <p className="text-xs text-muted-foreground">Si no hay ninguna, se muestra un fondo oscuro.</p>
         <HeroImagesEditor images={heroImages} onChange={changed(setHeroImages)} disabled={disabled} />
       </Section>
 

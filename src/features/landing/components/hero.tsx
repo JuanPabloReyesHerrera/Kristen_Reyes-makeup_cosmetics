@@ -38,6 +38,12 @@ interface HeroProps {
   productsAnchor: string;
   /** Hay fotos detrás (HeroBackdrop). Si no, fondo oscuro. */
   hasBackdrop: boolean;
+  /** Textos que edita Kristen en «Datos de la tienda»; "" = no se muestra. */
+  eyebrow: string;
+  /** Título; si viene vacío, quien lo usa pasa el nombre de la tienda. */
+  title: string;
+  subtitle: string;
+  text: string;
 }
 
 /**
@@ -45,7 +51,7 @@ interface HeroProps {
  * móvil el texto deja libre abajo lo que mide la barra del navegador (100lvh - 100svh).
  * Colores solo con tokens: overlay (capa sobre la foto) y on-overlay (texto encima).
  */
-export function Hero({ productsAnchor, hasBackdrop }: HeroProps) {
+export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text }: HeroProps) {
   return (
     <section
       aria-label="Portada"
@@ -61,21 +67,24 @@ export function Hero({ productsAnchor, hasBackdrop }: HeroProps) {
 
       <div className="mx-auto w-full max-w-7xl px-6 pt-10 pb-[calc(2.5rem+100lvh-100svh)] text-on-overlay md:px-10 md:py-10">
         <div className="max-w-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <p className="inline-block border border-on-overlay/40 px-4 py-1.5 text-xs font-light uppercase tracking-[0.3em] text-on-overlay/90 backdrop-blur-sm">
-            Professional Makeup
-          </p>
+          {eyebrow && (
+            <p className="inline-block border border-on-overlay/40 px-4 py-1.5 text-xs font-light uppercase tracking-[0.3em] text-on-overlay/90 backdrop-blur-sm">
+              {eyebrow}
+            </p>
+          )}
           <h1 className="font-heading leading-none">
-            <span className="block text-5xl font-normal tracking-tight md:text-7xl">
-              Kristen
-            </span>
-            <span className="mt-2 block text-2xl font-light italic tracking-wide text-on-overlay/85 md:text-3xl">
-              Beauty &amp; Model
-            </span>
+            <span className="block text-5xl font-normal tracking-tight break-words md:text-7xl">{title}</span>
+            {subtitle && (
+              <span className="mt-2 block text-2xl font-light italic tracking-wide text-on-overlay/85 md:text-3xl">
+                {subtitle}
+              </span>
+            )}
           </h1>
-          <p className="max-w-md text-base font-light leading-relaxed text-on-overlay/90 md:text-lg">
-            Especialista certificada en makeup profesional, cosmética de lujo y
-            creación de looks únicos para cada ocasión especial.
-          </p>
+          {text && (
+            <p className="max-w-md text-base font-light leading-relaxed whitespace-pre-line text-on-overlay/90 md:text-lg">
+              {text}
+            </p>
+          )}
           <div className="flex flex-wrap gap-3 pt-2">
             <Button
               asChild

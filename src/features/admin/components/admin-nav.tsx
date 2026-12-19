@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumn, FolderTree, LayoutDashboard, Package, ShoppingBag, Store } from "lucide-react";
+import { ChartNoAxesColumn, FolderTree, LayoutDashboard, Package, ScrollText, ShoppingBag, Store } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 const LINKS = [
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/admin/products", label: "Productos", icon: Package },
   { href: "/admin/categories", label: "Categorías", icon: FolderTree },
   { href: "/admin/settings", label: "Datos de la tienda", icon: Store },
+  { href: "/admin/policies", label: "Políticas", icon: ScrollText },
 ];
 
 const isActive = (pathname: string, href: string) =>

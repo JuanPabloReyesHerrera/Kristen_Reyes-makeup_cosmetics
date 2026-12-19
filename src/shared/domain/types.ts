@@ -93,6 +93,15 @@ export interface Order {
 /** Monedas que la tienda puede mostrar (ver src/shared/lib/money.ts). */
 export type CurrencyCode = "BOB" | "USD" | "COP" | "PEN" | "ARS" | "CLP" | "MXN" | "EUR";
 
+export type SocialPlatform = "instagram" | "facebook" | "tiktok" | "youtube" | "x";
+
+/** Cuenta de una red social. Puede haber varias de la misma red (ver src/shared/lib/social.ts). */
+export interface SocialLink {
+  platform: SocialPlatform;
+  url: string; // enlace al perfil
+  isPrimary: boolean; // la principal para contacto; solo una en toda la lista
+}
+
 export interface StoreSettings {
   orderWhatsapp: string; // solo dígitos, con indicativo (ej. 59171234567); "" = sin configurar
   currency: CurrencyCode; // moneda en la que se muestran los precios
@@ -103,6 +112,24 @@ export interface StoreSettings {
   logoLight: string; // logo para el modo claro; "" = el menú escribe el nombre
   logoDark: string; // logo para el modo oscuro; "" = el claro
   favicon: string; // ícono de la pestaña; "" = sin ícono
+  heroEyebrow: string; // etiqueta sobre el título de la portada; "" = sin etiqueta
+  heroTitle: string; // título de la portada; "" = nombre de la tienda
+  heroSubtitle: string; // segunda línea del título; "" = sin ella
+  heroText: string; // párrafo de la portada; "" = sin párrafo
+  socialLinks: SocialLink[]; // redes sociales; [] = no se muestra ninguna
+}
+
+/** Datos legales y textos de las políticas (los edita Kristen en /admin/policies). */
+export interface StorePolicies {
+  ownerName: string; // nombre de la persona o empresa responsable
+  taxId: string; // NIT; "" = no se muestra
+  address: string; // domicilio del responsable (lo exige el D.S. 1793)
+  paymentText: string; // formas de pago y datos (QR, transferencia)
+  paymentQr: string; // imagen del QR de pago; "" = sin QR
+  shippingText: string; // envíos: costo, plazos, zonas
+  privacyText: string; // "" = /privacidad sin publicar
+  termsText: string; // "" = /terminos sin publicar
+  returnsText: string; // "" = /devoluciones sin publicar
 }
 
 /** Marca ya resuelta (las imágenes pueden ser "" si Kristen no las subió). */
@@ -137,6 +164,8 @@ export interface CreateOrderInput {
   shippingAddress: string;
   notes?: string;
   items: { productId: string; quantity: number }[];
+  /** Aceptó la política de privacidad y los términos (casilla obligatoria). */
+  acceptsPolicies: boolean;
 }
 
 export interface UpsertCustomerInput {

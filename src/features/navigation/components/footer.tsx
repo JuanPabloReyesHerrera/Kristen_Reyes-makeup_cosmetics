@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { siteConfig } from "@/shared/config/site.config";
+import { MessageCircle } from "lucide-react";
+import type { SocialLink } from "@/shared/domain/types";
+import { primaryFirst, socialHandle, socialLabel } from "@/shared/lib/social";
+import { SocialIcon } from "@/shared/ui/social-icon";
 
 const LINKS = [
   { href: "/productos/catalogo", label: "Catálogo" },
@@ -15,9 +18,13 @@ interface FooterProps {
   whatsapp: string;
   /** Nombre de la empresa (lo edita Kristen en Datos de la tienda). */
   name: string;
+  /** Redes sociales; la principal sale primero. */
+  socials: SocialLink[];
+  /** Políticas publicadas (privacidad, términos, devoluciones). */
+  policies: { href: string; title: string }[];
 }
 
-export function Footer({ whatsapp, name }: FooterProps) {
+export function Footer({ whatsapp, name, socials, policies }: FooterProps) {
   return (
     <footer className="relative z-10 mt-auto border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-3 md:px-8">
@@ -39,33 +46,48 @@ export function Footer({ whatsapp, name }: FooterProps) {
         </nav>
 
         <div className="space-y-2 text-sm">
-          <p className="font-medium">Escríbenos</p>
+          {(whatsapp || socials.length > 0) && <p className="font-medium">Escríbenos</p>}
           {whatsapp && (
             <a
               href={`https://wa.me/${whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
             >
+              <MessageCircle aria-hidden className="size-4 shrink-0" />
               WhatsApp
             </a>
           )}
-          {siteConfig.socials.map((social) => (
+          {primaryFirst(socials).map((social) => (
             <a
-              key={social.link}
-              href={social.link}
+              key={social.url}
+              href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block capitalize text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
             >
-              {social.page} · @{social.userId}
+              <SocialIcon platform={social.platform} className="size-4 shrink-0" />
+              <span className="min-w-0 break-words">
+                {[socialLabel(social.platform), socialHandle(social)].filter(Boolean).join(" · ")}
+              </span>
             </a>
           ))}
         </div>
       </div>
-      <p className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {name}
-      </p>
+      <div className="flex flex-col items-center gap-2 border-t border-border px-4 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:justify-center sm:gap-6">
+        <p>
+          © {new Date().getFullYear()} {name}
+        </p>
+        {policies.length > 0 && (
+          <nav aria-label="Políticas" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            {policies.map((policy) => (
+              <Link key={policy.href} href={policy.href} className="hover:text-foreground">
+                {policy.title}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
     </footer>
   );
 }

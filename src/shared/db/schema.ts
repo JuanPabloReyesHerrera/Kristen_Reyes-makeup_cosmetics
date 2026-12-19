@@ -8,12 +8,14 @@ import {
   integer,
   boolean,
   timestamp,
+  jsonb,
   index,
   check,
   unique,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
+import type { SocialLink } from "../domain/types";
 
 // ── Supabase auth schema reference ───────────────────────────
 // Permite hacer FK hacia auth.users sin salir de Drizzle
@@ -222,6 +224,36 @@ export const storeSettings = pgTable("store_settings", {
   logoLight: text("logo_light").notNull().default(""),
   logoDark: text("logo_dark").notNull().default(""),
   favicon: text("favicon").notNull().default(""),
+  // Textos de la portada (hero). "" = no se muestra; sin título se usa el nombre de la tienda
+  heroEyebrow: text("hero_eyebrow").notNull().default(""),
+  heroTitle: text("hero_title").notNull().default(""),
+  heroSubtitle: text("hero_subtitle").notNull().default(""),
+  heroText: text("hero_text").notNull().default(""),
+  // Cuentas de redes sociales [{ platform, url, isPrimary }], en el orden en que se agregaron
+  socialLinks: jsonb("social_links").$type<SocialLink[]>().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+}).enableRLS();
+
+// ── Store Policies ────────────────────────────────────────────
+// Datos legales y textos de las políticas que Kristen edita en el panel. Una sola fila (id 'main').
+// Tabla aparte de store_settings: si falla, la tienda sigue funcionando sin políticas.
+export const storePolicies = pgTable("store_policies", {
+  id: text("id").primaryKey().default("main"),
+  // Responsable de la tienda y de los datos personales (D.S. 1793, art. 56)
+  ownerName: text("owner_name").notNull().default(""),
+  taxId: text("tax_id").notNull().default(""),
+  address: text("address").notNull().default(""),
+  // Formas de pago (QR, transferencia) y envíos; salen en «Términos y condiciones»
+  paymentText: text("payment_text").notNull().default(""),
+  paymentQr: text("payment_qr").notNull().default(""),
+  shippingText: text("shipping_text").notNull().default(""),
+  // Textos de las páginas /privacidad, /terminos y /devoluciones. "" = página sin publicar
+  privacyText: text("privacy_text").notNull().default(""),
+  termsText: text("terms_text").notNull().default(""),
+  returnsText: text("returns_text").notNull().default(""),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()

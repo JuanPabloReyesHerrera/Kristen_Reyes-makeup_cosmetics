@@ -5,7 +5,19 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : null;
 
+// Cabeceras de seguridad para todas las páginas (HTTPS obligatorio ya lo pone Vercel).
+const securityHeaders = [
+  // Nadie puede mostrar la tienda ni el panel dentro de otra página (engaños con clics).
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   // Permite un segundo `next dev` en paralelo (p. ej. pruebas de Claude) sin
   // chocar con el tuyo: NEXT_DIST_DIR=.cache/next-test. Por defecto, .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",

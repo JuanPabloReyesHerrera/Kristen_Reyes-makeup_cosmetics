@@ -49,3 +49,8 @@ next-env.d.ts
 .cache/
 .claude/settings.local.json
 !.env.example
+
+# auditoría de seguridad: el repo es público, los hallazgos no van a Git
+/auditoria/*
+!/auditoria/CLAUDE.md
+CLAUDE-SECURITY-*/

@@ -2,7 +2,7 @@
 
 ## 1. Resumen para el proyecto
 - Base técnica común: base de datos, tipos de dominio, clientes Supabase, componentes shadcn y config de la marca.
-- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0008` y 0 diferencias con `drizzle/migrations`. 7 tablas (incluida `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
+- **Estado actual (2026-12-07):** **Drizzle es la fuente de verdad** (opción B). Producción tiene aplicadas `0000`–`0010` (2026-12-15) y 0 diferencias con `drizzle/migrations`. 7 tablas (incluida `store_settings`) con RLS activado y sin políticas (API pública cerrada; la app entra por Drizzle). Trigger `sync_sale_count` (stock al confirmar). Flujo: `schema.ts` → `pnpm db:generate --name <x>` → `pnpm db:migrate` con autorización; nunca `db:push`. Auditoría en `docs/AUDITORIA-BASE.md`. Lo que sigue en esta sección es histórico (Tanda 1).
 - **Estado (2026-12-05, Tanda 1 cerrada por DATA):** esquema Drizzle con 6 tablas (`categories`, `products` con columna nueva `marca`, `product_characteristics`, `customers`, `orders`, `order_items`), enum `order_status`, relaciones. `db` (pooler) y `adminDb` (directo, salta RLS) en `db/client.ts`. `db/mappers.ts` activo y alineado con `domain/types.ts`. UI shadcn: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch`, `select`, `badge`, `table`, `alert-dialog`. Scripts `db:*` y `.env.example` en la raíz. Clientes Supabase de navegador, servidor y middleware (el middleware no está conectado: no existe `src/proxy.ts`).
 - **Cambió:** venía de `db/`, `lib/`, `components/ui/` y `features/store/core/`.
 - **Deben saber los demás:** importen tipos de `@/shared/domain/types` y UI de `@/shared/ui/*`. Solo `db/`, `supabase/` y los `providers/supabase/` de cada feature conocen Drizzle/Supabase.
@@ -13,7 +13,8 @@
 - `ui/*`: `button`, `sheet`, `label`, `navigation-menu`, `collapsible`, `input`, `textarea`, `switch` (`size: "sm" | "default"`), `select` (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`, …), `badge` (`variant`: default, secondary, destructive, outline, ghost, link), `table` (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), `alert-dialog` (`AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`, …).
 - Variables de entorno (ver `.env.example` en la raíz): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_DATA_PROVIDER`, `ADMIN_EMAILS`, `DATABASE_URL`, `DATABASE_URL_DIRECT` (solo drizzle-kit), `ORDER_HASH_SALT` (opcional).
 - Scripts: `db:generate`, `db:migrate` (requiere autorización), `db:studio`. `db:push` existe pero **no se usa**. `drizzle.config.ts` carga `.env.local` con `process.loadEnvFile` y usa `DATABASE_URL_DIRECT` (o `DATABASE_URL` si falta).
-- `config/site.config.ts`: `siteConfig` (nombre, clases de los logos, url, redes; sin imágenes).
+- `config/site.config.ts`: `siteConfig` (nombre, clases de los logos, url; sin imágenes ni redes).
+- `lib/social.ts`: `SOCIAL_PLATFORMS`, `toSocialUrl` (usuario o enlace → enlace limpio), `socialHandle`, `socialLabel`, `primaryFirst`. `ui/social-icon.tsx`: `SocialIcon`.
 
 ## 3. Independencia
 `shared/` no importa nada de `features/`.
@@ -24,7 +25,8 @@
 - ~~P2: `NEXT_PUBLIC_ORDER_WHATSAPP`~~ → el número está en `store_settings` (2026-12-06).
 
 ## 5. Estado y pendientes
-- Sin migraciones pendientes: producción en `0008`.
+- **Migración `0010_politicas_y_portada` aplicada** el 2026-12-15 (autorizado). Producción en `0010`, 0 diferencias.
+- **Pendiente:** `max_pipeline: 0` en `db/client.ts` (con el pooler de Supabase en modo transacción, el pipelining de postgres.js deja conexiones colgadas; ver el `CLAUDE.md` de la raíz).
 - Anotado para luego (sin construir): `products.cost_price` y `order_items.unit_cost` (aceptan vacío) para ganancia y descuento máximo; rol de admin en Supabase.
 
 ## 6. Instrucciones del orquestador (pendientes)
@@ -82,3 +84,5 @@
 | 2026-12-07 | ORQUESTADOR: `ImagePicker` acepta `accept` y `validate` (muestra error o aviso bajo la foto) | `ui/image-picker.tsx` | chrome-headless-shell (reglas de logos) |
 | 2026-12-07 | ORQUESTADOR: sin imágenes por defecto (`StoreBrand` puede traer `""`), utilidad `min-h-section`, `SheetFooter` respeta el borde inferior del iPhone | `config/site.config.ts`, `domain/types.ts`, `ui/sheet.tsx`, `app/globals.css` | `pnpm check`, `next build` |
 | 2026-12-07 | ORQUESTADOR: `orders.shipping_department/shipping_city/shipping_neighborhood` (migración `0008_entrega_bolivia`, **aplicada**, autorizado); `NativeSelect` | `db/schema.ts`, `db/mappers.ts`, `domain/types.ts`, `ui/native-select.tsx`, `drizzle/migrations/0008_*` | PGlite (pedido anterior, inserción sin y con los campos); `pnpm db:migrate`, 0 diferencias |
+| 2026-12-08 | ORQUESTADOR: `store_settings.social_links` (migración `0009_redes_sociales`, **aplicada**, autorizado), tipos `SocialLink` y `SocialPlatform`; redes fuera de `site.config.ts` | `db/schema.ts`, `domain/types.ts`, `lib/social.ts`, `ui/social-icon.tsx`, `config/site.config.ts` | PGlite, 24 casos de enlaces, chrome-headless-shell (simulado) |
+| 2026-12-09 | ORQUESTADOR: tabla `store_policies` y `store_settings.hero_eyebrow/hero_title/hero_subtitle/hero_text` (migración `0010_politicas_y_portada`, **aplicada el 2026-12-15**, autorizado); tipo `StorePolicies`; `CreateOrderInput.acceptsPolicies`; carpeta `payments` en Storage | `db/schema.ts`, `domain/types.ts`, `supabase/storage*.ts` | PGlite, base real en transacción revertida (0 diferencias) |

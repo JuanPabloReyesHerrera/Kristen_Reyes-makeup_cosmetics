@@ -1,8 +1,3 @@
-type socialsMedia = {
-  page: string;
-  userId: string;
-  link: string;
-};
 type logoMode = {
   className: string;
 };
@@ -12,7 +7,6 @@ export type SiteConfig = {
   logo: { root: logoMode; dark: logoMode };
   url: string;
   href: "/";
-  socials: socialsMedia[];
 };
 
 export const siteConfig: SiteConfig = {
@@ -28,12 +22,4 @@ export const siteConfig: SiteConfig = {
   },
   url: "https://www.kristenreyes.com",
   href: "/",
-
-  socials: [
-    {
-      page: "instagram",
-      userId: "kristenreyes_",
-      link: "https://www.instagram.com/kristenreyes_",
-    },
-  ],
 };

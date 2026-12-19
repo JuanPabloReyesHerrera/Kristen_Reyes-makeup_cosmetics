@@ -86,6 +86,20 @@
       }
     },
     {
+      "label": "AUDITORIA · Crear",
+      "type": "shell",
+      "command": "claude -n AUDITORIA",
+      "options": {
+        "cwd": "${workspaceFolder}/auditoria"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
       "label": "Chats: crear (primera vez)",
       "dependsOn": [
         "ORQUESTADOR · Crear",
@@ -183,6 +197,20 @@
       }
     },
     {
+      "label": "AUDITORIA · Retomar",
+      "type": "shell",
+      "command": "claude --resume AUDITORIA",
+      "options": {
+        "cwd": "${workspaceFolder}/auditoria"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
       "label": "Chats: retomar",
       "dependsOn": [
         "ORQUESTADOR · Retomar",
@@ -271,6 +299,20 @@
       "command": "echo 'Chat DATA: claude --resume DATA' && exec $SHELL",
       "options": {
         "cwd": "${workspaceFolder}/src/shared"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": true
+      }
+    },
+    {
+      "label": "AUDITORIA · Terminal",
+      "type": "shell",
+      "command": "echo 'Chat AUDITORIA: claude --resume AUDITORIA' && exec $SHELL",
+      "options": {
+        "cwd": "${workspaceFolder}/auditoria"
       },
       "problemMatcher": [],
       "presentation": {

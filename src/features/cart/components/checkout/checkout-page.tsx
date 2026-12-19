@@ -12,6 +12,7 @@ import { useHydrated } from "../../hooks/use-hydrated";
 import { selectTotal, useCart } from "../../store/use-cart";
 import { useOrderPhone } from "../order-phone-provider";
 import { CheckoutForm, type CheckoutValues } from "./checkout-form";
+import { PolicyConsent, type PolicyLink } from "./policy-consent";
 import { OrderConfirmation } from "./order-confirmation";
 import { OrderSummary } from "./order-summary";
 
@@ -31,7 +32,7 @@ const EMPTY: CheckoutValues = {
  * registra el pedido (queda «Pendiente»), se vacía el carrito y se abre WhatsApp
  * con el mensaje y el número de pedido.
  */
-export function CheckoutPage() {
+export function CheckoutPage({ policies }: { policies: PolicyLink[] }) {
   const hydrated = useHydrated();
   const cartItems = useCart((s) => s.items);
   const cartTotal = useCart(selectTotal);
@@ -44,6 +45,7 @@ export function CheckoutPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [trap, setTrap] = useState("");
+  const [accepted, setAccepted] = useState(false);
   // Cuándo se abrió la página (para el tiempo mínimo de llenado).
   const openedAt = useRef<number | null>(null);
   useEffect(() => {
@@ -83,7 +85,7 @@ export function CheckoutPage() {
   };
 
   const handleSubmit = async () => {
-    const input = { ...values, items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })) };
+    const input = { ...values, acceptsPolicies: accepted, items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })) };
     const nextErrors = validateOrderInput(input);
     setErrors(nextErrors);
     setFormError(nextErrors.items ?? null);
@@ -139,6 +141,16 @@ export function CheckoutPage() {
           lines={items.map((i) => ({ key: i.product.id, name: i.product.name, quantity: i.quantity, unitPrice: i.product.price }))}
           total={cartTotal}
         >
+          <PolicyConsent
+            checked={accepted}
+            disabled={sending}
+            links={policies}
+            error={errors.acceptsPolicies}
+            onChange={(value) => {
+              setAccepted(value);
+              setErrors((e) => ({ ...e, acceptsPolicies: undefined }));
+            }}
+          />
           {formError && (
             <p role="alert" className="text-sm text-destructive">
               {formError}

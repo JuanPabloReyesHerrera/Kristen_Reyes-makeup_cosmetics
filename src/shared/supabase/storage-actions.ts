@@ -12,7 +12,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/gif": "gif",
 };
 
-const FOLDERS: ImageFolder[] = ["products", "categories", "hero", "about", "brand"];
+const FOLDERS: ImageFolder[] = ["products", "categories", "hero", "about", "brand", "payments"];
 
 export interface ImageUploadTicket {
   path: string;
