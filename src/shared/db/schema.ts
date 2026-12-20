@@ -74,6 +74,8 @@ export const products = pgTable(
     price: numeric("price", { precision: 10, scale: 2 }).notNull(),
     // Precio anterior (opcional): si es mayor que price, el producto sale en Ofertas
     compareAtPrice: numeric("compare_at_price", { precision: 10, scale: 2 }),
+    // Costo de adquisición (lo que le costó a Kristen). Solo el panel lo lee; null = sin dato
+    costPrice: numeric("cost_price", { precision: 10, scale: 2 }),
     cover: text("cover").notNull(),
     // text[] — default '{}' via sql raw para evitar cast problems
     images: text("images")
@@ -101,6 +103,7 @@ export const products = pgTable(
       "products_compare_at_price_check",
       sql`${t.compareAtPrice} IS NULL OR ${t.compareAtPrice} >= 0`,
     ),
+    check("products_cost_price_check", sql`${t.costPrice} IS NULL OR ${t.costPrice} >= 0`),
     // Impide confirmar un pedido sin stock (ver trigger sync_sale_count)
     check("products_count_check", sql`${t.count} >= 0`),
     check("products_sale_count_check", sql`${t.saleCount} >= 0`),
@@ -193,6 +196,8 @@ export const orderItems = pgTable(
     productName: text("product_name").notNull().default(""),
     quantity: integer("quantity").notNull(),
     unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+    // Copia del costo del producto al pedir (para la ganancia). null = el producto no tenía costo
+    unitCost: numeric("unit_cost", { precision: 10, scale: 2 }),
   },
   (t) => [
     unique("order_items_order_product_unique").on(t.orderId, t.productId),
@@ -231,6 +236,8 @@ export const storeSettings = pgTable("store_settings", {
   heroText: text("hero_text").notNull().default(""),
   // Cuentas de redes sociales [{ platform, url, isPrimary }], en el orden en que se agregaron
   socialLinks: jsonb("social_links").$type<SocialLink[]>().notNull().default([]),
+  // Margen mínimo (% del precio). El panel avisa si un producto gana menos. Solo lo lee el panel
+  minMarginPercent: integer("min_margin_percent").notNull().default(30),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
