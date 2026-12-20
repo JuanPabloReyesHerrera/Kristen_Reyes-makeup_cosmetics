@@ -23,6 +23,7 @@ import type {
   Product,
   ProductCharacteristic,
   ProductFull,
+  AdminProduct,
 } from "@/shared/domain/types";
 
 // ── Filas de la base (inferidas del esquema) ──────────────────
@@ -87,6 +88,14 @@ export function toProductFull(row: ProductFullRow): ProductFull {
     ...toProduct(row),
     category: row.category ? toCategory(row.category) : null,
     characteristics: row.characteristics.map(toCharacteristic),
+  };
+}
+
+/** Solo para el panel (incluye el costo). La tienda usa toProductFull. */
+export function toAdminProduct(row: ProductFullRow): AdminProduct {
+  return {
+    ...toProductFull(row),
+    costPrice: row.costPrice === null ? null : parseFloat(row.costPrice),
   };
 }
 

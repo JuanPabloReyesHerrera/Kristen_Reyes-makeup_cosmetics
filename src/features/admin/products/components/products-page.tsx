@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import type { Category, ProductFull } from "@/shared/domain/types";
+import type { Category, AdminProduct } from "@/shared/domain/types";
 import type { ProductFormMode, ProductFormValues, ProductsFiltersState } from "../types";
 import type { ProductInput, ProductsRepository } from "../core/products-repository";
 import { productsRepository } from "../providers";
@@ -13,6 +13,7 @@ import { ProductsFilters } from "./products-filters";
 import { ProductsTable } from "./products-table";
 import { ProductFormSheet } from "./product-form-sheet";
 import { DeactivateProductDialog } from "./deactivate-product-dialog";
+import { DEFAULT_MIN_MARGIN_PERCENT, getMinMargin } from "@/features/profit";
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "No se pudo guardar. Intenta de nuevo.";
@@ -33,6 +34,7 @@ function toInput(values: ProductFormValues, images: string[]): ProductInput {
     categoryId: values.categoryId,
     price: Number(values.price),
     compareAtPrice: values.compareAtPrice.trim() ? Number(values.compareAtPrice) : null,
+    costPrice: values.costPrice.trim() ? Number(values.costPrice) : null,
     count: Number(values.count) || 0,
     description: values.description,
     details: values.details,
@@ -46,7 +48,7 @@ function toInput(values: ProductFormValues, images: string[]): ProductInput {
 
 export function ProductsPage() {
   const repository = productsRepository;
-  const [filteredProducts, setFilteredProducts] = useState<ProductFull[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<AdminProduct[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -61,11 +63,17 @@ export function ProductsPage() {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetMode, setSheetMode] = useState<ProductFormMode>("create");
-  const [editingProduct, setEditingProduct] = useState<ProductFull | null>(null);
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   // Cambia en cada apertura para que el formulario se monte de nuevo con
   // sus valores iniciales (en vez de reiniciarlo con un efecto).
   const [formKey, setFormKey] = useState(0);
-  const [deactivateTarget, setDeactivateTarget] = useState<ProductFull | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<AdminProduct | null>(null);
+  const [minMargin, setMinMargin] = useState(DEFAULT_MIN_MARGIN_PERCENT);
+
+  // Margen mínimo para los avisos de costo (si falla, queda el de por defecto).
+  useEffect(() => {
+    getMinMargin().then(setMinMargin, () => {});
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +112,7 @@ export function ProductsPage() {
     setSheetOpen(true);
   };
 
-  const openEdit = (product: ProductFull) => {
+  const openEdit = (product: AdminProduct) => {
     setSheetMode("edit");
     setEditingProduct(product);
     setFormKey((key) => key + 1);
@@ -135,7 +143,7 @@ export function ProductsPage() {
     return category;
   };
 
-  const setActive = async (product: ProductFull, isActive: boolean) => {
+  const setActive = async (product: AdminProduct, isActive: boolean) => {
     try {
       await repository.setActive(product.id, isActive);
       setActionError(null);
@@ -145,7 +153,7 @@ export function ProductsPage() {
     }
   };
 
-  const handleToggleActive = async (product: ProductFull) => {
+  const handleToggleActive = async (product: AdminProduct) => {
     if (product.isActive) {
       setDeactivateTarget(product);
       return;
@@ -184,6 +192,7 @@ export function ProductsPage() {
         categories={categories}
         onEdit={openEdit}
         onToggleActive={handleToggleActive}
+        minMarginPercent={minMargin}
       />
 
       <ProductFormSheet
@@ -196,6 +205,7 @@ export function ProductsPage() {
         onOpenChange={setSheetOpen}
         onCreateCategory={handleCreateCategory}
         onSubmit={handleSubmit}
+        minMarginPercent={minMargin}
       />
 
       <DeactivateProductDialog

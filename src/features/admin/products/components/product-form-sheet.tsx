@@ -21,20 +21,21 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/ui/sheet";
-import type { Category, ProductFull } from "@/shared/domain/types";
+import type { Category, AdminProduct } from "@/shared/domain/types";
 import type { ProductFormMode, ProductFormValues } from "../types";
 import { categoryLabel, sortAsTree } from "../../categories/core/category-tree";
 import type { CategoryInput } from "../../categories/core/categories-repository";
 import { InlineCategoryCreator } from "../../categories/components/inline-category-creator";
 import { useCurrency } from "@/shared/lib/currency-context";
 import { discountPercent } from "@/shared/lib/money";
+import { PriceWarningText } from "@/features/profit";
 import { ProductImageUploader } from "./product-image-uploader";
 import { ProductCharacteristicsEditor } from "./product-characteristics-editor";
 
 interface ProductFormSheetProps {
   open: boolean;
   mode: ProductFormMode;
-  product: ProductFull | null;
+  product: AdminProduct | null;
   categories: Category[];
   /** Marcas ya usadas, para autocompletar. */
   brands: string[];
@@ -43,6 +44,8 @@ interface ProductFormSheetProps {
   onSubmit: (values: ProductFormValues) => Promise<string | null>;
   /** Crea una categoría desde el formulario y devuelve la nueva. */
   onCreateCategory: (input: CategoryInput) => Promise<Category>;
+  /** Margen mínimo (%) para el aviso del costo. */
+  minMarginPercent: number;
 }
 
 function emptyValues(): ProductFormValues {
@@ -52,6 +55,7 @@ function emptyValues(): ProductFormValues {
     categoryId: "",
     price: "",
     compareAtPrice: "",
+    costPrice: "",
     count: "",
     description: "",
     details: "",
@@ -61,13 +65,14 @@ function emptyValues(): ProductFormValues {
   };
 }
 
-function valuesFromProduct(product: ProductFull): ProductFormValues {
+function valuesFromProduct(product: AdminProduct): ProductFormValues {
   return {
     name: product.name,
     marca: product.marca,
     categoryId: product.categoryId,
     price: String(product.price),
     compareAtPrice: product.compareAtPrice === null ? "" : String(product.compareAtPrice),
+    costPrice: product.costPrice === null ? "" : String(product.costPrice),
     count: String(product.count),
     description: product.description,
     details: product.details,
@@ -93,6 +98,7 @@ export function ProductFormSheet({
   onOpenChange,
   onSubmit,
   onCreateCategory,
+  minMarginPercent,
 }: ProductFormSheetProps) {
   // El padre cambia la `key` en cada apertura: el formulario se monta de
   // nuevo y toma aquí sus valores iniciales (sin efecto de reinicio).
@@ -100,7 +106,7 @@ export function ProductFormSheet({
     product ? valuesFromProduct(product) : emptyValues()
   );
   const [errors, setErrors] = useState<
-    Partial<Record<"name" | "price" | "compareAtPrice" | "categoryId" | "form", string>>
+    Partial<Record<"name" | "price" | "compareAtPrice" | "costPrice" | "categoryId" | "form", string>>
   >({});
   const [saving, setSaving] = useState(false);
   const [creatingCategory, setCreatingCategory] = useState(false);
@@ -127,6 +133,8 @@ export function ProductFormSheet({
     if (!values.categoryId) nextErrors.categoryId = "Elige una categoría";
     if (values.compareAtPrice.trim() && Number(values.compareAtPrice) <= Number(values.price))
       nextErrors.compareAtPrice = "Debe ser mayor que el precio (o déjalo vacío)";
+    if (values.costPrice.trim() && !(Number(values.costPrice) >= 0))
+      nextErrors.costPrice = "Ingresa un costo válido (o déjalo vacío)";
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -280,6 +288,33 @@ export function ProductFormSheet({
               <p className="mt-1 text-xs text-destructive">{errors.compareAtPrice}</p>
             ) : (
               discountHint && <p className="mt-1 text-xs text-success">{discountHint}</p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="product-cost" className="mb-1.5 block">
+              Costo ({currency}, opcional · solo lo ves tú)
+            </Label>
+            <Input
+              id="product-cost"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={values.costPrice}
+              onChange={(e) => update("costPrice", e.target.value)}
+              placeholder="Lo que te costó cada unidad"
+            />
+            {errors.costPrice ? (
+              <p className="mt-1 text-xs text-destructive">{errors.costPrice}</p>
+            ) : (
+              values.costPrice.trim() && Number(values.price) > 0 && (
+                <PriceWarningText
+                  price={Number(values.price)}
+                  cost={Number(values.costPrice)}
+                  minMarginPercent={minMarginPercent}
+                />
+              )
             )}
           </div>
 

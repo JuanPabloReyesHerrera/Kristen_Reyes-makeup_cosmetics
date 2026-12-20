@@ -1,4 +1,5 @@
 import { StoreSettingsForm } from "@/features/settings";
+import { MinMarginForm } from "@/features/profit";
 
 export function SettingsPage() {
   return (
@@ -10,6 +11,7 @@ export function SettingsPage() {
         </p>
       </div>
       <StoreSettingsForm />
+      <MinMarginForm />
     </div>
   );
 }

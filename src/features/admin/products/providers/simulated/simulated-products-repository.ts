@@ -1,4 +1,4 @@
-import type { Category, ProductFull } from "@/shared/domain/types";
+import type { Category, AdminProduct } from "@/shared/domain/types";
 import {
   categoryWithChildren,
   matchesFilters,
@@ -8,7 +8,7 @@ import {
   type ProductsRepository,
 } from "../../core/products-repository";
 import { getSimulatedCategories } from "../../../categories/providers/simulated/simulated-categories-repository";
-import { MOCK_PRODUCTS } from "./sample-products";
+import { MOCK_COSTS, MOCK_PRODUCTS } from "./sample-products";
 
 // Proveedor en memoria con los datos de ejemplo. Los cambios viven
 // mientras la pestaña esté abierta (se pierden al recargar).
@@ -22,20 +22,21 @@ export function createSimulatedProductsRepository(): ProductsRepository {
     if (error) throw new Error(error);
   };
 
-  let products: ProductFull[] = MOCK_PRODUCTS.map((p) => ({
+  let products: AdminProduct[] = MOCK_PRODUCTS.map((p) => ({
     ...p,
     images: [...p.images],
     category: findCategory(p.categoryId),
     characteristics: [],
+    costPrice: MOCK_COSTS[p.id] ?? null,
   }));
 
-  const clone = (p: ProductFull): ProductFull => ({
+  const clone = (p: AdminProduct): AdminProduct => ({
     ...p,
     images: [...p.images],
     characteristics: p.characteristics.map((c) => ({ ...c })),
   });
 
-  const replace = (id: string, change: (p: ProductFull) => ProductFull) => {
+  const replace = (id: string, change: (p: AdminProduct) => AdminProduct) => {
     const current = products.find((p) => p.id === id);
     if (!current) throw new Error(`Producto no encontrado: ${id}`);
     const next = change(current);
@@ -50,6 +51,7 @@ export function createSimulatedProductsRepository(): ProductsRepository {
     category: findCategory(input.categoryId),
     price: input.price,
     compareAtPrice: input.compareAtPrice,
+    costPrice: input.costPrice,
     count: input.count,
     description: input.description,
     details: input.details,
@@ -75,7 +77,7 @@ export function createSimulatedProductsRepository(): ProductsRepository {
     async create(input) {
       ensureValid(input);
       const now = new Date().toISOString();
-      const product: ProductFull = {
+      const product: AdminProduct = {
         ...fromInput(input),
         id: `p-${Date.now()}`,
         slug: slugify(input.name),

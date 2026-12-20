@@ -157,3 +157,14 @@ export const MOCK_PRODUCTS: Product[] = [
     updatedAt: "2025-03-06T00:00:00Z",
   },
 ];
+
+/**
+ * Costos de ejemplo (solo panel). Uno sano (40 %), uno con margen bajo, uno por debajo
+ * del costo y el resto sin dato, para ver los tres avisos al maquetar.
+ */
+export const MOCK_COSTS: Record<string, number> = {
+  p1: 40800,
+  p2: 87000,
+  p3: 88000,
+  p4: 56000,
+};

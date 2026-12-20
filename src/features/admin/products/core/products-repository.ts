@@ -1,4 +1,4 @@
-import type { Category, ProductCharacteristic, ProductFull } from "@/shared/domain/types";
+import type { Category, ProductCharacteristic, AdminProduct } from "@/shared/domain/types";
 
 // Contrato de datos del admin de productos. Los componentes solo conocen
 // esta interfaz; el proveedor (simulated hoy, supabase después) se elige
@@ -17,6 +17,8 @@ export interface ProductInput {
   price: number;
   /** Precio anterior; null = sin oferta. Si se da, debe ser mayor que price. */
   compareAtPrice: number | null;
+  /** Costo de adquisición; null = sin dato. Solo el panel lo ve. */
+  costPrice: number | null;
   count: number;
   description: string;
   /** Descripción detallada (página del producto); "" = sin texto. */
@@ -27,11 +29,11 @@ export interface ProductInput {
 }
 
 export interface ProductsRepository {
-  list(filters?: ProductsListFilters): Promise<ProductFull[]>;
+  list(filters?: ProductsListFilters): Promise<AdminProduct[]>;
   listCategories(): Promise<Category[]>;
-  create(input: ProductInput): Promise<ProductFull>;
-  update(id: string, input: ProductInput): Promise<ProductFull>;
-  setActive(id: string, isActive: boolean): Promise<ProductFull>;
+  create(input: ProductInput): Promise<AdminProduct>;
+  update(id: string, input: ProductInput): Promise<AdminProduct>;
+  setActive(id: string, isActive: boolean): Promise<AdminProduct>;
   /** Marcas ya usadas (sin repetir, sin vacías), para autocompletar. */
   listBrands(): Promise<string[]>;
   /** Sube una imagen y devuelve su URL pública. */
@@ -47,6 +49,8 @@ export function validateProductInput(input: ProductInput, categories: Category[]
     (!Number.isFinite(input.compareAtPrice) || input.compareAtPrice <= input.price)
   )
     return "El precio anterior debe ser mayor que el precio actual (o déjalo vacío)";
+  if (input.costPrice !== null && (!Number.isFinite(input.costPrice) || input.costPrice < 0))
+    return "Ingresa un costo válido (o déjalo vacío)";
   if (!Number.isInteger(input.count) || input.count < 0) return "El stock debe ser un número entero";
   if (!categories.some((c) => c.id === input.categoryId)) return "Elige una categoría";
   return null;
@@ -61,7 +65,7 @@ export function categoryWithChildren(categoryId: string, categories: Category[])
 }
 
 export function matchesFilters(
-  product: ProductFull,
+  product: AdminProduct,
   filters: ProductsListFilters = {},
   categoryIds: Set<string> | null = null,
 ) {

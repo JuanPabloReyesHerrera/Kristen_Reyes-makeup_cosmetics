@@ -3,8 +3,8 @@
 import { and, asc, desc, eq, ilike, inArray, ne, or, type SQL } from "drizzle-orm";
 import { adminDb } from "@/shared/db/client";
 import { categories, productCharacteristics, products } from "@/shared/db/schema";
-import { toCategory, toProductFull } from "@/shared/db/mappers";
-import type { Category, ProductFull } from "@/shared/domain/types";
+import { toCategory, toAdminProduct } from "@/shared/db/mappers";
+import type { Category, AdminProduct } from "@/shared/domain/types";
 import { requireAdmin } from "@/shared/supabase/require-admin";
 import { uniqueSlug } from "../../../core/unique-slug";
 import { revalidateStore } from "../../../core/revalidate-store";
@@ -25,13 +25,13 @@ const listAllCategories = async (): Promise<Category[]> =>
 
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-const findFull = async (id: string): Promise<ProductFull> => {
+const findFull = async (id: string): Promise<AdminProduct> => {
   const row = await adminDb.query.products.findFirst({
     where: eq(products.id, id),
     with: withRelations,
   });
   if (!row) throw new Error("Producto no encontrado");
-  return toProductFull(row);
+  return toAdminProduct(row);
 };
 
 const cleanCharacteristics = (input: ProductInput, productId: string) =>
@@ -46,6 +46,7 @@ const productValues = (input: ProductInput) => ({
   categoryId: input.categoryId,
   price: input.price.toFixed(2), // numeric(10,2) se escribe como texto
   compareAtPrice: input.compareAtPrice === null ? null : input.compareAtPrice.toFixed(2),
+  costPrice: input.costPrice === null ? null : input.costPrice.toFixed(2),
   count: input.count,
   description: input.description.trim(),
   details: input.details.trim(),
@@ -59,7 +60,7 @@ const ensureValid = async (input: ProductInput) => {
   if (error) throw new Error(error);
 };
 
-export async function listProductsAction(filters: ProductsListFilters = {}): Promise<ProductFull[]> {
+export async function listProductsAction(filters: ProductsListFilters = {}): Promise<AdminProduct[]> {
   await requireAdmin();
   const conditions: SQL[] = [];
 
@@ -82,7 +83,7 @@ export async function listProductsAction(filters: ProductsListFilters = {}): Pro
     with: withRelations,
     orderBy: desc(products.createdAt),
   });
-  return rows.map(toProductFull);
+  return rows.map(toAdminProduct);
 }
 
 export async function listProductCategoriesAction(): Promise<Category[]> {
@@ -90,7 +91,7 @@ export async function listProductCategoriesAction(): Promise<Category[]> {
   return listAllCategories();
 }
 
-export async function createProductAction(input: ProductInput): Promise<ProductFull> {
+export async function createProductAction(input: ProductInput): Promise<AdminProduct> {
   await requireAdmin();
   await ensureValid(input);
   const taken = await adminDb.select({ slug: products.slug }).from(products);
@@ -109,7 +110,7 @@ export async function createProductAction(input: ProductInput): Promise<ProductF
   return findFull(id);
 }
 
-export async function updateProductAction(id: string, input: ProductInput): Promise<ProductFull> {
+export async function updateProductAction(id: string, input: ProductInput): Promise<AdminProduct> {
   await requireAdmin();
   await ensureValid(input);
   // El slug no cambia al renombrar, para no romper enlaces.
@@ -129,7 +130,7 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   return findFull(id);
 }
 
-export async function setProductActiveAction(id: string, isActive: boolean): Promise<ProductFull> {
+export async function setProductActiveAction(id: string, isActive: boolean): Promise<AdminProduct> {
   await requireAdmin();
   const updated = await adminDb
     .update(products)

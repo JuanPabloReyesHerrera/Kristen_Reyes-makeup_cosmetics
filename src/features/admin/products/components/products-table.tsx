@@ -10,16 +10,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/ui/table";
-import type { Category, ProductFull } from "@/shared/domain/types";
+import type { Category, AdminProduct } from "@/shared/domain/types";
 import { useFormatPrice } from "@/shared/lib/currency-context";
+import { MarginLabel } from "@/features/profit";
 import { ProductStatusBadge } from "./product-status-badge";
 import { categoryLabel } from "../../categories/core/category-tree";
 
 interface ProductsTableProps {
-  products: ProductFull[];
+  products: AdminProduct[];
   categories: Category[];
-  onEdit: (product: ProductFull) => void;
-  onToggleActive: (product: ProductFull) => void;
+  onEdit: (product: AdminProduct) => void;
+  onToggleActive: (product: AdminProduct) => void;
+  minMarginPercent: number;
 }
 
 export function ProductsTable({
@@ -27,6 +29,7 @@ export function ProductsTable({
   categories,
   onEdit,
   onToggleActive,
+  minMarginPercent,
 }: ProductsTableProps) {
   const formatPrice = useFormatPrice();
   const categoryName = (categoryId: string) => {
@@ -43,6 +46,7 @@ export function ProductsTable({
               <TableHead>Producto</TableHead>
               <TableHead>Categoría</TableHead>
               <TableHead>Precio</TableHead>
+              <TableHead>Margen</TableHead>
               <TableHead>Stock</TableHead>
               <TableHead>Vendidos</TableHead>
               <TableHead>Estado</TableHead>
@@ -52,7 +56,7 @@ export function ProductsTable({
           <TableBody>
             {products.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="py-12 text-center">
+                <TableCell colSpan={8} className="py-12 text-center">
                   <PackageSearch className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
                     No se encontraron productos
@@ -82,6 +86,9 @@ export function ProductsTable({
                   {categoryName(product.categoryId)}
                 </TableCell>
                 <TableCell className="text-sm">{formatPrice(product.price)}</TableCell>
+                <TableCell className="text-sm">
+                  <MarginLabel price={product.price} cost={product.costPrice} minMarginPercent={minMarginPercent} />
+                </TableCell>
                 <TableCell className="text-sm">
                   {product.count}
                   {product.count === 0 && product.isActive && (

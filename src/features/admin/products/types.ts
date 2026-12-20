@@ -18,6 +18,7 @@ export interface ProductFormValues {
   categoryId: string;
   price: string; // texto mientras se edita, se parsea al enviar
   compareAtPrice: string; // vacío = sin oferta
+  costPrice: string; // vacío = sin costo (solo panel)
   count: string;
   description: string;
   details: string;

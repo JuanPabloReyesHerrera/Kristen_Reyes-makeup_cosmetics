@@ -43,6 +43,14 @@ export type ProductFull = Product & {
   characteristics: ProductCharacteristic[];
 };
 
+/**
+ * Producto tal como lo ve el panel: con el costo de adquisición. Solo sale de acciones con
+ * requireAdmin(); la tienda pública usa ProductFull, que no lo tiene.
+ */
+export type AdminProduct = ProductFull & {
+  costPrice: number | null; // lo que le costó a Kristen; null = sin dato
+};
+
 // ── Órdenes ───────────────────────────────────────────────────
 
 export type OrderStatus =
