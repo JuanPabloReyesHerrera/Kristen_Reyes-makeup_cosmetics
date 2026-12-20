@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
 import type { SocialLink } from "@/shared/domain/types";
 import { primaryFirst, socialHandle, socialLabel } from "@/shared/lib/social";
@@ -9,6 +10,8 @@ interface ContactPageProps {
   whatsapp: string;
   /** Redes sociales; la principal va como botón y las demás debajo. */
   socials: SocialLink[];
+  /** Bloque de información legal (lo arma la ruta con policies); opcional. */
+  legal?: ReactNode;
 }
 
 const GREETING = "Hola, quiero hacer una consulta.";
@@ -16,7 +19,7 @@ const GREETING = "Hola, quiero hacer una consulta.";
 const socialText = (social: SocialLink) =>
   [socialLabel(social.platform), socialHandle(social)].filter(Boolean).join(" · ");
 
-export function ContactPage({ whatsapp, socials }: ContactPageProps) {
+export function ContactPage({ whatsapp, socials, legal }: ContactPageProps) {
   const [primary, ...others] = primaryFirst(socials);
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-8 px-4 py-16 text-center md:py-24">
@@ -73,6 +76,8 @@ export function ContactPage({ whatsapp, socials }: ContactPageProps) {
           </ul>
         </section>
       )}
+
+      {legal}
     </main>
   );
 }

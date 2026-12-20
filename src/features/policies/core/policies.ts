@@ -38,9 +38,17 @@ export interface PolicyLink {
   title: string;
 }
 
-/** Enlaces de las páginas con texto, para el pie y la casilla del pedido. */
+/**
+ * /envios: el texto de «Envíos» como página propia (como la política de envíos de Shopify).
+ * Va aparte de POLICY_PAGES porque su campo ya tiene sección en el formulario y sale también en términos.
+ */
+export const SHIPPING_PAGE = { key: "shippingText", href: "/envios", title: "Envíos" } as const;
+
+/** Enlaces de las páginas con texto, para el pie, el sitemap y la casilla del pedido. */
 export const publishedLinks = (policies: StorePolicies | null): PolicyLink[] =>
-  POLICY_PAGES.filter((page) => policies?.[page.key].trim()).map(({ href, title }) => ({ href, title }));
+  [...POLICY_PAGES, SHIPPING_PAGE]
+    .filter((page) => policies?.[page.key].trim())
+    .map(({ href, title }) => ({ href, title }));
 
 /** Marca de las plantillas: lo que Kristen debe decidir antes de publicar. */
 export const PLACEHOLDER = /\[COMPLETAR[^\]]*\]/;
