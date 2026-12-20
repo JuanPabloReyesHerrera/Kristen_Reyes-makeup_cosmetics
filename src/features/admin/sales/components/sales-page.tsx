@@ -84,6 +84,27 @@ export function SalesPage() {
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard
+              label="Ganancia"
+              value={formatPrice(summary.profit.profit)}
+              tone={summary.profit.profit < 0 ? "danger" : "default"}
+              hint="Vendido menos lo que te costó"
+            />
+            <StatCard
+              label="Margen"
+              value={summary.profit.margin === null ? "—" : `${summary.profit.margin} %`}
+              hint="De lo vendido con costo"
+            />
+            <StatCard label="Costo de lo vendido" value={formatPrice(summary.profit.cost)} />
+            <StatCard
+              label="Sin costo"
+              value={units(summary.profit.unitsWithoutCost)}
+              tone={summary.profit.unitsWithoutCost > 0 ? "warning" : "default"}
+              hint={summary.profit.unitsWithoutCost > 0 ? "Pon el costo en Productos para contarlas" : "Todo lo vendido tiene costo"}
+            />
+          </div>
+
           <p className="text-sm text-muted-foreground">
             {summary.confirmed} confirmados · {summary.shipped} enviados · {summary.delivered} entregados ·{" "}
             {summary.cancelled} cancelados
@@ -109,7 +130,12 @@ export function SalesPage() {
                       <span className="block text-xs text-muted-foreground sm:hidden">{units(product.units)}</span>
                     </span>
                     <span className="hidden shrink-0 text-muted-foreground sm:block">{units(product.units)}</span>
-                    <span className="shrink-0 text-right font-medium sm:w-28">{formatPrice(product.revenue)}</span>
+                    <span className="shrink-0 text-right sm:w-28">
+                      <span className="block font-medium">{formatPrice(product.revenue)}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {product.profit === null ? "sin costo" : `gana ${formatPrice(product.profit)}`}
+                      </span>
+                    </span>
                   </li>
                 ))}
               </ol>

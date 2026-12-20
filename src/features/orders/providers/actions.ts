@@ -14,7 +14,7 @@ import { catalogRepository } from "@/features/catalog";
 import { canMoveTo, COUNTED_STATUSES, isOrderStatus, ORDER_STATUS_LABELS } from "../core/order-status";
 import { mergeItems, phoneDigits, validateOrderInput } from "../core/validate-order";
 import { matchesOrder, type OrdersFilters } from "../core/order-filters";
-import { summarizeSales, type SalesRange, type SalesSummary } from "../core/sales-summary";
+import { summarizeSales, type CostOf, type SalesRange, type SalesSummary } from "../core/sales-summary";
 import {
   checkFormGuard,
   checkRateLimits,
@@ -35,6 +35,13 @@ let simulatedOrders: Order[] = [];
 let simulatedNumber = 1000;
 /** Huella de la conexión de cada pedido simulado (en la base va en orders.client_hash). */
 const simulatedClientHash = new Map<string, string>();
+/** Costo por unidad de cada línea simulada (en la base va en order_items.unit_cost). */
+const simulatedUnitCost = new Map<string, number | null>();
+/**
+ * El catálogo simulado no tiene costos (son solo del panel): para maquetar Ventas, cada línea
+ * simulada «cuesta» el 60 % de su precio. No se usa con la base real.
+ */
+const SIMULATED_COST_RATIO = 0.6;
 
 /**
  * Huella de la conexión: hash de la IP con una sal secreta. No se guarda la IP;
@@ -76,18 +83,29 @@ interface PricedProduct {
   price: number;
   count: number;
   isActive: boolean;
+  /** Costo actual (solo servidor; nunca vuelve al navegador). */
+  cost: number | null;
 }
 
 async function productsFor(ids: string[]): Promise<PricedProduct[]> {
   if (dataProvider === "simulated") {
     const { items } = await catalogRepository.listProducts({}, { limit: 1000 });
-    return items.filter((p) => ids.includes(p.id));
+    return items
+      .filter((p) => ids.includes(p.id))
+      .map((p) => ({ ...p, cost: Math.round(p.price * SIMULATED_COST_RATIO * 100) / 100 }));
   }
   const rows = await db
-    .select({ id: products.id, name: products.name, price: products.price, count: products.count, isActive: products.isActive })
+    .select({
+      id: products.id,
+      name: products.name,
+      price: products.price,
+      count: products.count,
+      isActive: products.isActive,
+      cost: products.costPrice,
+    })
     .from(products)
     .where(inArray(products.id, ids));
-  return rows.map((r) => ({ ...r, price: parseFloat(r.price) }));
+  return rows.map((r) => ({ ...r, price: parseFloat(r.price), cost: r.cost === null ? null : parseFloat(r.cost) }));
 }
 
 const unitsText = (n: number) => (n === 1 ? "1 unidad" : `${n} unidades`);
@@ -110,6 +128,8 @@ export async function createOrderAction(
   const items = mergeItems(input.items);
   const found = await productsFor(items.map((i) => i.productId));
   const lines: Omit<OrderItem, "id">[] = [];
+  // Costo de cada línea, aparte: el pedido vuelve al navegador de la clienta y no debe llevarlo.
+  const lineCosts: (number | null)[] = [];
   for (const item of items) {
     const product = found.find((p) => p.id === item.productId);
     if (!product || !product.isActive)
@@ -123,6 +143,7 @@ export async function createOrderAction(
             : `De «${product.name}» solo quedan ${unitsText(product.count)}.`,
       };
     lines.push({ productId: product.id, productName: product.name, quantity: item.quantity, unitPrice: product.price });
+    lineCosts.push(product.cost);
   }
   const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
   const contact = {
@@ -143,7 +164,11 @@ export async function createOrderAction(
       status: "pending",
       ...contact,
       total,
-      items: lines.map((l) => ({ id: crypto.randomUUID(), ...l })),
+      items: lines.map((l, i) => {
+        const id = crypto.randomUUID();
+        simulatedUnitCost.set(id, lineCosts[i]);
+        return { id, ...l };
+      }),
       createdAt: now,
       updatedAt: now,
     };
@@ -159,7 +184,14 @@ export async function createOrderAction(
       .returning();
     const itemRows = await tx
       .insert(orderItems)
-      .values(lines.map((l) => ({ orderId: row.id, ...l, unitPrice: l.unitPrice.toFixed(2) })))
+      .values(
+        lines.map((l, i) => ({
+          orderId: row.id,
+          ...l,
+          unitPrice: l.unitPrice.toFixed(2),
+          unitCost: lineCosts[i] === null ? null : lineCosts[i]!.toFixed(2),
+        })),
+      )
       .returning();
     return toOrder({ ...row, items: itemRows });
   });
@@ -190,12 +222,31 @@ const validDate = (value: string | null) => {
   return date;
 };
 
+/**
+ * Costo de cada línea: el guardado al vender (order_items.unit_cost) y, en líneas anteriores
+ * a ese campo, el costo actual del producto (decisión de Juan Pablo, 2026-12-20). Solo servidor.
+ */
+async function costLookup(items: { id: string; productId: string; unitCost: string | null }[]): Promise<CostOf> {
+  const saved = new Map(items.filter((i) => i.unitCost !== null).map((i) => [i.id, parseFloat(i.unitCost!)]));
+  const missing = [...new Set(items.filter((i) => i.unitCost === null).map((i) => i.productId))];
+  const current = new Map<string, number>();
+  if (missing.length) {
+    const rows = await db
+      .select({ id: products.id, cost: products.costPrice })
+      .from(products)
+      .where(inArray(products.id, missing));
+    for (const r of rows) if (r.cost !== null) current.set(r.id, parseFloat(r.cost));
+  }
+  return (item) => saved.get(item.id) ?? current.get(item.productId) ?? null;
+}
+
 /** Resumen de lo vendido en el periodo (por fecha del pedido). Exige admin. */
 export async function salesSummaryAction(range: SalesRange): Promise<SalesSummary> {
   await requireAdmin();
   const from = validDate(range.from);
   const to = validDate(range.to);
-  if (dataProvider === "simulated") return summarizeSales(simulatedOrders, range);
+  if (dataProvider === "simulated")
+    return summarizeSales(simulatedOrders, range, (item) => simulatedUnitCost.get(item.id) ?? null);
 
   const where: SQL[] = [];
   if (from) where.push(gte(orders.createdAt, from));
@@ -204,7 +255,7 @@ export async function salesSummaryAction(range: SalesRange): Promise<SalesSummar
     where: where.length ? and(...where) : undefined,
     with: { items: true },
   });
-  return summarizeSales(rows.map(toOrder), range);
+  return summarizeSales(rows.map(toOrder), range, await costLookup(rows.flatMap((r) => r.items)));
 }
 
 export async function updateOrderStatusAction(id: string, status: OrderStatus): Promise<Order> {
