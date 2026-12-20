@@ -1,6 +1,7 @@
 // API pública de profit: margen y avisos de precio frente al costo (solo panel).
 export {
   DEFAULT_MIN_MARGIN_PERCENT,
+  formatPercent,
   marginPercent,
   priceWarning,
   unitProfit,

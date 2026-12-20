@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { getMinMarginAction, saveMinMarginAction } from "../providers/actions";
+import { validateMinMargin } from "../core/margin";
 
 /** «Margen mínimo» en Datos de la tienda: por debajo, el panel avisa al poner un precio. */
 export function MinMarginForm() {
@@ -17,6 +18,9 @@ export function MinMarginForm() {
   }, []);
 
   const save = async () => {
+    // Se revisa aquí: en producción Next no muestra el texto de los errores del servidor.
+    const error = validateMinMargin(Number(value));
+    if (error) return setMessage({ ok: false, text: error });
     setSaving(true);
     try {
       const saved = await saveMinMarginAction(Number(value));

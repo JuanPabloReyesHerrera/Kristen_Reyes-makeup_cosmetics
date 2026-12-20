@@ -1,4 +1,4 @@
-import { marginPercent, priceWarning } from "../core/margin";
+import { formatPercent, marginPercent, priceWarning } from "../core/margin";
 
 interface PriceWarningTextProps {
   price: number;
@@ -17,5 +17,5 @@ export function PriceWarningText({ price, cost, minMarginPercent }: PriceWarning
         {warning.message}
       </p>
     );
-  return <p className="mt-1 text-xs text-muted-foreground">Margen: {margin} %</p>;
+  return <p className="mt-1 text-xs text-muted-foreground">Margen: {formatPercent(margin)}</p>;
 }

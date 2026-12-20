@@ -6,6 +6,9 @@ export const DEFAULT_MIN_MARGIN_PERCENT = 30;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** «10,2 %»: coma decimal, como se escribe en Bolivia. */
+export const formatPercent = (n: number) => `${n.toLocaleString("es-BO", { maximumFractionDigits: 1 })} %`;
+
 /** Ganancia por unidad (precio − costo). null si no hay costo. */
 export function unitProfit(price: number, cost: number | null): number | null {
   if (cost === null || !Number.isFinite(cost)) return null;
@@ -30,9 +33,9 @@ export function priceWarning(price: number, cost: number | null, minMarginPercen
   const margin = marginPercent(price, cost);
   if (margin === null || cost === null) return null;
   if (price < cost)
-    return { kind: "below-cost", message: `Vendes por debajo del costo: pierdes ${round2(cost - price)} por unidad.` };
+    return { kind: "below-cost", message: `Vendes por debajo del costo: pierdes ${round2(cost - price).toLocaleString("es-BO")} por unidad.` };
   if (margin < minMarginPercent)
-    return { kind: "low-margin", message: `Margen de ${margin} %, menor que el mínimo de ${minMarginPercent} %.` };
+    return { kind: "low-margin", message: `Margen de ${formatPercent(margin)}, menor que el mínimo de ${formatPercent(minMarginPercent)}.` };
   return null;
 }
 

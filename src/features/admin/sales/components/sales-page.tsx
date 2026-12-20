@@ -6,6 +6,7 @@ import { getSalesSummary, type SalesSummary } from "@/features/orders";
 import { useFormatPrice } from "@/shared/lib/currency-context";
 import { cn } from "@/shared/lib/utils";
 import { StatCard } from "../../dashboard/components/stat-card";
+import { formatPercent } from "@/features/profit";
 import { periodRange, SALES_PERIODS, type SalesPeriod } from "../core/periods";
 
 const units = (n: number) => (n === 1 ? "1 unidad" : `${n} unidades`);
@@ -93,7 +94,7 @@ export function SalesPage() {
             />
             <StatCard
               label="Margen"
-              value={summary.profit.margin === null ? "—" : `${summary.profit.margin} %`}
+              value={summary.profit.margin === null ? "—" : formatPercent(summary.profit.margin)}
               hint="De lo vendido con costo"
             />
             <StatCard label="Costo de lo vendido" value={formatPrice(summary.profit.cost)} />

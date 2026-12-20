@@ -1,4 +1,4 @@
-import { marginPercent, priceWarning } from "../core/margin";
+import { formatPercent, marginPercent, priceWarning } from "../core/margin";
 
 interface MarginLabelProps {
   price: number;
@@ -12,5 +12,5 @@ export function MarginLabel({ price, cost, minMarginPercent }: MarginLabelProps)
   if (margin === null) return <span className="text-muted-foreground" title="Sin costo">—</span>;
   const warning = priceWarning(price, cost, minMarginPercent);
   const tone = !warning ? "" : warning.kind === "below-cost" ? "text-destructive" : "text-warning";
-  return <span className={tone} title={warning?.message}>{margin} %</span>;
+  return <span className={tone} title={warning?.message}>{formatPercent(margin)}</span>;
 }
