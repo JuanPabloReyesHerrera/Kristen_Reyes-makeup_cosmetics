@@ -9,9 +9,9 @@
 ## 2. Contrato
 - `index.ts` → `DashboardPage`, `ProductsPage`, `OrdersPage({ storeWhatsapp })`, `SalesPage`, `CategoriesPage`, `SettingsPage`, `AdminShell({ showSignOut, storeName })`, `LoginForm`, `isAdminAuthRequired`.
 - Interno (no sale por `index.ts`): `products/core/products-repository.ts`
-  - `ProductsRepository { list(filters?): Promise<ProductFull[]>; listCategories(): Promise<Category[]>; create(input): Promise<ProductFull>; update(id, input): Promise<ProductFull>; setActive(id, isActive): Promise<ProductFull>; listBrands(): Promise<string[]>; uploadImage(file): Promise<string> }`. **Sin `delete`**: los productos se desactivan.
+  - `ProductsRepository { list(filters?): Promise<AdminProduct[]>; listCategories(): Promise<Category[]>; create(input): Promise<AdminProduct>; update(id, input): Promise<AdminProduct>; setActive(id, isActive): Promise<AdminProduct>; listBrands(): Promise<string[]>; uploadImage(file): Promise<string> }`. **Sin `delete`**: los productos se desactivan.
   - `ProductsListFilters { search?, categoryId?: string | "all", status?: "all" | "active" | "inactive" }`.
-  - `ProductInput { name, marca, categoryId, price: number, compareAtPrice: number | null, count: number, description, details, isActive, images: string[], characteristics: ProductCharacteristic[] }`.
+  - `ProductInput { name, marca, categoryId, price: number, compareAtPrice: number | null, costPrice: number | null, count: number, description, details, isActive, images: string[], characteristics: ProductCharacteristic[] }`.
   - Proveedores: `providers/simulated/` (en memoria, se pierde al recargar) y `providers/supabase/` (Server Actions con `requireAdmin()`).
 
 ## 3. Independencia
@@ -85,3 +85,4 @@ Interfaz detrás de contratos. Las escrituras reales van por Server Actions en `
 | 2026-12-06 | ORQUESTADOR: `/admin/orders` (búsqueda, filtro por estado, ficha con cambio de estado y WhatsApp a la clienta), aviso de pendientes en el resumen, «Descripción detallada» en productos, foto en categorías (`uploadImage` en `CategoriesRepository`) | `orders/**`, `dashboard/components/dashboard-page.tsx`, `products/**`, `categories/**` | chrome-headless-shell (simulado) |
 | 2026-12-07 | ORQUESTADOR: `/admin/sales` («Ventas»): periodos, tarjetas (vendido, unidades, ticket promedio, por confirmar), conteo por estado y productos más vendidos; enlace en la navegación | `sales/**`, `components/admin-nav.tsx`, `index.ts`, `app/admin/(panel)/sales/page.tsx` | chrome-headless-shell (simulado, escritorio y móvil) |
 | 2026-12-07 | ORQUESTADOR: la ficha del pedido muestra barrio, ciudad y departamento | `orders/components/order-detail-sheet.tsx` | chrome-headless-shell (simulado) |
+| 2026-12-20 | ORQUESTADOR: costo en el formulario de producto (`costPrice`), columna «Margen», avisos de `@/features/profit`; productos del panel como `AdminProduct`; Ventas con ganancia, margen, costo de lo vendido y unidades sin costo; «Margen mínimo» en Datos de la tienda; login con un solo mensaje de error | `products/**`, `sales/components/sales-page.tsx`, `settings/settings-page.tsx`, `auth/actions.ts` | `pnpm check`, Chromium (simulado) |
