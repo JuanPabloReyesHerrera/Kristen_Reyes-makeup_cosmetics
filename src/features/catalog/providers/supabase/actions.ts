@@ -29,10 +29,30 @@ export async function listCatalogCategoriesAction(): Promise<Category[]> {
   return visibleCategories();
 }
 
+/** Tope del texto de búsqueda (un nombre de producto cabe de sobra). */
+const MAX_SEARCH = 100;
+const finiteOrUndefined = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? value : undefined;
+
+/**
+ * Esta acción es pública: cualquiera puede llamarla con lo que quiera, no solo el catálogo.
+ * Se normalizan las entradas para que un valor raro dé una lista vacía y no un error.
+ */
+function cleanFilters(filters: CatalogFilters): CatalogFilters {
+  return {
+    categoryId: typeof filters?.categoryId === "string" ? filters.categoryId : undefined,
+    search: typeof filters?.search === "string" ? filters.search.slice(0, MAX_SEARCH) : undefined,
+    minPrice: finiteOrUndefined(filters?.minPrice),
+    maxPrice: finiteOrUndefined(filters?.maxPrice),
+    onSale: filters?.onSale === true,
+  };
+}
+
 export async function listCatalogProductsAction(
-  filters: CatalogFilters,
+  rawFilters: CatalogFilters,
   { cursor, limit }: CatalogPagination,
 ): Promise<CatalogProductsPage> {
+  const filters = cleanFilters(rawFilters);
   const visible = await visibleCategories();
   let categoryIds = visible.map((c) => c.id);
   if (filters.categoryId) {
@@ -66,8 +86,8 @@ export async function listCatalogProductsAction(
   }
 
   // Cursor = desplazamiento (offset) como texto, igual que el simulado.
-  const offset = Math.max(0, Number(cursor ?? 0) || 0);
-  const pageSize = Math.min(MAX_LIMIT, Math.max(1, limit));
+  const offset = Math.max(0, Math.trunc(Number(cursor ?? 0)) || 0);
+  const pageSize = Math.min(MAX_LIMIT, Math.max(1, Math.trunc(Number(limit)) || 1));
   const rows = await db.query.products.findMany({
     where: and(...conditions),
     with: { category: true, characteristics: true },
