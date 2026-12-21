@@ -13,6 +13,10 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Solo HTTPS durante 2 años, aunque alguien escriba http:// (Vercel ya redirige; esto lo fija en el navegador).
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  // Una ventana abierta desde otra página no puede manipular la tienda ni el panel.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
 const nextConfig: NextConfig = {
