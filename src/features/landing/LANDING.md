@@ -8,7 +8,7 @@
 - **Deben saber los demás:** la navbar usa `BuyBotton` de `@/features/cart`. La portada muestra `ProductCarousel` de `@/features/catalog`.
 
 ## 2. Contrato
-- `landing/index.ts` → `HeroBackdrop({ images, name, priority? })` (dentro de un `<main>` `relative isolate`; nunca en algo que recorte, o Safari corta la foto), `Hero({ productsAnchor, hasBackdrop })`, `BackGroundImage({ imageSrcs, alt, className?, interval?, priority? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
+- `landing/index.ts` → `HeroBackdrop({ images, name, priority? })` (dentro de un `<main>` `relative isolate`; nunca en algo que recorte, o Safari corta la foto), `Hero({ hasBackdrop, title, children })`, `BackGroundImage({ imageSrcs, alt, className?, interval?, priority? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
 - `navigation/index.ts` → `Navbar({ categories?, brand })`, `Footer({ whatsapp, name })`, tipo `NavSubLink`. El logo del menú se limita a 40 px de alto y 160 px de ancho; sin logo, escribe el nombre.
 
 ## 3. Independencia
@@ -76,3 +76,4 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 | 2026-12-07 | ORQUESTADOR: secciones a pantalla completa, `HeroBackdrop` (fotos quietas sin recorte, por Safari), rotación con fotos precargadas, menú con nombre si no hay logo, áreas seguras del iPhone | `landing/components/hero.tsx`, `background-image.tsx`, `navigation/components/nav-bar.tsx`, `footer.tsx` | chrome-headless-shell, WebKit de macOS y iPhone (Juan Pablo) |
 | 2026-12-07 | ORQUESTADOR: carrito junto al menú ☰ en móvil (quitado del panel del menú); menú en `z-40` para no tapar los paneles; el panel muestra el nombre de la marca | `navigation/components/nav-bar.tsx`, `mobile-navbar.tsx` | chrome-headless-shell (móvil y escritorio) |
 | 2026-12-26 | ORQUESTADOR: `Hero` recibe las filas como `children` (más vendidos y novedades) y un `title` que va como `h1` oculto; ya no muestra etiqueta, subtítulo, texto ni botones | `components/hero.tsx`, `app/(store)/page.tsx` | Chromium simulado (escritorio e iPhone 13) |
+| 2026-12-26 | ORQUESTADOR: la portada ya no lleva la cuadrícula de Novedades encima del hero (opción A de Juan Pablo); el hero va primero y sus fotos cargan con prioridad | `app/(store)/page.tsx` | `pnpm check`, Chromium simulado (escritorio e iPhone 13) |
