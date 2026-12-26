@@ -63,7 +63,7 @@ export function ProductDetail({ product, categories, related }: ProductDetailPro
                   {product.count === 1 ? "¡Queda 1 unidad!" : `¡Quedan ${product.count} unidades!`}
                 </p>
               )}
-              <AddToCartButton product={product} />
+              <AddToCartButton product={product} buyNow />
             </div>
           )}
 
