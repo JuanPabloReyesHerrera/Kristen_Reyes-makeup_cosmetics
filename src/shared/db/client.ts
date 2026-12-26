@@ -17,6 +17,27 @@ const client = postgres(process.env.DATABASE_URL!, {
 
 export const db = drizzle(client, { schema });
 
+// ── Transacciones ─────────────────────────────────────────────
+// Con max_pipeline: 0, postgres.js nunca reserva la conexión en `sql.begin` (la condición
+// `sent.length < max_pipeline` corta antes de `onexecute`) y al terminar el BEGIN lanza
+// UNSAFE_TRANSACTION: rompía crear pedidos y guardar productos (producción, 2026-12-26).
+// Por eso las transacciones van por un cliente aparte de 1 conexión con max_pipeline: 1, que
+// sí reserva la conexión, y se hacen de una en una: así nunca hay dos consultas a la vez en
+// esa conexión (cero pipelining, lo que colgaba el pooler) y la tienda sigue funcionando igual.
+const txClient = postgres(process.env.DATABASE_URL!, {
+  prepare: false,
+  max: 1,
+  ...{ max_pipeline: 1 },
+});
+const txDb = drizzle(txClient, { schema });
+
+let lastTransaction: Promise<unknown> = Promise.resolve();
+db.transaction = ((...args: Parameters<typeof txDb.transaction>) => {
+  const run = lastTransaction.then(() => txDb.transaction(...args));
+  lastTransaction = run.catch(() => undefined);
+  return run;
+}) as typeof db.transaction;
+
 // ── Cliente admin ─────────────────────────────────────────────
 // Es el mismo cliente: las dos conexiones entran con el usuario `postgres`,
 // que no está sujeto a RLS. Se mantiene el nombre para marcar en el código
