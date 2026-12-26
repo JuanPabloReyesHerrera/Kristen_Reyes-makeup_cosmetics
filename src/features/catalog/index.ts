@@ -1,5 +1,6 @@
 // API pública de catalog.
 export { ProductCarousel } from "./components/product-carousel";
+export { ProductStoryRow } from "./components/story-row/product-story-row";
 export { MOCK_PRODUCTS, MOCK_CATEGORIES } from "./core/sample-products";
 export { CatalogPage } from "./components/catalog-page/catalog-page";
 export { ProductGrid } from "./components/catalog-page/product-grid";
