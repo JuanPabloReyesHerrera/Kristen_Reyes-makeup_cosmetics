@@ -16,5 +16,6 @@ export type {
   CatalogRepository,
   CatalogFilters,
   CatalogPagination,
+  CatalogOrder,
   CatalogProductsPage,
 } from "./core/catalog-repository";

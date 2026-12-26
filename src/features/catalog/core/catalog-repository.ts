@@ -14,7 +14,15 @@ export interface CatalogFilters {
 export interface CatalogPagination {
   cursor?: string | null;
   limit: number;
+  /**
+   * Orden. `newest` (por defecto): más nuevos primero. `bestSelling`: solo los que se han
+   * vendido al menos una vez, de más a menos unidades vendidas (`saleCount`: pedidos
+   * confirmados, enviados o entregados); a igual venta, el más nuevo primero.
+   */
+  order?: CatalogOrder;
 }
+
+export type CatalogOrder = "newest" | "bestSelling";
 
 export interface CatalogProductsPage {
   items: ProductFull[];

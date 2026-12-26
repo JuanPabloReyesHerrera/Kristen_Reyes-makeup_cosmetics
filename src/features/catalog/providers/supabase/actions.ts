@@ -50,7 +50,7 @@ function cleanFilters(filters: CatalogFilters): CatalogFilters {
 
 export async function listCatalogProductsAction(
   rawFilters: CatalogFilters,
-  { cursor, limit }: CatalogPagination,
+  { cursor, limit, order }: CatalogPagination,
 ): Promise<CatalogProductsPage> {
   const filters = cleanFilters(rawFilters);
   const visible = await visibleCategories();
@@ -73,6 +73,8 @@ export async function listCatalogProductsAction(
   if (filters.maxPrice !== undefined) conditions.push(lte(products.price, String(filters.maxPrice)));
   if (filters.onSale)
     conditions.push(isNotNull(products.compareAtPrice), gt(products.compareAtPrice, products.price));
+  const bestSelling = order === "bestSelling";
+  if (bestSelling) conditions.push(gt(products.saleCount, 0));
   const search = filters.search?.trim();
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
@@ -91,7 +93,11 @@ export async function listCatalogProductsAction(
   const rows = await db.query.products.findMany({
     where: and(...conditions),
     with: { category: true, characteristics: true },
-    orderBy: [desc(products.createdAt), desc(products.id)], // más nuevos primero
+    orderBy: [
+      ...(bestSelling ? [desc(products.saleCount)] : []),
+      desc(products.createdAt), // más nuevos primero
+      desc(products.id),
+    ],
     limit: pageSize + 1, // uno de más para saber si hay otra página
     offset,
   });

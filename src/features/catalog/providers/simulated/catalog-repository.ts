@@ -51,7 +51,7 @@ export const createSimulatedCatalogRepository = ({
     return [...categories].sort((a, b) => a.name.localeCompare(b.name, "es"));
   },
 
-  async listProducts(filters, { cursor, limit }) {
+  async listProducts(filters, { cursor, limit, order }) {
     await wait(delayMs);
     // La categoría elegida incluye sus subcategorías.
     const categoryIds = filters.categoryId
@@ -60,9 +60,13 @@ export const createSimulatedCatalogRepository = ({
           ...categories.filter((c) => c.parentId === filters.categoryId).map((c) => c.id),
         ])
       : null;
+    const bestSelling = order === "bestSelling";
     const filtered = products
-      .filter((p) => matches(p, filters, categoryIds))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)); // más nuevos primero
+      .filter((p) => matches(p, filters, categoryIds) && (!bestSelling || p.saleCount > 0))
+      .sort(
+        (a, b) =>
+          (bestSelling ? b.saleCount - a.saleCount : 0) || b.createdAt.localeCompare(a.createdAt),
+      ); // más nuevos primero (o más vendidos)
 
     const offset = Math.max(0, Number(cursor ?? 0) || 0);
     const end = offset + Math.max(1, limit);
