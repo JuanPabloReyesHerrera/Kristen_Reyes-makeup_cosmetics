@@ -1,4 +1,4 @@
-import { AboutTeaser, SectionHeading } from "@/features/landing";
+import { AboutTeaser, Hero, HeroBackdrop, SectionHeading } from "@/features/landing";
 import {
   catalogRepository,
   CategoryTiles,
@@ -12,6 +12,8 @@ export const revalidate = 60;
 
 /** Productos de cada fila del hero (la fila se repite sola para ser infinita). */
 const ROW_PRODUCTS = 12;
+/** Ancla de «Ver productos» en el hero: la sección de las filas. */
+const PRODUCTS_ANCHOR = "productos";
 
 // Cada lectura tiene su respaldo: si la base falla, la portada sale igual (sin esa sección).
 const safe = <T,>(promise: Promise<T>, fallback: T) =>
@@ -33,15 +35,27 @@ export default async function Home() {
     safe(getStoreSettings(), null),
     getStoreBrand(),
   ]);
+  const heroImages = settings?.heroImages ?? [];
   const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
 
   return (
-    <main className="flex w-full flex-1 flex-col">
+    <main className="relative isolate flex w-full flex-1 flex-col">
+      <HeroBackdrop images={heroImages} name={brand.name} priority />
+
+      <Hero
+        productsAnchor={PRODUCTS_ANCHOR}
+        hasBackdrop={heroImages.length > 0}
+        eyebrow={settings?.heroEyebrow ?? ""}
+        title={settings?.heroTitle || brand.name}
+        subtitle={settings?.heroSubtitle ?? ""}
+        text={settings?.heroText ?? ""}
+      />
+
       <section
-        aria-label="Portada"
-        className="flex min-h-section flex-col justify-center gap-12 bg-background py-10 md:gap-16 md:py-14"
+        id={PRODUCTS_ANCHOR}
+        aria-label="Más vendidos y novedades"
+        className="flex min-h-section scroll-mt-navbar flex-col justify-center gap-12 bg-background py-10 md:gap-16 md:py-14"
       >
-        <h1 className="sr-only">{settings?.heroTitle || brand.name}</h1>
         {bestSellers.items.length > 0 && (
           <div>
             <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
@@ -51,7 +65,7 @@ export default async function Home() {
                 href="/productos/mas-vendidos"
               />
             </div>
-            <ProductStoryRow products={bestSellers.items} label="Más vendidos" eager />
+            <ProductStoryRow products={bestSellers.items} label="Más vendidos" />
           </div>
         )}
         {newest.items.length > 0 && (
@@ -62,7 +76,6 @@ export default async function Home() {
             <ProductStoryRow
               products={newest.items}
               label="Novedades"
-              eager={bestSellers.items.length === 0}
             />
           </div>
         )}
