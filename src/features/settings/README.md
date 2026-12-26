@@ -6,3 +6,6 @@ Datos de la tienda que Kristen edita desde el panel: marca (nombre, logo claro y
 - **Marca:** las imágenes salen solo de la base; no hay archivos por defecto en el código. Sin logo, el menú escribe el nombre; sin logo oscuro se usa el claro; sin nombre, el de `site.config.ts`; sin fotos de portada, fondo oscuro. No pongas `app/favicon.ico`: taparía el que se suba.
 - **Redes sociales** (`store_settings.social_links`, reglas en `shared/lib/social.ts`): varias cuentas de Instagram, Facebook, TikTok, YouTube y X, también repetidas de la misma red. Se escribe el usuario o el enlace y se guarda el enlace limpio. Siempre hay una sola principal para contacto: es el botón de `/contacto` y sale primero en el pie.
 - **Cómo se prueba:** `/admin/settings` → guardar → abrir el carrito en la tienda.
+
+## WhatsApp para citas (2026-12-26)
+«Portada» → «WhatsApp para citas de maquillaje» (`appointmentWhatsapp`, columna `appointment_whatsapp`, migración `0012`). Solo dígitos con indicativo, de 10 a 15; vacío = la portada no muestra el formulario de cita. Lo usa `landing/components/appointment-form.tsx`, que abre WhatsApp con la cita escrita (no se guarda en la base).
