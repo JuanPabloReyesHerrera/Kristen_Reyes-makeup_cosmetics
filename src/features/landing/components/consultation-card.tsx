@@ -29,24 +29,35 @@ export function ConsultationCard({ phone }: ConsultationCardProps) {
   return (
     <section
       aria-label="Asesoría de maquillaje"
-      className="mx-auto w-full max-w-md md:mr-0 md:max-w-lg"
+      className="mx-auto w-full max-w-md md:mr-0 md:max-w-lg mb-1 light"
     >
-      <div className="space-y-5 rounded-3xl border border-border bg-background/95 p-5 text-center text-foreground shadow-xl backdrop-blur-md sm:p-6 md:p-8 md:text-left">
+      <div className="space-y-5 rounded-3xl border border-border/25 bg-background/15 p-5 text-center text-foreground shadow-xl backdrop-blur-sm sm:p-6 md:p-8 md:text-left">
         <div className="space-y-2">
-          <p className="text-xs font-light tracking-[0.3em] text-muted-foreground uppercase">Asesoría</p>
-          <h2 className="font-heading text-2xl leading-tight md:text-3xl">¿Tienes un evento en mente?</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Pregunta sin compromiso por una asesoría de maquillaje: te respondo por WhatsApp con precios y
-            disponibilidad.
+          {
+            <p className="text-xs font-light tracking-[0.3em] text-muted uppercase">
+              Asesoría
+            </p>
+          }
+          <h2 className="font-heading text-2xl leading-tight md:text-3xl">
+            ¿Tienes un evento en mente?
+          </h2>
+          <p className="text-sm leading-relaxed text-muted">
+            Pregunta sin compromiso por una asesoría de maquillaje: te respondo
+            por WhatsApp con precios y disponibilidad.
           </p>
         </div>
 
         <div className="space-y-4">
           <div>
             <p id="consultation-occasion" className="mb-2 text-sm font-medium">
-              ¿Para qué ocasión? <span className="font-normal text-muted-foreground">(opcional)</span>
+              ¿Para qué ocasión?{" "}
+              <span className="font-normal text-muted">(opcional)</span>
             </p>
-            <div role="group" aria-labelledby="consultation-occasion" className="flex flex-wrap justify-center gap-2 md:justify-start">
+            <div
+              role="group"
+              aria-labelledby="consultation-occasion"
+              className="flex flex-wrap justify-center gap-2 md:justify-start"
+            >
               {CONSULTATION_OCCASIONS.map((o) => {
                 const active = occasion === o.id;
                 return (
@@ -88,7 +99,9 @@ export function ConsultationCard({ phone }: ConsultationCardProps) {
               Consultar por WhatsApp
             </a>
           </div>
-          <p className="text-xs text-muted-foreground">Se abre un chat de WhatsApp. No se guarda ningún dato.</p>
+          <p className="text-xs text-muted">
+            Se abre un chat de WhatsApp. No se guarda ningún dato.
+          </p>
         </div>
       </div>
     </section>
