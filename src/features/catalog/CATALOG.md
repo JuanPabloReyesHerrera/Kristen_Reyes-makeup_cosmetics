@@ -9,11 +9,12 @@
 
 ## 2. Contrato
 `index.ts` exporta:
+- `ProductStoryRow({ products, title, viewAllHref, viewAllLabel?, speed?, eager? })` (cliente): fila infinita al estilo historias.
 - `ProductCarousel({ products, title?, subtitle?, viewAllHref?, viewAllLabel? })`, `ProductGrid({ products, aboveFold? })` (`aboveFold`: las 4 primeras fotos cargan de inmediato), `ProductDetail`, `CategoryTiles`, `CategoriesOverview`, `SubcategoryLinks`.
 - `CatalogPage({ categories, title?, subtitle?, fixedCategoryId?, onSale?, children?, emptyText?, image? })` (cliente): filtros + cuadrícula + scroll infinito.
 - `useCatalog`: `filters` debe ser estable (`useMemo`).
 - `catalogRepository` (proveedor según `NEXT_PUBLIC_DATA_PROVIDER`) y `createSimulatedCatalogRepository`.
-- `CatalogRepository { listCategories, listProducts(filters, pagination), getProductBySlug(slug), listRelated(product, limit), getCategoryBySlug(slug) }`; `CatalogFilters { categoryId?, search?, minPrice?, maxPrice?, onSale? }`; `CatalogPagination { cursor?, limit }`; `CatalogProductsPage { items, nextCursor }`. Solo productos activos de categorías visibles; cursor opaco.
+- `CatalogRepository { listCategories, listProducts(filters, pagination), getProductBySlug(slug), listRelated(product, limit), getCategoryBySlug(slug) }`; `CatalogFilters { categoryId?, search?, minPrice?, maxPrice?, onSale? }`; `CatalogPagination { cursor?, limit, order?: "newest" | "bestSelling" }` (`bestSelling`: solo con ventas, más vendidos primero); `CatalogProductsPage { items, nextCursor }`. Solo productos activos de categorías visibles; cursor opaco.
 - `productHref`, `categoryHref`, `isOnSale`, `MOCK_PRODUCTS`, `MOCK_CATEGORIES`.
 
 ## 3. Independencia
@@ -82,3 +83,4 @@ Presentacional, más un repositorio detrás de un contrato. Solo `providers/supa
 | 2026-12-06 | ORQUESTADOR: páginas de producto, categoría, categorías, novedades y ofertas; precio con oferta (−%); moneda por contexto (borrado `formatPrice`) | `components/**`, `core/**`, `app/(store)/**` | chrome-headless-shell (simulado) + modo `supabase` solo lectura |
 | 2026-12-06 | ORQUESTADOR: «Sobre este producto» (`details`), `CategoryTiles`, cabecera con foto en `CatalogPage`, `ProductCarousel` con título y «Ver todo» (enlace), tarjetas con tokens del tema; `imageSrc` movido a `@/shared/lib` | `product-detail.tsx`, `categories/category-tiles.tsx`, `catalog-page.tsx`, `product-carousel.tsx`, `ui/product-card.tsx`, `core/image-src.ts` | chrome-headless-shell (simulado), `next build` |
 | 2026-12-07 | ORQUESTADOR: `aboveFold`/`eager` para las primeras fotos (LCP); datos de ejemplo sin fotos; tarjeta «Sin imagen» si no hay foto | `catalog-page/product-grid.tsx`, `ui/product-card.tsx`, `core/sample-products.ts` | chrome-headless-shell con `next build` |
+| 2026-12-26 | ORQUESTADOR: orden `bestSelling`, `ProductStoryRow` + `StoryCard` (fila infinita con arrastre e impulso), página `/productos/mas-vendidos` | `core/catalog-repository.ts`, `providers/**`, `components/story-row/**`, `index.ts`, `app/(store)/productos/mas-vendidos/` | `pnpm check`, `next build`, Chromium simulado (escritorio e iPhone 13) |
