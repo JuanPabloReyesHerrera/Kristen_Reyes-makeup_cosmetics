@@ -322,7 +322,7 @@ export function StoreSettingsForm() {
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="settings-appointment-whatsapp">WhatsApp para citas de maquillaje</Label>
+          <Label htmlFor="settings-appointment-whatsapp">WhatsApp para asesorías de maquillaje</Label>
           <Input
             id="settings-appointment-whatsapp"
             inputMode="tel"
@@ -332,9 +332,10 @@ export function StoreSettingsForm() {
             onChange={(e) => changed(setAppointmentWhatsapp)(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Tu número personal, con el indicativo del país (591 para Bolivia). La portada muestra un formulario
-            corto (nombre y fecha) que abre WhatsApp con la cita escrita hacia este número. El número queda a la
-            vista en ese enlace. Si lo dejas vacío, el formulario no se muestra.
+            Tu número personal, con el indicativo del país (591 para Bolivia). La portada muestra, debajo de
+            Categorías, una sección para consultar por una asesoría (ocasión y nombre, ambos opcionales) que abre
+            WhatsApp con el mensaje escrito hacia este número. El número queda a la vista en ese enlace. Si lo
+            dejas vacío, la sección no se muestra.
           </p>
           {appointmentDigits.length >= 10 && (
             <a

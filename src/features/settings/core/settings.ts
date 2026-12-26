@@ -69,7 +69,7 @@ export function validateSettings(input: StoreSettings): string | null {
   const appointmentDigits = normalizeWhatsapp(input.appointmentWhatsapp);
   // Vacío se permite: la portada no muestra el formulario de cita.
   if (appointmentDigits && (appointmentDigits.length < 10 || appointmentDigits.length > 15))
-    return "El WhatsApp para citas debe llevar el indicativo del país (591 para Bolivia) y tener entre 10 y 15 dígitos";
+    return "El WhatsApp para asesorías debe llevar el indicativo del país (591 para Bolivia) y tener entre 10 y 15 dígitos";
   if (!isCurrencyCode(input.currency)) return "Elige una moneda de la lista";
   if (input.heroImages.length > MAX_HERO_IMAGES)
     return `Puedes tener hasta ${MAX_HERO_IMAGES} fotos de portada`;

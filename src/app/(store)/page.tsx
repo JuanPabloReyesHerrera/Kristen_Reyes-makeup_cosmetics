@@ -1,4 +1,10 @@
-import { AboutTeaser, Hero, HeroBackdrop, SectionHeading } from "@/features/landing";
+import {
+  AboutTeaser,
+  ConsultationSection,
+  Hero,
+  HeroBackdrop,
+  SectionHeading,
+} from "@/features/landing";
 import {
   catalogRepository,
   CategoryTiles,
@@ -86,7 +92,6 @@ export default async function Home() {
         title={settings?.heroTitle || brand.name}
         subtitle={settings?.heroSubtitle ?? ""}
         text={settings?.heroText ?? ""}
-        appointmentPhone={settings?.appointmentWhatsapp ?? ""}
       />
 
       <div className="flex-1 bg-background">
@@ -103,6 +108,10 @@ export default async function Home() {
             />
             <CategoryTiles categories={mainCategories} />
           </section>
+        )}
+
+        {settings?.appointmentWhatsapp && (
+          <ConsultationSection phone={settings.appointmentWhatsapp} />
         )}
 
         {offers.items.length > 0 && (
