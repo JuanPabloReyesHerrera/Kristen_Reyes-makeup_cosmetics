@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 /** Productos de cada fila del hero (la fila se repite sola para ser infinita). */
 const ROW_PRODUCTS = 12;
-/** Ancla de «Ver productos» en el hero: la sección de las filas. */
+/** Ancla de «Ver productos» en el hero: la sección de las filas (arriba del hero). */
 const PRODUCTS_ANCHOR = "productos";
 
 // Cada lectura tiene su respaldo: si la base falla, la portada sale igual (sin esa sección).
@@ -40,16 +40,12 @@ export default async function Home() {
 
   return (
     <main className="relative isolate flex w-full flex-1 flex-col">
-      <HeroBackdrop images={heroImages} name={brand.name} priority />
-
-      <Hero
-        productsAnchor={PRODUCTS_ANCHOR}
-        hasBackdrop={heroImages.length > 0}
-        eyebrow={settings?.heroEyebrow ?? ""}
-        title={settings?.heroTitle || brand.name}
-        subtitle={settings?.heroSubtitle ?? ""}
-        text={settings?.heroText ?? ""}
-        appointmentPhone={settings?.appointmentWhatsapp ?? ""}
+      {/* Fotos del hero, quietas detrás de toda la portada: las filas de arriba y las secciones
+          de abajo las tapan con bg-background; el hero es la ventana. */}
+      <HeroBackdrop
+        images={heroImages}
+        name={brand.name}
+        priority={!bestSellers.items.length && !newest.items.length}
       />
 
       <section
@@ -66,7 +62,7 @@ export default async function Home() {
                 href="/productos/mas-vendidos"
               />
             </div>
-            <ProductStoryRow products={bestSellers.items} label="Más vendidos" />
+            <ProductStoryRow products={bestSellers.items} label="Más vendidos" eager />
           </div>
         )}
         {newest.items.length > 0 && (
@@ -77,10 +73,21 @@ export default async function Home() {
             <ProductStoryRow
               products={newest.items}
               label="Novedades"
+              eager={bestSellers.items.length === 0}
             />
           </div>
         )}
       </section>
+
+      <Hero
+        productsAnchor={PRODUCTS_ANCHOR}
+        hasBackdrop={heroImages.length > 0}
+        eyebrow={settings?.heroEyebrow ?? ""}
+        title={settings?.heroTitle || brand.name}
+        subtitle={settings?.heroSubtitle ?? ""}
+        text={settings?.heroText ?? ""}
+        appointmentPhone={settings?.appointmentWhatsapp ?? ""}
+      />
 
       <div className="flex-1 bg-background">
         {mainCategories.length > 0 && (
