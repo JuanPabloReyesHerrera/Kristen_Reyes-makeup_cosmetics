@@ -9,7 +9,7 @@
 
 ## 2. Contrato
 `index.ts` exporta:
-- `ProductStoryRow({ products, title, viewAllHref, viewAllLabel?, speed?, eager? })` (cliente): fila infinita al estilo historias.
+- `ProductStoryRow({ products, label, eager? })` (cliente): fila horizontal nativa con `ProductCard`, infinita solo hacia adelante, sin avance automático. El título y «Ver todo» los pone la página.
 - `ProductCarousel({ products, title?, subtitle?, viewAllHref?, viewAllLabel? })`, `ProductGrid({ products, aboveFold? })` (`aboveFold`: las 4 primeras fotos cargan de inmediato), `ProductDetail`, `CategoryTiles`, `CategoriesOverview`, `SubcategoryLinks`.
 - `CatalogPage({ categories, title?, subtitle?, fixedCategoryId?, onSale?, children?, emptyText?, image? })` (cliente): filtros + cuadrícula + scroll infinito.
 - `useCatalog`: `filters` debe ser estable (`useMemo`).
