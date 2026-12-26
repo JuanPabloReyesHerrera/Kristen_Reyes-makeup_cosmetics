@@ -14,6 +14,7 @@
 - Variables de entorno (ver `.env.example` en la raíz): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_DATA_PROVIDER`, `ADMIN_EMAILS`, `DATABASE_URL`, `DATABASE_URL_DIRECT` (solo drizzle-kit), `ORDER_HASH_SALT` (opcional).
 - Scripts: `db:generate`, `db:migrate` (requiere autorización), `db:studio`. `db:push` existe pero **no se usa**. `drizzle.config.ts` carga `.env.local` con `process.loadEnvFile` y usa `DATABASE_URL_DIRECT` (o `DATABASE_URL` si falta).
 - `config/site.config.ts`: `siteConfig` (nombre, clases de los logos, url; sin imágenes ni redes).
+- `lib/phone.ts`: `PHONE_COUNTRIES` (ISO, nombre, código, bandera), `DEFAULT_PHONE_COUNTRY` (`BO`), `phoneCountry`, `internationalPhone(iso, local)` (→ `+591…`; si ya trae «+», vale ese), `hasCountryCode`.
 - `lib/social.ts`: `SOCIAL_PLATFORMS`, `toSocialUrl` (usuario o enlace → enlace limpio), `socialHandle`, `socialLabel`, `primaryFirst`. `ui/social-icon.tsx`: `SocialIcon`.
 
 ## 3. Independencia
@@ -89,3 +90,4 @@
 | 2026-12-19 | ORQUESTADOR: `max_pipeline: 0` en `db/client.ts`; `siteUrl` en `config/site.config.ts` (`NEXT_PUBLIC_SITE_URL` → dominio de producción de Vercel → localhost) | `db/client.ts`, `config/site.config.ts` | `pnpm check`, `next build` simulado; sin probar contra la base real |
 | 2026-12-20 | ORQUESTADOR: `products.cost_price`, `order_items.unit_cost`, `store_settings.min_margin_percent` (migración `0011_costo_y_ganancia`, **sin aplicar**: la aplica Juan Pablo); tipo `AdminProduct` y `toAdminProduct` (solo panel; `toProduct` no copia el costo) | `db/schema.ts`, `db/mappers.ts`, `domain/types.ts`, `drizzle/migrations/0011_*` | PGlite (0000–0011; costo negativo rechazado), `pnpm check` |
 | 2026-12-26 | ORQUESTADOR: `db.transaction` por un cliente propio (1 conexión, `max_pipeline: 1`, una a la vez): `max_pipeline: 0` rompía `sql.begin` (`UNSAFE_TRANSACTION` en producción). Script `scripts/probar-transacciones.ts` | `db/client.ts`, `scripts/probar-transacciones.ts` | Postgres local con 0000–0011: error reproducido en main; arreglo 4/4, pedido #1001, `next build` |
+| 2026-12-26 | ORQUESTADOR: `lib/phone.ts` (países y número con código, E.164) para el teléfono de `/pedido` | `lib/phone.ts` | 15 casos con jiti; Chromium simulado |
