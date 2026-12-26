@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
+import { AppointmentForm } from "./appointment-form";
 import { BackGroundImage } from "./background-image";
 
 interface HeroBackdropProps {
@@ -44,28 +45,31 @@ interface HeroProps {
   title: string;
   subtitle: string;
   text: string;
+  /** Número para citas de maquillaje; "" = no se muestra el formulario de cita. */
+  appointmentPhone: string;
 }
 
 /**
- * Portada a pantalla completa: una ventana transparente a las fotos de HeroBackdrop. En
- * móvil el texto deja libre abajo lo que mide la barra del navegador (100lvh - 100svh).
+ * Portada a pantalla completa: una ventana transparente a las fotos de HeroBackdrop. La
+ * presentación va arriba y el formulario de cita abajo. En móvil se deja libre abajo lo que
+ * mide la barra del navegador (100lvh - 100svh).
  * Colores solo con tokens: overlay (capa sobre la foto) y on-overlay (texto encima).
  */
-export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text }: HeroProps) {
+export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text, appointmentPhone }: HeroProps) {
   return (
     <section
       aria-label="Portada"
       className={cn(
-        "relative isolate flex min-h-section items-end md:items-center",
+        "relative isolate flex min-h-section flex-col",
         !hasBackdrop && "bg-overlay",
       )}
     >
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-t from-overlay/80 via-overlay/35 to-overlay/5 md:bg-linear-to-r md:from-overlay/70 md:via-overlay/30 md:to-transparent"
+        className="absolute inset-0 -z-10 bg-linear-to-b from-overlay/75 via-overlay/25 to-overlay/60 md:bg-linear-to-r md:from-overlay/70 md:via-overlay/30 md:to-transparent"
       />
 
-      <div className="mx-auto w-full max-w-7xl px-6 pt-10 pb-[calc(2.5rem+100lvh-100svh)] text-on-overlay md:px-10 md:py-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-10 px-6 pt-10 pb-[calc(1.5rem+100lvh-100svh)] text-on-overlay md:px-10 md:pt-14 md:pb-10">
         <div className="max-w-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
           {eyebrow && (
             <p className="inline-block border border-on-overlay/40 px-4 py-1.5 text-xs font-light uppercase tracking-[0.3em] text-on-overlay/90 backdrop-blur-sm">
@@ -106,6 +110,7 @@ export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, te
             </Button>
           </div>
         </div>
+        {appointmentPhone && <AppointmentForm phone={appointmentPhone} />}
       </div>
     </section>
   );

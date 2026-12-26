@@ -49,6 +49,7 @@ export default async function Home() {
         title={settings?.heroTitle || brand.name}
         subtitle={settings?.heroSubtitle ?? ""}
         text={settings?.heroText ?? ""}
+        appointmentPhone={settings?.appointmentWhatsapp ?? ""}
       />
 
       <section
