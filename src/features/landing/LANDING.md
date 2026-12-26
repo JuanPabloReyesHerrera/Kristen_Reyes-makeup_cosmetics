@@ -8,7 +8,7 @@
 - **Deben saber los demás:** la navbar usa `BuyBotton` de `@/features/cart`. La portada muestra `ProductCarousel` de `@/features/catalog`.
 
 ## 2. Contrato
-- `landing/index.ts` → `HeroBackdrop({ images, name, priority? })` (dentro de un `<main>` `relative isolate`; nunca en algo que recorte, o Safari corta la foto), `Hero({ hasBackdrop, title, children })`, `BackGroundImage({ imageSrcs, alt, className?, interval?, priority? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
+- `landing/index.ts` → `HeroBackdrop({ images, name, priority? })` (dentro de un `<main>` `relative isolate`; nunca en algo que recorte, o Safari corta la foto), `Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text })`, `BackGroundImage({ imageSrcs, alt, className?, interval?, priority? })`, `SectionHeading`, `AboutTeaser({ text, image, name })`, `AboutPage({ name, text, image })`, `ContactPage({ whatsapp, socials })`.
 - `navigation/index.ts` → `Navbar({ categories?, brand })`, `Footer({ whatsapp, name })`, tipo `NavSubLink`. El logo del menú se limita a 40 px de alto y 160 px de ancho; sin logo, escribe el nombre.
 
 ## 3. Independencia
@@ -78,3 +78,4 @@ Presentacional. Depende solo de `@/shared/ui`, `@/shared/lib/utils`, `@/shared/c
 | 2026-12-26 | ORQUESTADOR: `Hero` recibe las filas como `children` (más vendidos y novedades) y un `title` que va como `h1` oculto; ya no muestra etiqueta, subtítulo, texto ni botones | `components/hero.tsx`, `app/(store)/page.tsx` | Chromium simulado (escritorio e iPhone 13) |
 | 2026-12-26 | ORQUESTADOR: la portada ya no lleva la cuadrícula de Novedades encima del hero (opción A de Juan Pablo); el hero va primero y sus fotos cargan con prioridad | `app/(store)/page.tsx` | `pnpm check`, Chromium simulado (escritorio e iPhone 13) |
 | 2026-12-26 | ORQUESTADOR: la portada ya no usa `Hero` ni `HeroBackdrop` (las filas tienen su propio fondo); los componentes siguen exportados | `app/(store)/page.tsx` | Chromium simulado |
+| 2026-12-26 | ORQUESTADOR: `Hero` vuelve a la versión de `707deed` (fotos, textos del panel, botones); la portada lo pone primero y las filas de productos después | `components/hero.tsx`, `app/(store)/page.tsx` | `pnpm check`, `next build`, Chromium simulado (escritorio e iPhone 13) con textos guardados desde el panel |
