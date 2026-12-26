@@ -4,6 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { AppointmentForm } from "./appointment-form";
 import { BackGroundImage } from "./background-image";
+import { SmoothAnchor } from "./smooth-anchor";
 
 interface HeroBackdropProps {
   /** Fotos de fondo (las elige Kristen en «Datos de la tienda»). */
@@ -95,10 +96,10 @@ export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, te
               size="lg"
               className="bg-background text-foreground hover:bg-background/90"
             >
-              <a href={`#${productsAnchor}`}>
+              <SmoothAnchor href={`#${productsAnchor}`}>
                 Ver productos
                 <ArrowRight className="ml-1 h-4 w-4" />
-              </a>
+              </SmoothAnchor>
             </Button>
             <Button
               asChild
