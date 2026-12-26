@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getStorePolicies().catch(() => null),
   ]);
   const url = (path: string) => `${siteUrl}${path}`;
-  const fixed = ["/", "/productos", "/productos/catalogo", "/productos/novedades", "/productos/ofertas", "/nosotros", "/contacto"];
+  const fixed = ["/", "/productos", "/productos/catalogo", "/productos/novedades", "/productos/mas-vendidos", "/productos/ofertas", "/nosotros", "/contacto"];
 
   return [
     ...fixed.map((path) => ({ url: url(path), changeFrequency: "daily" as const, priority: path === "/" ? 1 : 0.7 })),
