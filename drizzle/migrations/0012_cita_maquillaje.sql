@@ -1,0 +1,1 @@
+ALTER TABLE "store_settings" ADD COLUMN "appointment_whatsapp" text DEFAULT '' NOT NULL;

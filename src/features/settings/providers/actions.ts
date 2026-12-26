@@ -63,6 +63,7 @@ export async function getStoreSettingsAction(): Promise<StoreSettings> {
     heroTitle: row.heroTitle,
     heroSubtitle: row.heroSubtitle,
     heroText: row.heroText,
+    appointmentWhatsapp: row.appointmentWhatsapp,
     socialLinks: row.socialLinks,
   };
 }

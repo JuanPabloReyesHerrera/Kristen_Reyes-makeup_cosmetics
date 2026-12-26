@@ -124,6 +124,7 @@ export interface StoreSettings {
   heroTitle: string; // título de la portada; "" = nombre de la tienda
   heroSubtitle: string; // segunda línea del título; "" = sin ella
   heroText: string; // párrafo de la portada; "" = sin párrafo
+  appointmentWhatsapp: string; // número para citas de maquillaje (solo dígitos, con indicativo); "" = sin formulario de cita
   socialLinks: SocialLink[]; // redes sociales; [] = no se muestra ninguna
 }
 

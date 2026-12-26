@@ -234,6 +234,9 @@ export const storeSettings = pgTable("store_settings", {
   heroTitle: text("hero_title").notNull().default(""),
   heroSubtitle: text("hero_subtitle").notNull().default(""),
   heroText: text("hero_text").notNull().default(""),
+  // Número personal de Kristen para agendar citas de maquillaje desde la portada (solo dígitos,
+  // con indicativo). "" = la portada no muestra el formulario de cita
+  appointmentWhatsapp: text("appointment_whatsapp").notNull().default(""),
   // Cuentas de redes sociales [{ platform, url, isPrimary }], en el orden en que se agregaron
   socialLinks: jsonb("social_links").$type<SocialLink[]>().notNull().default([]),
   // Margen mínimo (% del precio). El panel avisa si un producto gana menos. Solo lo lee el panel

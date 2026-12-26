@@ -16,6 +16,7 @@ export const EMPTY_SETTINGS: StoreSettings = {
   heroTitle: "",
   heroSubtitle: "",
   heroText: "",
+  appointmentWhatsapp: "",
   socialLinks: [],
 };
 
@@ -65,6 +66,10 @@ export function validateSettings(input: StoreSettings): string | null {
   // Vacío se permite: el carrito avisa que los pedidos no están disponibles.
   if (digits && (digits.length < 10 || digits.length > 15))
     return "El WhatsApp debe llevar el indicativo del país (591 para Bolivia) y tener entre 10 y 15 dígitos";
+  const appointmentDigits = normalizeWhatsapp(input.appointmentWhatsapp);
+  // Vacío se permite: la portada no muestra el formulario de cita.
+  if (appointmentDigits && (appointmentDigits.length < 10 || appointmentDigits.length > 15))
+    return "El WhatsApp para citas debe llevar el indicativo del país (591 para Bolivia) y tener entre 10 y 15 dígitos";
   if (!isCurrencyCode(input.currency)) return "Elige una moneda de la lista";
   if (input.heroImages.length > MAX_HERO_IMAGES)
     return `Puedes tener hasta ${MAX_HERO_IMAGES} fotos de portada`;
@@ -92,5 +97,6 @@ export const cleanSettings = (input: StoreSettings): StoreSettings => ({
   heroTitle: input.heroTitle.trim().replace(/\s+/g, " "),
   heroSubtitle: input.heroSubtitle.trim().replace(/\s+/g, " "),
   heroText: input.heroText.trim(),
+  appointmentWhatsapp: normalizeWhatsapp(input.appointmentWhatsapp),
   socialLinks: cleanSocialLinks(input.socialLinks),
 });

@@ -69,6 +69,7 @@ export function StoreSettingsForm() {
   const [favicon, setFavicon] = useState<ImageDraft>({ url: "" });
   const [heroTexts, setHeroTexts] = useState<HeroTexts>(EMPTY_HERO_TEXTS);
   const [socialLinks, setSocialLinks] = useState<SocialLinkDraft[]>([]);
+  const [appointmentWhatsapp, setAppointmentWhatsapp] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
@@ -87,6 +88,7 @@ export function StoreSettingsForm() {
         setFavicon({ url: settings.favicon });
         setSocialLinks(toSocialDrafts(settings.socialLinks));
         setHeroTexts(pickHeroTexts(settings));
+        setAppointmentWhatsapp(settings.appointmentWhatsapp);
       })
       .catch(() => setMessage({ type: "error", text: "No pudimos cargar los datos." }))
       .finally(() => setLoaded(true));
@@ -110,6 +112,7 @@ export function StoreSettingsForm() {
       logoDark: logoDark.url,
       favicon: favicon.url,
       ...heroTexts,
+      appointmentWhatsapp,
       socialLinks: socialLinks.map(({ platform, account, isPrimary }) => ({ platform, url: account, isPrimary })),
     };
     const error = validateSettings(draft);
@@ -146,6 +149,7 @@ export function StoreSettingsForm() {
       setFavicon({ url: saved.favicon });
       setSocialLinks(toSocialDrafts(saved.socialLinks));
       setHeroTexts(pickHeroTexts(saved));
+      setAppointmentWhatsapp(saved.appointmentWhatsapp);
       setMessage({ type: "ok", text: "Guardado. La tienda ya muestra estos cambios." });
     } catch (err) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "No se pudo guardar." });
@@ -155,6 +159,7 @@ export function StoreSettingsForm() {
   };
 
   const digits = orderWhatsapp.replace(/\D/g, "");
+  const appointmentDigits = appointmentWhatsapp.replace(/\D/g, "");
   const disabled = !loaded || saving;
 
   return (
@@ -315,6 +320,32 @@ export function StoreSettingsForm() {
           <p className="text-right text-xs text-muted-foreground">
             {heroTexts.heroText.length} / {HERO_TEXT_LIMITS.heroText}
           </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="settings-appointment-whatsapp">WhatsApp para citas de maquillaje</Label>
+          <Input
+            id="settings-appointment-whatsapp"
+            inputMode="tel"
+            placeholder="591 71234567"
+            value={appointmentWhatsapp}
+            disabled={disabled}
+            onChange={(e) => changed(setAppointmentWhatsapp)(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Tu número personal, con el indicativo del país (591 para Bolivia). La portada muestra un formulario
+            corto (nombre y fecha) que abre WhatsApp con la cita escrita hacia este número. El número queda a la
+            vista en ese enlace. Si lo dejas vacío, el formulario no se muestra.
+          </p>
+          {appointmentDigits.length >= 10 && (
+            <a
+              href={`https://wa.me/${appointmentDigits}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block text-xs text-primary hover:underline"
+            >
+              Probar el enlace de WhatsApp
+            </a>
+          )}
         </div>
         <Label>Fotos de fondo</Label>
         <p className="text-xs text-muted-foreground">Si no hay ninguna, se muestra un fondo oscuro.</p>

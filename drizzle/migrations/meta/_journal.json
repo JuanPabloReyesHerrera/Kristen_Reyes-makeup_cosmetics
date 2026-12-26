@@ -85,6 +85,13 @@
       "when": 1797800701285,
       "tag": "0011_costo_y_ganancia",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798272047263,
+      "tag": "0012_cita_maquillaje",
+      "breakpoints": true
     }
   ]
 }
