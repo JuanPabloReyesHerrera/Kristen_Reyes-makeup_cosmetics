@@ -14,6 +14,9 @@ export const ORDER_LIMITS = {
 /** Deja solo los dígitos de un teléfono. */
 export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
 
+/** Teléfono como se guarda: «+» y los dígitos con su código de país (p. ej. «+59171234567»). */
+export const normalizePhone = (phone: string) => `+${phoneDigits(phone)}`;
+
 export type OrderFieldErrors = Partial<
   Record<
     | "customerName"
@@ -40,7 +43,9 @@ export function validateOrderInput(input: CreateOrderInput): OrderFieldErrors {
   if (name.length < 2) errors.customerName = "Escribe tu nombre";
   else if (name.length > ORDER_LIMITS.name) errors.customerName = "El nombre es demasiado largo";
 
-  if (phone.length < 7 || phone.length > 15) errors.customerPhone = "Escribe un teléfono válido (solo números)";
+  // Llega con su código de país (lo pone el selector de /pedido): «+» y de 8 a 15 dígitos (E.164).
+  if (!input.customerPhone.trim().startsWith("+") || phone.length < 8 || phone.length > 15)
+    errors.customerPhone = "Escribe un número de WhatsApp válido";
 
   if (!BOLIVIA_DEPARTMENTS.includes(input.shippingDepartment)) errors.shippingDepartment = "Elige el departamento";
 

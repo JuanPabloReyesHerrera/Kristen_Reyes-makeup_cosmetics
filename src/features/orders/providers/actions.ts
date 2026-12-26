@@ -12,7 +12,7 @@ import { requireAdmin } from "@/shared/supabase/require-admin";
 import type { CreateOrderInput, Order, OrderItem, OrderStatus } from "@/shared/domain/types";
 import { catalogRepository } from "@/features/catalog";
 import { canMoveTo, COUNTED_STATUSES, isOrderStatus, ORDER_STATUS_LABELS } from "../core/order-status";
-import { mergeItems, phoneDigits, validateOrderInput } from "../core/validate-order";
+import { mergeItems, normalizePhone, validateOrderInput } from "../core/validate-order";
 import { matchesOrder, type OrdersFilters } from "../core/order-filters";
 import { summarizeSales, type CostOf, type SalesRange, type SalesSummary } from "../core/sales-summary";
 import {
@@ -122,7 +122,7 @@ export async function createOrderAction(
   if (firstError) return { ok: false, error: firstError };
 
   const hash = await clientHash();
-  const limitError = checkRateLimits(...(await recentCounts(hash, phoneDigits(input.customerPhone))));
+  const limitError = checkRateLimits(...(await recentCounts(hash, normalizePhone(input.customerPhone))));
   if (limitError) return { ok: false, error: limitError };
 
   const items = mergeItems(input.items);
@@ -148,7 +148,7 @@ export async function createOrderAction(
   const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
   const contact = {
     customerName: input.customerName.trim(),
-    customerPhone: phoneDigits(input.customerPhone),
+    customerPhone: normalizePhone(input.customerPhone),
     shippingDepartment: input.shippingDepartment,
     shippingCity: input.shippingCity.trim(),
     shippingNeighborhood: input.shippingNeighborhood?.trim() ?? "",
