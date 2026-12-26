@@ -6,6 +6,7 @@ import { MessageCircle } from "lucide-react";
 import type { Order } from "@/shared/domain/types";
 import { Button } from "@/shared/ui/button";
 import { useCurrency } from "@/shared/lib/currency-context";
+import { DEFAULT_PHONE_COUNTRY, internationalPhone } from "@/shared/lib/phone";
 import { citiesOf, createOrder, validateOrderInput, type OrderFieldErrors } from "@/features/orders";
 import { buildOrderMessage, orderLink } from "../../core/order-message";
 import { useHydrated } from "../../hooks/use-hydrated";
@@ -20,6 +21,7 @@ const FORM_ID = "checkout-form";
 const EMPTY: CheckoutValues = {
   customerName: "",
   customerPhone: "",
+  phoneCountry: DEFAULT_PHONE_COUNTRY,
   shippingDepartment: "",
   shippingCity: "",
   shippingNeighborhood: "",
@@ -81,11 +83,19 @@ export function CheckoutPage({ policies }: { policies: PolicyLink[] }) {
       if (field === "shippingDepartment" && citiesOf(v.shippingDepartment).includes(v.shippingCity)) next.shippingCity = "";
       return next;
     });
-    setErrors((e) => ({ ...e, [field]: undefined }));
+    // Cambiar el país también corrige el número: se borra su error.
+    setErrors((e) => ({ ...e, [field === "phoneCountry" ? "customerPhone" : field]: undefined }));
   };
 
   const handleSubmit = async () => {
-    const input = { ...values, acceptsPolicies: accepted, items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })) };
+    const { phoneCountry, ...contact } = values;
+    const input = {
+      ...contact,
+      // Se guarda con su código de país (p. ej. «+59171234567»).
+      customerPhone: internationalPhone(phoneCountry, values.customerPhone),
+      acceptsPolicies: accepted,
+      items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+    };
     const nextErrors = validateOrderInput(input);
     setErrors(nextErrors);
     setFormError(nextErrors.items ?? null);

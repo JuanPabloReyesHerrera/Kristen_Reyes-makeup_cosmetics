@@ -6,9 +6,11 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { NativeSelect } from "@/shared/ui/native-select";
+import { PHONE_COUNTRIES } from "@/shared/lib/phone";
 import { BOLIVIA_DEPARTMENTS, citiesOf, type OrderFieldErrors } from "@/features/orders";
 
-export type CheckoutValues = Required<Omit<CreateOrderInput, "items" | "acceptsPolicies">>;
+/** Lo del formulario. `customerPhone` es lo que escribe la clienta; el código lo da `phoneCountry` (ISO). */
+export type CheckoutValues = Required<Omit<CreateOrderInput, "items" | "acceptsPolicies">> & { phoneCountry: string };
 
 interface CheckoutFormProps {
   id: string;
@@ -37,18 +39,20 @@ export function CheckoutForm({
     event.preventDefault();
     onSubmit();
   };
+  // El país del teléfono no tiene error propio: el error va en el número.
+  const errorOf = (name: keyof CheckoutValues) => (name === "phoneCountry" ? undefined : errors[name]);
   const field = (name: keyof CheckoutValues) => ({
     id: `checkout-${name}`,
     value: values[name],
     disabled,
-    "aria-invalid": Boolean(errors[name]) || undefined,
-    "aria-describedby": errors[name] ? `checkout-${name}-error` : undefined,
+    "aria-invalid": Boolean(errorOf(name)) || undefined,
+    "aria-describedby": errorOf(name) ? `checkout-${name}-error` : undefined,
     onChange: (e: { target: { value: string } }) => onChange(name, e.target.value),
   });
   const error = (name: keyof CheckoutValues) =>
-    errors[name] && (
+    errorOf(name) && (
       <p id={`checkout-${name}-error`} className="mt-1 text-xs text-destructive">
-        {errors[name]}
+        {errorOf(name)}
       </p>
     );
 
@@ -80,7 +84,28 @@ export function CheckoutForm({
         <Label htmlFor="checkout-customerPhone" className="mb-1.5 block">
           Teléfono (WhatsApp)
         </Label>
-        <Input {...field("customerPhone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="Ej: 71234567" />
+        <div className="flex gap-2">
+          <NativeSelect
+            {...field("phoneCountry")}
+            aria-label="Código de país"
+            className="w-auto"
+          >
+            {PHONE_COUNTRIES.map((c) => (
+              <option key={c.iso} value={c.iso} title={c.name}>
+                {c.flag} +{c.dial}
+              </option>
+            ))}
+          </NativeSelect>
+          <div className="min-w-0 flex-1">
+            <Input
+              {...field("customerPhone")}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder={values.phoneCountry === "BO" ? "Ej: 71234567" : "Tu número, sin el código"}
+            />
+          </div>
+        </div>
         {error("customerPhone")}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
