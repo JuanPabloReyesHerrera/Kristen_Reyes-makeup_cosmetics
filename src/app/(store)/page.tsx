@@ -1,4 +1,4 @@
-import { AboutTeaser, Hero, HeroBackdrop, SectionHeading } from "@/features/landing";
+import { AboutTeaser, SectionHeading } from "@/features/landing";
 import {
   catalogRepository,
   CategoryTiles,
@@ -33,35 +33,40 @@ export default async function Home() {
     safe(getStoreSettings(), null),
     getStoreBrand(),
   ]);
-  const heroImages = settings?.heroImages ?? [];
   const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
 
   return (
-    <main className="relative isolate flex w-full flex-1 flex-col">
-      <HeroBackdrop
-        images={heroImages}
-        name={brand.name}
-        priority
-      />
-
-      <Hero hasBackdrop={heroImages.length > 0} title={settings?.heroTitle || brand.name}>
+    <main className="flex w-full flex-1 flex-col">
+      <section
+        aria-label="Portada"
+        className="flex min-h-section flex-col justify-center gap-12 bg-background py-10 md:gap-16 md:py-14"
+      >
+        <h1 className="sr-only">{settings?.heroTitle || brand.name}</h1>
         {bestSellers.items.length > 0 && (
-          <ProductStoryRow
-            products={bestSellers.items}
-            title="Más vendidos"
-            viewAllHref="/productos/mas-vendidos"
-            eager
-          />
+          <div>
+            <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
+              <SectionHeading
+                eyebrow="Favoritos"
+                title="Más vendidos"
+                href="/productos/mas-vendidos"
+              />
+            </div>
+            <ProductStoryRow products={bestSellers.items} label="Más vendidos" eager />
+          </div>
         )}
         {newest.items.length > 0 && (
-          <ProductStoryRow
-            products={newest.items}
-            title="Novedades"
-            viewAllHref="/productos/novedades"
-            eager={bestSellers.items.length === 0}
-          />
+          <div>
+            <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
+              <SectionHeading eyebrow="Lo último" title="Novedades" href="/productos/novedades" />
+            </div>
+            <ProductStoryRow
+              products={newest.items}
+              label="Novedades"
+              eager={bestSellers.items.length === 0}
+            />
+          </div>
         )}
-      </Hero>
+      </section>
 
       <div className="flex-1 bg-background">
         {mainCategories.length > 0 && (
