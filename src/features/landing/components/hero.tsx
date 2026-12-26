@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { BackGroundImage } from "./background-image";
+import { ConsultationCard } from "./consultation-card";
 import { SmoothAnchor } from "./smooth-anchor";
 
 interface HeroBackdropProps {
@@ -45,15 +46,18 @@ interface HeroProps {
   title: string;
   subtitle: string;
   text: string;
+  /** Número para asesorías de maquillaje; "" = no se muestra la tarjeta de asesoría. */
+  consultationPhone: string;
 }
 
 /**
- * Portada a pantalla completa: una ventana transparente a las fotos de HeroBackdrop, con la
- * presentación arriba. En móvil se deja libre abajo lo que mide la barra del navegador
- * (100lvh - 100svh).
+ * Portada a pantalla completa: una ventana transparente a las fotos de HeroBackdrop. En
+ * computadora, presentación a la izquierda y tarjeta de asesoría a la derecha; en celular,
+ * una encima de la otra y centradas. En móvil se deja libre abajo lo que mide la barra del
+ * navegador (100lvh - 100svh).
  * Colores solo con tokens: overlay (capa sobre la foto) y on-overlay (texto encima).
  */
-export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text }: HeroProps) {
+export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, text, consultationPhone }: HeroProps) {
   return (
     <section
       aria-label="Portada"
@@ -67,8 +71,8 @@ export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, te
         className="absolute inset-0 -z-10 bg-linear-to-b from-overlay/75 via-overlay/25 to-overlay/60 md:bg-linear-to-r md:from-overlay/70 md:via-overlay/30 md:to-transparent"
       />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-6 pt-10 pb-[calc(1.5rem+100lvh-100svh)] text-on-overlay md:px-10 md:pt-14 md:pb-10">
-        <div className="max-w-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-10 px-6 pt-10 pb-[calc(2.5rem+100lvh-100svh)] text-on-overlay md:grid-cols-2 md:gap-12 md:px-10 md:py-14">
+        <div className="mx-auto max-w-xl space-y-5 text-center animate-in fade-in slide-in-from-bottom-4 duration-700 md:mx-0 md:text-left">
           {eyebrow && (
             <p className="inline-block border border-on-overlay/40 px-4 py-1.5 text-xs font-light uppercase tracking-[0.3em] text-on-overlay/90 backdrop-blur-sm">
               {eyebrow}
@@ -83,11 +87,11 @@ export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, te
             )}
           </h1>
           {text && (
-            <p className="max-w-md text-base font-light leading-relaxed whitespace-pre-line text-on-overlay/90 md:text-lg">
+            <p className="mx-auto max-w-md text-base font-light leading-relaxed whitespace-pre-line text-on-overlay/90 md:mx-0 md:text-lg">
               {text}
             </p>
           )}
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap justify-center gap-3 pt-2 md:justify-start">
             <Button
               asChild
               size="lg"
@@ -108,6 +112,7 @@ export function Hero({ productsAnchor, hasBackdrop, eyebrow, title, subtitle, te
             </Button>
           </div>
         </div>
+        {consultationPhone && <ConsultationCard phone={consultationPhone} />}
       </div>
     </section>
   );

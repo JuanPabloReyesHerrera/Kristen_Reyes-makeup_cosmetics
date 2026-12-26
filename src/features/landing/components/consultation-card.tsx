@@ -11,27 +11,31 @@ import {
   type ConsultationOccasion,
 } from "../core/consultation";
 
-interface ConsultationSectionProps {
+interface ConsultationCardProps {
   /** Número para asesorías (solo dígitos, con indicativo), de «Datos de la tienda» → «Portada». */
   phone: string;
 }
 
 /**
- * Consulta por asesoría de maquillaje: nada es obligatorio. La ocasión y el nombre solo
- * completan el mensaje; el botón abre WhatsApp hacia el número de Kristen. No guarda nada.
+ * Tarjeta del hero para consultar por una asesoría de maquillaje: nada es obligatorio. La
+ * ocasión y el nombre solo completan el mensaje; el botón abre WhatsApp hacia el número de
+ * Kristen. No guarda nada. Va sobre las fotos, por eso lleva fondo propio casi opaco.
  */
-export function ConsultationSection({ phone }: ConsultationSectionProps) {
+export function ConsultationCard({ phone }: ConsultationCardProps) {
   const [name, setName] = useState("");
   const [occasion, setOccasion] = useState<ConsultationOccasion | null>(null);
   const link = consultationLink(phone, name, occasion);
 
   return (
-    <section aria-label="Asesoría de maquillaje" className="mx-auto w-full max-w-5xl px-4 py-12 md:px-8 md:py-16">
-      <div className="grid items-center gap-6 rounded-3xl border border-border bg-muted/40 p-6 md:grid-cols-[1fr_1.1fr] md:gap-10 md:p-10">
-        <div className="space-y-3">
+    <section
+      aria-label="Asesoría de maquillaje"
+      className="mx-auto w-full max-w-md md:mr-0 md:max-w-lg"
+    >
+      <div className="space-y-5 rounded-3xl border border-border bg-background/95 p-5 text-center text-foreground shadow-xl backdrop-blur-md sm:p-6 md:p-8 md:text-left">
+        <div className="space-y-2">
           <p className="text-xs font-light tracking-[0.3em] text-muted-foreground uppercase">Asesoría</p>
-          <h2 className="font-heading text-3xl leading-tight md:text-4xl">¿Tienes un evento en mente?</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+          <h2 className="font-heading text-2xl leading-tight md:text-3xl">¿Tienes un evento en mente?</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Pregunta sin compromiso por una asesoría de maquillaje: te respondo por WhatsApp con precios y
             disponibilidad.
           </p>
@@ -42,7 +46,7 @@ export function ConsultationSection({ phone }: ConsultationSectionProps) {
             <p id="consultation-occasion" className="mb-2 text-sm font-medium">
               ¿Para qué ocasión? <span className="font-normal text-muted-foreground">(opcional)</span>
             </p>
-            <div role="group" aria-labelledby="consultation-occasion" className="flex flex-wrap gap-2">
+            <div role="group" aria-labelledby="consultation-occasion" className="flex flex-wrap justify-center gap-2 md:justify-start">
               {CONSULTATION_OCCASIONS.map((o) => {
                 const active = occasion === o.id;
                 return (
@@ -52,7 +56,7 @@ export function ConsultationSection({ phone }: ConsultationSectionProps) {
                     aria-pressed={active}
                     onClick={() => setOccasion(active ? null : o.id)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                      "rounded-full border px-3 py-1.5 text-sm transition-colors md:px-3.5",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background hover:bg-accent",
