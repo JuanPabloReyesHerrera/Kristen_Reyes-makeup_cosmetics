@@ -8,4 +8,4 @@ Datos de la tienda que Kristen edita desde el panel: marca (nombre, logo claro y
 - **Cómo se prueba:** `/admin/settings` → guardar → abrir el carrito en la tienda.
 
 ## WhatsApp para asesorías (2026-12-26)
-«Portada» → «WhatsApp para asesorías de maquillaje» (`appointmentWhatsapp`, columna `appointment_whatsapp`, migración `0012`). Solo dígitos con indicativo, de 10 a 15; vacío = la portada no muestra la sección de asesoría. Lo usa `landing/components/consultation-section.tsx`, que abre WhatsApp con la consulta escrita (no se guarda en la base).
+«Portada» → «WhatsApp para asesorías de maquillaje» (`appointmentWhatsapp`, columna `appointment_whatsapp`, migración `0012`). Solo dígitos con indicativo, de 10 a 15; vacío = la portada no muestra la tarjeta de asesoría. Lo usa `landing/components/consultation-card.tsx` (dentro del hero), que abre WhatsApp con la consulta escrita (no se guarda en la base).

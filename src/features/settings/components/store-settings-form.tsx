@@ -332,10 +332,10 @@ export function StoreSettingsForm() {
             onChange={(e) => changed(setAppointmentWhatsapp)(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Tu número personal, con el indicativo del país (591 para Bolivia). La portada muestra, debajo de
-            Categorías, una sección para consultar por una asesoría (ocasión y nombre, ambos opcionales) que abre
+            Tu número personal, con el indicativo del país (591 para Bolivia). La portada muestra, junto a la
+            presentación, una tarjeta para consultar por una asesoría (ocasión y nombre, ambos opcionales) que abre
             WhatsApp con el mensaje escrito hacia este número. El número queda a la vista en ese enlace. Si lo
-            dejas vacío, la sección no se muestra.
+            dejas vacío, la tarjeta no se muestra.
           </p>
           {appointmentDigits.length >= 10 && (
             <a
