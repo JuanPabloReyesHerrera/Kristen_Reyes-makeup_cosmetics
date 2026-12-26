@@ -15,7 +15,11 @@ export function CartButtonView({ count, ...props }: CartButtonViewProps) {
     >
       <ShoppingBag />
       {count > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[0.7rem] leading-5 text-primary-foreground">
+        // key={count}: al cambiar la cantidad el número se vuelve a montar y «salta».
+        <span
+          key={count}
+          className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[0.7rem] leading-5 text-primary-foreground animate-in zoom-in-50 duration-300"
+        >
           {count}
         </span>
       )}

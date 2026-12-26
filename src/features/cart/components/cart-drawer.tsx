@@ -23,9 +23,12 @@ import { useOrderPhone } from "./order-phone-provider";
 interface CartDrawerProps {
   /** Elemento que abre el drawer (se usa con `asChild`). */
   trigger: ReactNode;
+  /** Opcional: para abrirlo desde fuera (el aviso «Agregado al carrito»). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function CartDrawer({ trigger }: CartDrawerProps) {
+export function CartDrawer({ trigger, open, onOpenChange }: CartDrawerProps) {
   const hydrated = useHydrated();
   const storeItems = useCart((s) => s.items);
   const storeTotal = useCart(selectTotal);
@@ -41,7 +44,7 @@ export function CartDrawer({ trigger }: CartDrawerProps) {
   const canOrder = items.length > 0 && hasPhone;
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent side="right" className="bg-background data-[side=right]:w-[88%]">
         <SheetHeader>
