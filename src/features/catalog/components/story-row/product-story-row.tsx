@@ -235,9 +235,8 @@ export function ProductStoryRow({
               ref={copy === 0 ? setRef : undefined}
               className="flex gap-3 pr-3 md:gap-4 md:pr-4"
               // Las copias son solo para el efecto infinito: los lectores de pantalla y el
-              // teclado ven la lista una sola vez.
+              // teclado ven la lista una sola vez (no `inert`: también bloquearía el toque).
               aria-hidden={copy > 0 || undefined}
-              inert={copy > 0 || undefined}
             >
               {products.map((product, i) => (
                 <StoryCard
@@ -245,6 +244,7 @@ export function ProductStoryRow({
                   product={product}
                   href={productHref(product.slug)}
                   eager={eager && copy === 0 && i < 6}
+                  hidden={copy > 0}
                 />
               ))}
             </div>

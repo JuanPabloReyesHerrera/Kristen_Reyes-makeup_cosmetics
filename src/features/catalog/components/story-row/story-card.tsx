@@ -13,10 +13,12 @@ interface StoryCardProps {
   product: Product;
   href: string;
   eager?: boolean;
+  /** Copia repetida de la fila: se puede tocar, pero el teclado la salta. */
+  hidden?: boolean;
 }
 
 /** Tarjeta alta y redondeada, como la vista previa de una historia: foto, nombre y precio. */
-export function StoryCard({ product, href, eager = false }: StoryCardProps) {
+export function StoryCard({ product, href, eager = false, hidden = false }: StoryCardProps) {
   const formatPrice = useFormatPrice();
   const discount = discountPercent(product.price, product.compareAtPrice);
   const [failed, setFailed] = useState(!product.cover);
@@ -25,6 +27,7 @@ export function StoryCard({ product, href, eager = false }: StoryCardProps) {
     <Link
       href={href}
       draggable={false}
+      tabIndex={hidden ? -1 : undefined}
       aria-label={`${product.name}, ${formatPrice(product.price)}`}
       className="group relative block aspect-9/14 w-[34vw] max-w-40 shrink-0 overflow-hidden rounded-2xl bg-muted ring-1 ring-on-overlay/20 transition-transform duration-300 focus-visible:ring-3 focus-visible:ring-ring md:w-44 md:max-w-none hover:scale-[1.03]"
     >

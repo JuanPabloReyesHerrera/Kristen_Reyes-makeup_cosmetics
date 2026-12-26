@@ -5,6 +5,7 @@ import {
   CategoryTiles,
   ProductCarousel,
   ProductGrid,
+  ProductStoryRow,
 } from "@/features/catalog";
 import { getStoreBrand, getStoreSettings } from "@/features/settings";
 import { Button } from "@/shared/ui/button";
@@ -13,6 +14,8 @@ import { Button } from "@/shared/ui/button";
 export const revalidate = 60;
 
 const NEW_PRODUCTS = 8;
+/** Productos de cada fila del hero (la fila se repite sola para ser infinita). */
+const ROW_PRODUCTS = 12;
 const PRODUCTS_ANCHOR = "novedades";
 
 // Cada lectura tiene su respaldo: si la base falla, la portada sale igual (sin esa sección).
@@ -20,11 +23,13 @@ const safe = <T,>(promise: Promise<T>, fallback: T) =>
   promise.catch(() => fallback);
 
 export default async function Home() {
-  const [latest, offers, categories, settings, brand] = await Promise.all([
-    safe(catalogRepository.listProducts({}, { limit: NEW_PRODUCTS }), {
-      items: [],
-      nextCursor: null,
-    }),
+  const empty = { items: [], nextCursor: null };
+  const [newest, bestSellers, offers, categories, settings, brand] = await Promise.all([
+    safe(catalogRepository.listProducts({}, { limit: ROW_PRODUCTS }), empty),
+    safe(
+      catalogRepository.listProducts({}, { limit: ROW_PRODUCTS, order: "bestSelling" }),
+      empty,
+    ),
     safe(catalogRepository.listProducts({ onSale: true }, { limit: 10 }), {
       items: [],
       nextCursor: null,
@@ -33,6 +38,7 @@ export default async function Home() {
     safe(getStoreSettings(), null),
     getStoreBrand(),
   ]);
+  const latest = { items: newest.items.slice(0, NEW_PRODUCTS) };
   const heroImages = settings?.heroImages ?? [];
   const mainCategories = categories.filter((c) => !c.parentId).slice(0, 6);
 
@@ -71,14 +77,22 @@ export default async function Home() {
         )}
       </div>
 
-      <Hero
-        productsAnchor={PRODUCTS_ANCHOR}
-        hasBackdrop={heroImages.length > 0}
-        eyebrow={settings?.heroEyebrow ?? ""}
-        title={settings?.heroTitle || brand.name}
-        subtitle={settings?.heroSubtitle ?? ""}
-        text={settings?.heroText ?? ""}
-      />
+      <Hero hasBackdrop={heroImages.length > 0} title={settings?.heroTitle || brand.name}>
+        {bestSellers.items.length > 0 && (
+          <ProductStoryRow
+            products={bestSellers.items}
+            title="Más vendidos"
+            viewAllHref="/productos/mas-vendidos"
+          />
+        )}
+        {newest.items.length > 0 && (
+          <ProductStoryRow
+            products={newest.items}
+            title="Novedades"
+            viewAllHref="/productos/novedades"
+          />
+        )}
+      </Hero>
 
       <div className="flex-1 bg-background">
         {mainCategories.length > 0 && (
