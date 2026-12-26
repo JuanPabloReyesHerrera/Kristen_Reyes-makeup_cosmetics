@@ -15,14 +15,14 @@ export interface CatalogPagination {
   cursor?: string | null;
   limit: number;
   /**
-   * Orden. `newest` (por defecto): más nuevos primero. `bestSelling`: solo los que se han
-   * vendido al menos una vez, de más a menos unidades vendidas (`saleCount`: pedidos
-   * confirmados, enviados o entregados); a igual venta, el más nuevo primero.
+   * Orden. `newest` (por defecto): más nuevos primero. `popular` («Más vendidos»): mezcla de
+   * lo más vendido con lo más reciente, de mayor a menor `popularityScore` (ver
+   * `core/popularity.ts`); a igual puntaje, el más nuevo primero.
    */
   order?: CatalogOrder;
 }
 
-export type CatalogOrder = "newest" | "bestSelling";
+export type CatalogOrder = "newest" | "popular";
 
 export interface CatalogProductsPage {
   items: ProductFull[];

@@ -1,3 +1,4 @@
+import { popularityScore } from "../../core/popularity";
 import type { Category, ProductFull } from "@/shared/domain/types";
 import {
   isOnSale,
@@ -60,13 +61,12 @@ export const createSimulatedCatalogRepository = ({
           ...categories.filter((c) => c.parentId === filters.categoryId).map((c) => c.id),
         ])
       : null;
-    const bestSelling = order === "bestSelling";
+    const now = Date.now();
+    const score = (p: ProductFull) =>
+      order === "popular" ? popularityScore(p.saleCount, p.createdAt, now) : 0;
     const filtered = products
-      .filter((p) => matches(p, filters, categoryIds) && (!bestSelling || p.saleCount > 0))
-      .sort(
-        (a, b) =>
-          (bestSelling ? b.saleCount - a.saleCount : 0) || b.createdAt.localeCompare(a.createdAt),
-      ); // más nuevos primero (o más vendidos)
+      .filter((p) => matches(p, filters, categoryIds))
+      .sort((a, b) => score(b) - score(a) || b.createdAt.localeCompare(a.createdAt)); // más nuevos primero (o más vendidos)
 
     const offset = Math.max(0, Number(cursor ?? 0) || 0);
     const end = offset + Math.max(1, limit);

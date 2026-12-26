@@ -8,7 +8,7 @@ const TOP = 24;
 
 export default async function BestSellersRoute() {
   const { items } = await catalogRepository
-    .listProducts({}, { limit: TOP, order: "bestSelling" })
+    .listProducts({}, { limit: TOP, order: "popular" })
     .catch(() => ({ items: [] }));
   return (
     <main className="mx-auto w-full max-w-400 px-4 py-16 md:px-8 md:py-24">

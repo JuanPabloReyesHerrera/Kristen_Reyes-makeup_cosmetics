@@ -22,7 +22,7 @@ export default async function Home() {
   const [newest, bestSellers, offers, categories, settings, brand] = await Promise.all([
     safe(catalogRepository.listProducts({}, { limit: ROW_PRODUCTS }), empty),
     safe(
-      catalogRepository.listProducts({}, { limit: ROW_PRODUCTS, order: "bestSelling" }),
+      catalogRepository.listProducts({}, { limit: ROW_PRODUCTS, order: "popular" }),
       empty,
     ),
     safe(catalogRepository.listProducts({ onSale: true }, { limit: 10 }), {

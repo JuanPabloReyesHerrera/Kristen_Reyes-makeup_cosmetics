@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, lte, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/shared/db/client";
 import { categories, products } from "@/shared/db/schema";
 import { toCategory, toProductFull } from "@/shared/db/mappers";
@@ -10,6 +10,7 @@ import type {
   CatalogPagination,
   CatalogProductsPage,
 } from "../../core/catalog-repository";
+import { POPULARITY_GRACE_DAYS } from "../../core/popularity";
 
 // Lecturas públicas del catálogo (sin login). Solo productos activos de
 // categorías activas (y con su categoría principal activa).
@@ -73,8 +74,8 @@ export async function listCatalogProductsAction(
   if (filters.maxPrice !== undefined) conditions.push(lte(products.price, String(filters.maxPrice)));
   if (filters.onSale)
     conditions.push(isNotNull(products.compareAtPrice), gt(products.compareAtPrice, products.price));
-  const bestSelling = order === "bestSelling";
-  if (bestSelling) conditions.push(gt(products.saleCount, 0));
+  // «Más vendidos»: la misma cuenta que `popularityScore` (core/popularity.ts).
+  const popularity = sql`(greatest(${products.saleCount}, 0) + 1)::float8 / (greatest(extract(epoch from (now() - ${products.createdAt})), 0) / 86400.0 + ${POPULARITY_GRACE_DAYS})`;
   const search = filters.search?.trim();
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
@@ -94,7 +95,7 @@ export async function listCatalogProductsAction(
     where: and(...conditions),
     with: { category: true, characteristics: true },
     orderBy: [
-      ...(bestSelling ? [desc(products.saleCount)] : []),
+      ...(order === "popular" ? [desc(popularity)] : []),
       desc(products.createdAt), // más nuevos primero
       desc(products.id),
     ],
